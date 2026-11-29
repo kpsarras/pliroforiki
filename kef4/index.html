@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Κεφ. 4 · Τεχνικές σχεδίασης αλγορίθμων · Εξάσκηση</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700;800&family=Literata:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, encouraging study companion for 17-year-olds before Πανελλαδικές
+   IDEA: the printed workbook page come alive — numbered exercises you can answer and check
+   PICTURE: the problem-decomposition tree the student builds by placing cards
+   COLOUR/TYPE: paper white + ink navy + the book's crimson; Commissioner headings, Literata text
+   LAYOUT: sticky chapter strip, one column of exercise cards, results counter per section */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf7,#13161c);--paper:light-dark(#ffffff,#1b1f27);--ink:light-dark(#1b2333,#e8eaf0);
+--mute:light-dark(#5b6475,#9aa3b5);--line:light-dark(#e3e1da,#2c323d);--red:light-dark(#b3122e,#ff5a6e);
+--redbg:light-dark(#fbe9ec,#3a1820);--ok:light-dark(#11734b,#47d394);--okbg:light-dark(#e4f5ec,#123527);
+--bad:light-dark(#b3122e,#ff7a88);--badbg:light-dark(#fdecee,#3b1a1f);--navy:light-dark(#1f3a68,#9cb8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,serif;overflow-x:clip}
+h1,h2,h3,.ui{font-family:Commissioner,system-ui,sans-serif}
+.strip{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;font:600 14px Commissioner,sans-serif}
+.strip .in{max-width:880px;margin:auto;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;align-items:center}
+.strip a{color:#fff;text-decoration:none;white-space:nowrap;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.14);flex:none}
+.strip a:hover,.strip a:focus-visible{background:rgba(255,255,255,.3);outline:none}
+.strip b{white-space:nowrap;margin-right:6px;flex:none}
+main{max-width:880px;margin:auto;padding:0 16px 80px}
+header{padding:40px 0 16px}
+.kicker{font:600 15px Commissioner,sans-serif;color:var(--red)}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:.2em 0 .3em;text-wrap:balance;font-weight:800}
+.lead{color:var(--mute);max-width:62ch;margin:0}
+section{margin-top:44px}
+h2{font-size:26px;line-height:1.15;margin:0 0 6px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+h2 .score{font:600 15px Commissioner,sans-serif;color:var(--mute);margin-left:auto}
+.hint{color:var(--mute);margin:0 0 16px;font-size:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0;display:grid;grid-template-columns:3.4em 1fr;gap:4px 12px}
+.num{font:700 15px 'JetBrains Mono',monospace;color:var(--red);padding-top:3px}
+.q{margin:0}
+.row{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+button,.ui-btn{font:600 16px Commissioner,sans-serif;min-height:44px;padding:8px 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--navy)}button:focus-visible,input:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+button[disabled]{cursor:default}
+button.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+button.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.fb{grid-column:2;font-size:15.5px;margin-top:8px;padding:10px 12px;border-radius:10px;display:none}
+.fb.show{display:block}.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}
+.fb strong{font-family:Commissioner,sans-serif}
+.opts{grid-column:2;display:grid;gap:8px;margin-top:8px}
+.opts button{text-align:left;font-weight:500}
+.steps{margin:6px 0 0;padding-left:1.3em}
+input[type=text]{font:16px Literata,serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:min(100%,260px)}
+input.ok{border-color:var(--ok);background:var(--okbg)}input.bad{border-color:var(--bad);background:var(--badbg)}
+.order{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.order .slot{font:600 15px Commissioner,sans-serif;padding:8px 12px;border-radius:10px;background:var(--redbg);color:var(--red);min-height:40px;display:flex;align-items:center}
+.order .arrow{color:var(--mute)}
+/* tree */
+.tree-wrap{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.tree{overflow-x:auto;padding-bottom:6px}
+.lvl{display:flex;gap:10px;justify-content:center;margin:0 auto}
+.root{font:800 16px Commissioner,sans-serif;background:var(--red);color:#fff;padding:12px 18px;border-radius:10px;text-align:center;width:max-content;margin:0 auto}
+.branches{display:grid;grid-template-columns:repeat(3,minmax(190px,1fr));gap:14px;margin-top:22px;position:relative;min-width:620px}
+.branch{border-top:3px solid var(--red);padding-top:14px;position:relative}
+.branch::before{content:"";position:absolute;top:-25px;left:50%;height:22px;border-left:2px solid var(--line)}
+.bhead{font:700 15px Commissioner,sans-serif;text-align:center;background:var(--redbg);color:var(--red);border-radius:10px;padding:8px}
+.drop{margin-top:10px;min-height:120px;border:2px dashed var(--line);border-radius:10px;padding:8px;display:grid;gap:6px;align-content:start;cursor:pointer}
+.drop.armed{border-color:var(--navy);background:light-dark(#eef3fc,#1a2335)}
+.chip{font:500 14px/1.35 Commissioner,sans-serif;text-align:left;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);min-height:44px}
+.chip.sel{border-color:var(--navy);box-shadow:0 0 0 3px light-dark(#cfdcf5,#2a3c66)}
+.chip.ok{border-color:var(--ok);background:var(--okbg)}.chip.bad{border-color:var(--bad);background:var(--badbg)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pool .chip{max-width:280px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.msg{font:600 15px Commissioner,sans-serif;color:var(--mute)}
+/* stages */
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stage{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;text-align:left;font:inherit;color:inherit;min-height:44px}
+.stage h3{margin:0 0 4px;font-size:19px;color:var(--red)}
+.stage p{margin:0;font-size:15.5px;color:var(--mute)}
+.stage[aria-expanded=true]{border-color:var(--red)}
+.gp{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:var(--navy);color:light-dark(#fff,#0f1420);border-radius:16px;padding:22px}
+.gp a{display:inline-block;margin-top:10px;font:700 16px Commissioner,sans-serif;background:light-dark(#fff,#0f1420);color:var(--navy);padding:12px 18px;border-radius:10px;text-decoration:none}
+.gp .logo{font:700 30px 'JetBrains Mono',monospace;width:72px;height:72px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.15)}
+footer{margin-top:56px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:600px){.card{grid-template-columns:1fr}.row,.fb,.opts,.order{grid-column:1}.stages{grid-template-columns:1fr}.gp{grid-template-columns:1fr}}
+
+.match-row{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.match-row:first-of-type{border-top:none}
+.match-row b{font-family:Commissioner,sans-serif;font-weight:600}
+select{font:15px Literata,serif;min-height:44px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+select.ok{border-color:var(--ok);background:var(--okbg)}select.bad{border-color:var(--bad);background:var(--badbg)}
+.dp-row{grid-column:1/-1;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.dp-row span{flex:1 1 220px}
+.dp-row .why{flex-basis:100%;font-size:15px;color:var(--mute);display:none}
+.dp-row .why.show{display:block}
+.scen{grid-column:1/-1;margin:0 0 4px;color:var(--mute);font-style:italic}
+/* crossword */
+.cw-wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:start}
+.cw{display:grid;gap:0;width:max-content;--cs:30px}
+.cw>*{width:var(--cs);height:var(--cs)}
+.cw .f{position:relative;border:1px solid var(--ink);margin:-.5px;background:var(--paper)}
+.cw .f input{width:100%;height:100%;border:none;background:transparent;text-align:center;font:700 16px Commissioner,sans-serif;color:var(--ink);padding:0;text-transform:uppercase}
+.cw .f input:focus{outline:none;background:light-dark(#dfe8f8,#24345a)}
+.cw .f i{position:absolute;top:1px;left:2px;font:600 10px/1 Commissioner,sans-serif;font-style:normal;color:var(--mute);pointer-events:none}
+.cw .f.ok input{color:var(--ok)}.cw .f.bad input{color:var(--bad)}
+.clues h3{margin:0 0 6px;font-size:17px;color:var(--red)}
+.clues p{margin:0 0 6px;font-size:15.5px}
+.clues p.on{background:light-dark(#eef3fc,#1a2335);border-radius:6px}
+@media(max-width:700px){.cw-wrap{grid-template-columns:1fr}.cw{--cs:min(22px,calc((100vw - 40px)/15))}.cw .f input{font-size:12px}.cw .f i{font-size:7px}}
+details.th{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0}
+details.th summary{cursor:pointer;font-family:Commissioner,sans-serif;font-weight:600;list-style:none;display:flex;gap:10px}
+details.th summary::before{content:"+";color:var(--red);font-weight:800;width:1em}
+details.th[open] summary::before{content:"–"}
+details.th summary .num{flex:none}
+details.th p{margin:10px 0 0;color:var(--ink)}
+.ref{font:600 13px Commissioner,sans-serif;color:var(--navy);margin-left:auto;white-space:nowrap}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.branches.b4{grid-template-columns:repeat(4,minmax(150px,1fr));min-width:640px}
+@media(max-width:600px){.match-row{grid-template-columns:1fr;gap:6px}}
+.home{display:inline-block;margin-top:8px;font:600 15px Commissioner,sans-serif;color:var(--navy)}
+
+:root{--vi:light-dark(#6b21a8,#c9a3ff);--vibg:light-dark(#f3e8fb,#2a1d3b)}
+.strip{background:#6b21a8}.kicker{color:var(--vi)}
+.num{color:var(--vi)}
+.act{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.tabs button[aria-pressed=true]{background:#6b21a8;border-color:#6b21a8}
+.graph svg{width:100%;max-width:520px;display:block;margin:0 auto;touch-action:manipulation}
+.graph .node{cursor:pointer}
+.graph .node circle{fill:var(--vibg);stroke:var(--vi);stroke-width:2.2}
+.graph .node text{fill:var(--vi);font:800 20px Commissioner,sans-serif;pointer-events:none}
+.graph .node.on circle{fill:var(--vi)}.graph .node.on text{fill:#fff}
+.graph .node.start circle{fill:#b3122e;stroke:#b3122e}.graph .node.start text{fill:#fff}
+.graph .edge{stroke:light-dark(#c3c8d2,#46505f);stroke-width:2}
+.graph .edge.on{stroke:var(--vi);stroke-width:5}
+.graph .w rect{fill:var(--paper)}.graph .w text{font:700 16px Commissioner,sans-serif;fill:var(--mute)}
+.graph .w.on text{fill:var(--vi)}
+.route{font:700 18px Commissioner,sans-serif;margin:10px 0 4px;min-height:28px}
+.route small{font-weight:500;color:var(--mute);font-size:15px}
+.big{font:800 22px Commissioner,sans-serif;color:var(--vi)}
+.ask{font:700 20px Commissioner,sans-serif;margin:6px 0 10px}
+.ask b{color:var(--vi);font-size:30px}
+.nl{position:relative;height:46px;margin:18px 6px 4px}
+.nl .track{position:absolute;left:0;right:0;top:18px;height:10px;border-radius:5px;background:light-dark(#e3e6ec,#2c323d)}
+.nl .rng{position:absolute;top:18px;height:10px;border-radius:5px;background:light-dark(#dcc5f2,#4b2f73);transition:all .3s}
+.nl .mid{position:absolute;top:12px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--vi);transition:left .3s}
+.nl .lab{position:absolute;top:34px;font:600 13px 'JetBrains Mono',monospace;color:var(--mute);transform:translateX(-50%)}
+table.log{border-collapse:collapse;width:100%;font:15px 'JetBrains Mono',monospace;margin-top:10px}
+table.log th{font:700 13px Commissioner,sans-serif;background:var(--vibg);color:var(--vi);padding:6px 8px;text-align:center}
+table.log td{padding:5px 8px;text-align:center;border-bottom:1px solid var(--line)}
+.coins{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;max-width:520px;margin:12px auto}
+.coin{aspect-ratio:1;border-radius:50%;background:light-dark(#f4b400,#c98f00);border:1.5px solid light-dark(#b98500,#ffd257);transition:opacity .25s,transform .25s}
+.coin.out{opacity:.12;transform:scale(.7)}
+.coin.L{box-shadow:0 0 0 3px light-dark(#c9b3ec,#5b3a8a)}.coin.R{box-shadow:0 0 0 3px light-dark(#a9d6c3,#1f5b44)}
+.coin.fake{background:#b3122e;border-color:#b3122e}
+.scale svg{width:100%;max-width:340px;display:block;margin:0 auto}
+.calc-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)}
+.calc-row:first-child{border-top:none}
+.calc-row span{flex:1 1 200px}
+.calc-row input{width:110px!important}
+.calc{grid-column:1/-1}
+.yn-row{grid-column:1/-1;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.yn-row span{flex:1 1 220px}
+.yn-row .why{flex-basis:100%;font-size:15px;color:var(--mute);display:none}.yn-row .why.show{display:block}
+</style>
+</head>
+<body>
+<nav class="strip" aria-label="Ενότητες"><div class="in"><b>Κεφ. 4</b>
+<a href="#dianomeas">Διανομέας</a><a href="#mantepse">Μάντεψε</a><a href="#nomisma">Νόμισμα</a><a href="#sl">Σωστό–Λάθος</a><a href="#pe">Πολλαπλής</a><a href="#match">Αντιστοίχιση</a><a href="#yn">Ναι/Όχι</a><a href="#kena">Κενά</a><a href="#calc">Υπολογισμοί</a><a href="#cw">Σταυρόλεξο</a><a href="#theory">Θεωρία</a></div></nav>
+<main>
+<header>
+<div class="kicker">Πληροφορική Γ΄ Λυκείου · Κεφάλαιο 4</div>
+<h1>Τεχνικές σχεδίασης αλγορίθμων · εξάσκηση</h1>
+<p class="lead">Τρεις δραστηριότητες για να «δεις» τη μέθοδο «Διαίρει και Βασίλευε» και όλες οι ασκήσεις του βιβλίου με αυτόματη διόρθωση. Οι αριθμοί των ασκήσεων είναι ίδιοι με του βιβλίου.</p>
+<a class="home" href="../">← Όλα τα κεφάλαια</a>
+</header>
+
+<section id="dianomeas"><h2>Γίνε ο διανομέας</h2><p class="hint">Ξεκινάς από το χωριό 1 (κόκκινο). Πάτησε τα χωριά με τη σειρά που θέλεις να τα επισκεφθείς· στο τέλος επιστρέφεις αυτόματα στο 1.</p>
+<div class="tabs" id="gTabs"></div>
+<div class="act"><div class="graph" id="graph"></div><div class="route" id="route"></div><div class="msg" id="gMsg" aria-live="polite"></div>
+<div class="bar"><button id="gReset">Από την αρχή</button><button id="gGreedy">Δείξε «το πλησιέστερο κάθε φορά»</button><button id="gBest">Δείξε τη συντομότερη</button></div></div></section>
+
+<section id="mantepse"><h2>Μάντεψε τον αριθμό</h2><p class="hint">Διάλεξε ποιος μαντεύει. Παρατήρησε πώς μικραίνει κάθε φορά στο μισό το διάστημα [αρχη_, τελος].</p>
+<div class="tabs" id="mTabs"><button data-m="pc" aria-pressed="true">Μαντεύει ο υπολογιστής</button><button data-m="me" aria-pressed="false">Μαντεύεις εσύ</button></div>
+<div class="tabs" id="nTabs"><button data-n="100" aria-pressed="true">1 έως 100</button><button data-n="1000" aria-pressed="false">1 έως 1000</button></div>
+<div class="act" id="mBox"></div></section>
+
+<section id="nomisma"><h2>Το κάλπικο νόμισμα</h2><p class="hint">Ένα από τα νομίσματα είναι ελαφρύτερο. Ζύγισε τα μισά απέναντι στα άλλα μισά και κράτα τον δίσκο που ανεβαίνει (τον ελαφρύτερο).</p>
+<div class="tabs" id="cTabs"><button data-c="16" aria-pressed="false">16 νομίσματα</button><button data-c="128" aria-pressed="true">128 νομίσματα</button></div>
+<div class="act"><div class="scale" id="scale"></div><div class="coins" id="coins"></div><div class="msg" id="cMsg" aria-live="polite" style="text-align:center"></div>
+<div class="bar" style="justify-content:center"><button id="cWeigh">Ζύγισε</button><button id="cLeft" disabled>Κράτα τον μωβ δίσκο</button><button id="cRight" disabled>Κράτα τον πράσινο δίσκο</button><button id="cReset">Από την αρχή</button></div></div></section>
+
+<section id="sl"><h2>Σωστό – Λάθος <span class="score" id="sc-sl"></span></h2><p class="hint">Διάλεξε Σ ή Λ για κάθε πρόταση.</p><div id="slList"></div><div class="bar"><button id="slReset">Ξεκίνα από την αρχή</button></div></section>
+
+<section id="pe"><h2>Πολλαπλής επιλογής <span class="score" id="sc-pe"></span></h2><div id="peList"></div>
+<div class="card"><div class="num" id="ordN"></div><div><p class="q">Βάλε στη σωστή σειρά, πατώντας τα κουτάκια ένα-ένα.</p></div><div id="ordList" style="grid-column:1/-1"></div></div></section>
+
+<section id="match"><h2>Αντιστοίχιση <span class="score" id="sc-match"></span></h2><p class="hint">Για κάθε στοιχείο της στήλης Α διάλεξε το ταίρι του και πάτησε «Έλεγχος».</p><div id="mList"></div></section>
+
+<section id="yn"><h2>Δυαδική αναζήτηση: ναι ή όχι; <span class="score" id="sc-yn"></span></h2><p class="hint">Η δυαδική αναζήτηση θέλει ταξινομημένα στοιχεία.</p><div id="ynList"></div></section>
+
+<section id="kena"><h2>Συμπλήρωση κενών <span class="score" id="sc-kena"></span></h2><p class="hint">Γράψε τη λέξη που λείπει και πάτησε «Έλεγχος». Οι τόνοι και τα κεφαλαία δεν μετράνε.</p><div id="kList"></div></section>
+
+<section id="calc"><h2>Υπολογισμοί και ιχνηλάτηση <span class="score" id="sc-calc"></span></h2><p class="hint">Γράψε αριθμούς και πάτησε «Έλεγχος».</p><div id="calcList"></div></section>
+
+<section id="cw"><h2>Σταυρόλεξο <span class="score" id="sc-cw"></span></h2><p class="hint">Πάτησε σε ένα κουτάκι και γράψε. Με τα βελάκια αλλάζεις κατεύθυνση· με ένα πάτημα σε έναν ορισμό πηγαίνεις στη λέξη του.</p>
+<div class="tree-wrap"><div class="cw-wrap"><div class="cw" id="cwGrid"></div><div class="clues" id="cwClues"></div></div>
+<div class="bar"><button id="cwCheck">Έλεγχος</button><button id="cwShow">Λύση</button><button id="cwClear">Καθάρισμα</button><span class="msg" id="cwMsg" aria-live="polite"></span></div></div></section>
+
+<section id="theory"><h2>Ερωτήσεις θεωρίας</h2><p class="hint">Απάντησε πρώτα μόνος σου (προφορικά ή στο τετράδιο) και μετά άνοιξε την ενδεικτική απάντηση.</p><div id="thList"></div></section>
+
+<section id="glossaplus"><div class="gp"><div class="logo">Γ+</div><div><strong class="ui" style="font-size:19px">GlossaPlus</strong><br>Γράψε το πρόγραμμα «Μάντεψε τον αριθμό» σε ΓΛΩΣΣΑ και εκτέλεσέ το απευθείας στον browser.<br><a href="https://kpsarras.github.io/glossaplus/">Άνοιξε το GlossaPlus</a></div></div></section>
+
+<footer>Δημιουργός: Κωνσταντίνος Ψαρράς · Πληροφορική Γ΄ Λυκείου 2026–2027</footer>
+</main>
+
+<script>const D={"SL": [["4.1", "Ένα πρόβλημα μπορεί να επιλύεται με περισσότερες από μία λύσεις.", 1, "Η λύση μπορεί να προέλθει από ποικίλες προσεγγίσεις, τεχνικές και μεθόδους."], ["4.2", "Η ανάλυση ενός προβλήματος περιλαμβάνει την αναγνώριση των ιδιαιτεροτήτων του.", 1, "Είναι το δεύτερο από τα πέντε σκέλη της ανάλυσης."], ["4.3", "Η τελική επίλυση με χρήση υπολογιστικών συστημάτων προηγείται της καταγραφής της υπάρχουσας πληροφορίας για το πρόβλημα.", 0, "Πρώτα καταγράφουμε την πληροφορία, τις ιδιαιτερότητες και τις συνθήκες· η τελική επίλυση έρχεται τελευταία."], ["4.4", "Κατά την ανάλυση ενός προβλήματος πρέπει να απαντηθεί ποιο είναι το μέγεθός του.", 1, "Το πρώτο ερώτημα: ποια είναι τα δεδομένα και το μέγεθος του προβλήματος."], ["4.5", "Η επιλογή γλώσσας προγραμματισμού δεν έχει καμία σχέση με την ανάλυση ενός προβλήματος.", 0, "Ο τρόπος υλοποίησης στο συγκεκριμένο σύστημα (π.χ. επιλογή γλώσσας) είναι ερώτημα της ανάλυσης."], ["4.6", "Η σχεδίαση αλγορίθμου απαντά στο ερώτημα ποια είναι η πλέον αποδοτική μέθοδος επίλυσης του προβλήματος.", 1, "Έτσι ακριβώς το διατυπώνει το βιβλίο."], ["4.7", "Στο πρόβλημα του διανομέα, η μετάβαση κάθε φορά στο πλησιέστερο χωριό δίνει πάντα τη μικρότερη συνολική διαδρομή.", 0, "Στο παράδειγμα δίνει 36 km, ενώ υπάρχει διαδρομή 30 km."], ["4.8", "Στο πρόβλημα του διανομέα, ο διανομέας περνά μόνο μία φορά από κάθε χωριό και επιστρέφει στο χωριό από όπου ξεκίνησε.", 1, "Αυτοί είναι οι περιορισμοί (συνθήκες) του προβλήματος."], ["4.9", "Υπάρχει μια γενική φόρμουλα που επιλύει το σύνολο των προβλημάτων.", 0, "Δεν υπάρχει ενιαίος κανόνας· υπάρχουν όμως «συγγενή» προβλήματα."], ["4.10", "«Συγγενή» ονομάζονται τα προβλήματα που αναλύονται με παρόμοιο τρόπο και αντιμετωπίζονται με αντίστοιχες μεθόδους και τεχνικές.", 1, "Αυτός είναι ο ορισμός που δίνει το βιβλίο."], ["4.11", "Οι μέθοδοι ανάλυσης και επίλυσης προβλημάτων μπορούν να αναπαρασταθούν με κοινές δομές δεδομένων και ελέγχου.", 1, "Δομές που υποστηρίζονται από τις περισσότερες σύγχρονες γλώσσες προγραμματισμού."], ["4.12", "Οι μέθοδοι ανάλυσης δίνουν τη δυνατότητα καταγραφής των χρονικών και «χωρικών» απαιτήσεων της μεθόδου επίλυσης.", 1, "Έτσι γίνεται επακριβής εκτίμηση των αποτελεσμάτων."], ["4.13", "Στη μέθοδο «Διαίρει και Βασίλευε», τα υποπροβλήματα είναι μεγαλύτερα σε μέγεθος από το αρχικό πρόβλημα.", 0, "Είναι μικρότερα σε μέγεθος."], ["4.14", "Στη μέθοδο «Διαίρει και Βασίλευε», τα υποπροβλήματα έχουν την ίδια τυποποίηση με το αρχικό πρόβλημα.", 1, "Ίδια τυποποίηση, μικρότερο μέγεθος."], ["4.15", "Η προσέγγιση της μεθόδου «Διαίρει και Βασίλευε» ονομάζεται «από κάτω προς τα πάνω» (bottom-up).", 0, "Ονομάζεται «από πάνω προς τα κάτω» (top-down)."], ["4.16", "Στη μέθοδο «Διαίρει και Βασίλευε», δίνεται ανεξάρτητη λύση σε κάθε υποστιγμιότυπο.", 1, "Είναι το τρίτο βήμα της μεθόδου."], ["4.17", "Η δυαδική αναζήτηση μπορεί να εφαρμοστεί σε οποιονδήποτε μονοδιάστατο πίνακα.", 0, "Μόνο σε ταξινομημένο σύνολο στοιχείων."], ["4.18", "Στο πλαίσιο του μαθήματος, η μέθοδος «Διαίρει και Βασίλευε» υλοποιείται με την επαναληπτική προσέγγιση.", 1, "Με διαδοχικές επαναλήψεις."], ["4.19", "Σε 100 ταξινομημένα στοιχεία, ο μέγιστος αριθμός συγκρίσεων για την εύρεση ενός στοιχείου είναι 7.", 1, "[log₂(100) + 1] = [7,64] = 7."], ["4.20", "Αν το πλήθος των δεδομένων δεκαπλασιαστεί, δεκαπλασιάζεται και ο μέγιστος αριθμός προσπαθειών της δυαδικής αναζήτησης.", 0, "Από 100 σε 1000 στοιχεία, οι προσπάθειες πάνε μόνο από 7 σε 10."], ["4.21", "Ο τύπος [log₂(n) + 1] ισχύει και για την περίπτωση που το ζητούμενο στοιχείο δεν υπάρχει.", 1, "Το βιβλίο το λέει ρητά: «συμπεριλαμβανομένης και της περίπτωσης μη ύπαρξης»."], ["4.22", "Στον τύπο [log₂(n) + 1], οι αγκύλες σημαίνουν στρογγυλοποίηση προς τα πάνω.", 0, "Σημαίνουν ακέραιο μέρος, δηλαδή στρογγυλοποίηση προς τα κάτω."], ["4.23", "Στο παιχνίδι «βρες το δαχτυλίδι» με 12 παιδιά, αρκούν το πολύ 4 ερωτήσεις.", 1, "12 → 6 → 3 → 2 → 1."]], "PE": [["4.24", "Ποιο από τα παρακάτω ΔΕΝ είναι ερώτημα της ανάλυσης ενός προβλήματος;", ["Ποια είναι τα δεδομένα και το μέγεθός του", "Ποιες συνθήκες πρέπει να πληρούνται", "Πόσο κοστίζει ο υπολογιστής που θα χρησιμοποιηθεί", "Πώς θα καταγραφεί η λύση"], 2, "Τα πέντε ερωτήματα αφορούν δεδομένα, συνθήκες, μέθοδο, καταγραφή και υλοποίηση· όχι το κόστος του υλικού."], ["4.25", "Η επιλογή γλώσσας προγραμματισμού απαντά στο ερώτημα:", ["ποια είναι τα δεδομένα", "ποια είναι η πλέον αποδοτική μέθοδος", "πώς θα καταγραφεί η λύση", "ποιος είναι ο τρόπος υλοποίησης στο υπολογιστικό σύστημα"], 3, "Η γλώσσα αφορά την υλοποίηση στο συγκεκριμένο υπολογιστικό σύστημα."], ["4.26", "Η σχεδίαση αλγορίθμου αντιστοιχεί στο ερώτημα:", ["ποια είναι τα δεδομένα", "ποια είναι η πλέον αποδοτική μέθοδος επίλυσης", "ποιες συνθήκες πρέπει να πληρούνται", "ποια γλώσσα θα χρησιμοποιηθεί"], 1, "Η αποδοτική μέθοδος είναι η σχεδίαση του αλγορίθμου."], ["4.27", "Στο Σχήμα 4.2, η διαδρομή 1 → 2 → 4 → 3 → 1 έχει συνολικό μήκος:", ["30 km", "32 km", "36 km", "38 km"], 2, "5 + 8 + 10 + 13 = 36 km."], ["4.28", "Η πλέον κατάλληλη μέθοδος δίνει τη ζητούμενη λύση:", ["με τον μεγαλύτερο δυνατό κώδικα", "όσο γίνεται ταχύτερα και με το λιγότερο κόστος σε υπολογιστικούς πόρους", "μόνο σε ψευδογλώσσα", "χωρίς να χρειαστεί ανάλυση"], 1, "Ταχύτητα και λίγοι υπολογιστικοί πόροι."], ["4.29", "Η «Διαίρει και Βασίλευε» υποδιαιρεί ένα πρόβλημα σε υποπροβλήματα:", ["διαφορετικής τυποποίησης και μεγαλύτερα", "ίδιας τυποποίησης και μικρότερα σε μέγεθος", "ίδιας τυποποίησης και ίσου μεγέθους", "διαφορετικής τυποποίησης και μικρότερα"], 1, "Ίδια τυποποίηση, μικρότερο μέγεθος."], ["4.30", "Η προσέγγιση της μεθόδου «Διαίρει και Βασίλευε» ονομάζεται:", ["από κάτω προς τα πάνω", "από πάνω προς τα κάτω", "από αριστερά προς τα δεξιά", "σειριακή"], 1, "Top-down: από πάνω προς τα κάτω."], ["4.31", "Ο μέγιστος αριθμός συγκρίσεων για την εύρεση ενός στοιχείου σε 1000 ταξινομημένα στοιχεία είναι:", ["7", "9", "10", "11"], 2, "[log₂(1000) + 1] = [9,97 + 1] = [10,97] = 10."], ["4.32", "Η δυαδική αναζήτηση μπορεί να εφαρμοστεί:", ["σε οποιονδήποτε πίνακα", "μόνο σε ταξινομημένο σύνολο στοιχείων", "μόνο στους αριθμούς από 1 έως 100", "μόνο σε πίνακες χαρακτήρων"], 1, "Η ταξινόμηση είναι προϋπόθεση."], ["4.33", "Στο «Μάντεψε τον αριθμό» (1–100), ο πρώτος αριθμός που προτείνει ο υπολογιστής είναι:", ["1", "25", "50", "100"], 2, "(1 + 100) DIV 2 = 50."], ["4.34", "Αν στην πρώτη προσπάθεια το παιδί απαντήσει «(1) μεγαλύτερος», η δεύτερη πρόταση του υπολογιστή είναι:", ["25", "51", "75", "76"], 2, "αρχη_ = 51, τελος = 100, (51 + 100) DIV 2 = 75."], ["4.35", "Ένα κάλπικο (ελαφρύτερο) νόμισμα κρύβεται ανάμεσα σε 64. Χωρίζοντας κάθε φορά τα νομίσματα στη μέση, χρειάζονται:", ["5 ζυγίσματα", "6 ζυγίσματα", "7 ζυγίσματα", "32 ζυγίσματα"], 1, "64 → 32 → 16 → 8 → 4 → 2 → 1: έξι ζυγίσματα (64 = 2⁶)."]], "ORDN": "4.36", "ORD": [["Τα βήματα της μεθόδου «Διαίρει και Βασίλευε»", ["Δίνεται ένα στιγμιότυπο", "Υποδιαιρείται σε υποστιγμιότυπα", "Λύνεται κάθε υποστιγμιότυπο", "Συνδυάζονται οι μερικές λύσεις"]], ["Τα σκέλη της ανάλυσης ενός προβλήματος", ["Καταγραφή πληροφορίας", "Ιδιαιτερότητες", "Συνθήκες και προϋποθέσεις", "Πρόταση μεθόδου", "Τελική επίλυση"]]], "MATCH": [["4.37", "Αντιστοίχισε κάθε όρο της στήλης Α με την περιγραφή του στη στήλη Β. Ένα στοιχείο της στήλης Β περισσεύει.", ["«Διαίρει και Βασίλευε»", "«Από πάνω προς τα κάτω»", "Δυαδική αναζήτηση", "«Συγγενή» προβλήματα", "Ανάλυση προβλήματος"], ["Αλγόριθμος που εφαρμόζεται μόνο σε ταξινομημένο σύνολο στοιχείων", "Μέθοδος που υποδιαιρεί ένα πρόβλημα σε μικρότερα υποπροβλήματα ίδιας τυποποίησης", "Προβλήματα που αναλύονται με παρόμοιο τρόπο και αντιμετωπίζονται με αντίστοιχες μεθόδους", "Μετάβαση κάθε φορά στο πλησιέστερο χωριό", "Η προσέγγιση κατά την οποία λύνονται σταδιακά όλο και μικρότερα υποπροβλήματα (top-down)", "Καταγραφή πληροφορίας, ιδιαιτεροτήτων και συνθηκών, πρόταση μεθόδου και τελική επίλυση"], [1, 4, 0, 2, 5]], ["4.38", "Αντιστοίχισε το πλήθος n των ταξινομημένων στοιχείων (στήλη Α) με τον μέγιστο αριθμό συγκρίσεων της δυαδικής αναζήτησης (στήλη Β). Ένα στοιχείο περισσεύει.", ["n = 10", "n = 50", "n = 100", "n = 500", "n = 1000"], ["7", "10", "4", "11", "9", "6"], [2, 5, 0, 4, 1]], ["4.39", "Για το πρόβλημα του ταχυδρομικού διανομέα, αντιστοίχισε κάθε ερώτημα της ανάλυσης (στήλη Α) με την απάντησή του (στήλη Β).", ["Ποια είναι τα δεδομένα;", "Ποιες συνθήκες πρέπει να πληρούνται;", "Ποια είναι η πλέον αποδοτική μέθοδος;", "Πώς θα καταγραφεί η λύση;", "Πώς θα υλοποιηθεί;"], ["Ως αλγόριθμος σε ψευδογλώσσα", "Τα 4 χωριά και οι αποστάσεις των 6 συνδέσεων", "Ως πρόγραμμα σε ΓΛΩΣΣΑ, στον υπολογιστή", "Επιλογή της σειράς που ελαχιστοποιεί τη συνολική απόσταση", "Μία επίσκεψη σε κάθε χωριό και επιστροφή στο χωριό 1"], [1, 4, 3, 0, 2]]], "YN": [["4.40", "Σε ποιες από τις παρακάτω αναζητήσεις μπορεί να εφαρμοστεί η δυαδική αναζήτηση; Σημείωσε <b>Ναι (Ν)</b> ή <b>Όχι (Ο)</b>.", [["Αναζήτηση μιας λέξης σε ένα λεξικό", "Ν", "Οι λέξεις είναι σε αλφαβητική σειρά, δηλαδή ταξινομημένες."], ["Αναζήτηση ενός ονόματος στον αλφαβητικό κατάλογο των μαθητών", "Ν", "Ο κατάλογος είναι ταξινομημένος."], ["Αναζήτηση ενός βαθμού στα γραπτά, με τη σειρά που παραδόθηκαν", "Ο", "Η σειρά παράδοσης δεν είναι ταξινόμηση."], ["Αναζήτηση μιας ημερομηνίας σε πίνακα με ημερομηνίες σε χρονολογική σειρά", "Ν", "Η χρονολογική σειρά είναι ταξινόμηση."], ["Αναζήτηση ενός αριθμού στους αριθμούς του ΛΟΤΤΟ, όπως κληρώθηκαν", "Ο", "Οι αριθμοί δεν είναι ταξινομημένοι."], ["Αναζήτηση μιας κάρτας σε μια ανακατεμένη τράπουλα", "Ο", "Ανακατεμένη σημαίνει χωρίς σειρά."], ["Αναζήτηση μιας τιμής σε πίνακα ταξινομημένο σε φθίνουσα σειρά", "Ν", "Είναι ταξινομημένος· απλώς οι συγκρίσεις «μεγαλύτερος/μικρότερος» αντιστρέφονται."]]]], "K": [["4.41", "Ο αλγόριθμος αποσκοπεί στην ___ ενός προβλήματος.", [["επιλυση"]]], ["4.42", "Βασικός στόχος μας είναι η πρόταση έξυπνων και ___ λύσεων.", [["αποδοτικων"]]], ["4.43", "Ο τρόπος υλοποίησης σε ένα υπολογιστικό σύστημα περιλαμβάνει, για παράδειγμα, την επιλογή ___ προγραμματισμού.", [["γλωσσασ"]]], ["4.44", "Τα προβλήματα που αναλύονται με παρόμοιο τρόπο και αντιμετωπίζονται με αντίστοιχες μεθόδους ονομάζονται «___» προβλήματα.", [["συγγενη"]]], ["4.45", "Οι μέθοδοι ανάλυσης παρέχουν τη δυνατότητα καταγραφής των ___ και «χωρικών» απαιτήσεων της μεθόδου επίλυσης.", [["χρονικων"]]], ["4.46", "Η «Διαίρει και Βασίλευε» υποδιαιρεί ένα πρόβλημα σε υποπροβλήματα με την ίδια ___ , αλλά μικρότερα σε ___ .", [["τυποποιηση"], ["μεγεθοσ"]]], ["4.47", "Η προσέγγιση της μεθόδου ονομάζεται «από ___ προς τα ___» (top-down).", [["πανω"], ["κατω"]]], ["4.48", "Στο πλαίσιο του μαθήματος, η μέθοδος υλοποιείται με την ___ προσέγγιση.", [["επαναληπτικη"]]], ["4.49", "Η δυαδική αναζήτηση εφαρμόζεται μόνο σε ___ σύνολο στοιχείων.", [["ταξινομημενο"]]], ["4.50", "Για n = 1000 ταξινομημένα στοιχεία, ο μέγιστος αριθμός συγκρίσεων είναι ___ .", [["10", "δεκα"]]], ["4.51", "Στο Σχήμα 4.2, η συντομότερη διαδρομή του διανομέα έχει μήκος ___ km.", [["30", "τριαντα"]]]], "PRETTY": {"επιλυση": "επίλυση", "αποδοτικων": "αποδοτικών", "γλωσσασ": "γλώσσας", "συγγενη": "συγγενή", "χρονικων": "χρονικών", "τυποποιηση": "τυποποίηση", "μεγεθοσ": "μέγεθος", "πανω": "πάνω", "κατω": "κάτω", "επαναληπτικη": "επαναληπτική", "ταξινομημενο": "ταξινομημένο", "10": "10", "30": "30"}, "LIM": ["4.52", [[20, 5], [64, 7], [200, 8], [5000, 13], [100000, 17]]], "TRACE": [["4.53", 70, [[1, 100, 50, "1"], [51, 100, 75, "2"], [51, 74, 62, "1"], [63, 74, 68, "1"], [69, 74, 71, "2"], [69, 70, 69, "1"], [70, 70, 70, "Ν"]]], ["4.54", 13, [[1, 100, 50, "2"], [1, 49, 25, "2"], [1, 24, 12, "1"], [13, 24, 18, "2"], [13, 17, 15, "2"], [13, 14, 13, "Ν"]]]], "RTS": ["4.55", [[[1, 2, 3, 4, 1], 30], [[1, 3, 2, 4, 1], 36], [[1, 3, 4, 2, 1], 36]]], "COINS": ["4.56", [[8, 3], [32, 5], [256, 8], [1024, 10]]], "CWN": "4.57", "CW": {"h": 17, "w": 16, "words": [{"n": 1, "r": 0, "c": 10, "d": "D", "w": "ΔΥΑΔΙΚΗ", "q": "___ αναζήτηση: κλασικός αλγόριθμος της μεθόδου"}, {"n": 2, "r": 0, "c": 13, "d": "D", "w": "ΔΑΧΤΥΛΙΔΙ", "q": "Το κρυμμένο αντικείμενο στο παιχνίδι της κατασκήνωσης"}, {"n": 3, "r": 2, "c": 0, "d": "D", "w": "ΔΙΑΝΟΜΕΑΣ", "q": "Ψάχνει τη συντομότερη διαδρομή ανάμεσα στα χωριά"}, {"n": 4, "r": 2, "c": 4, "d": "A", "w": "ΖΥΓΑΡΙΑ", "q": "Με αυτή βρίσκεις το κάλπικο νόμισμα"}, {"n": 5, "r": 4, "c": 7, "d": "A", "w": "ΒΑΣΙΛΕΥΕ", "q": "«Διαίρει και ___»: μέθοδος σχεδίασης αλγορίθμων"}, {"n": 6, "r": 5, "c": 2, "d": "D", "w": "ΛΟΓΑΡΙΘΜΟΣ", "q": "Ο log₂ στον τύπο του μέγιστου αριθμού συγκρίσεων"}, {"n": 7, "r": 5, "c": 4, "d": "D", "w": "ΜΕΣΗ", "q": "Η μεταβλητή με τον αριθμό που «μαντεύει» ο υπολογιστής"}, {"n": 8, "r": 5, "c": 6, "d": "D", "w": "ΤΑΞΙΝΟΜΗΜΕΝΟ", "q": "Η δυαδική αναζήτηση εφαρμόζεται μόνο σε ___ σύνολο στοιχείων"}, {"n": 9, "r": 6, "c": 4, "d": "A", "w": "ΕΠΑΝΑΛΗΠΤΙΚΗ", "q": "Η προσέγγιση με την οποία υλοποιείται η μέθοδος στο μάθημα"}, {"n": 10, "r": 6, "c": 8, "d": "D", "w": "ΑΝΑΛΥΣΗ", "q": "Πρέπει να γίνεται καλή ___ κάθε προβλήματος"}, {"n": 11, "r": 10, "c": 0, "d": "A", "w": "ΣΤΙΓΜΙΟΤΥΠΟ", "q": "Αυτό δίνεται για επίλυση στο 1ο βήμα της μεθόδου"}, {"n": 12, "r": 14, "c": 2, "d": "A", "w": "ΣΥΓΓΕΝΗ", "q": "Προβλήματα που αναλύονται με παρόμοιο τρόπο"}]}, "TH": [["4.58", "Τι περιλαμβάνει η ανάλυση ενός προβλήματος σε ένα σύγχρονο υπολογιστικό περιβάλλον;", "4.1", "Την καταγραφή της υπάρχουσας πληροφορίας, την αναγνώριση των ιδιαιτεροτήτων του, την αποτύπωση των συνθηκών και προϋποθέσεων υλοποίησης και στη συνέχεια την πρόταση επίλυσης με κάποια μέθοδο και την τελική επίλυση με υπολογιστικά συστήματα."], ["4.59", "Ποια ερωτήματα πρέπει να απαντηθούν κατά την ανάλυση ενός προβλήματος;", "4.1", "Ποια είναι τα δεδομένα και το μέγεθος του προβλήματος· ποιες συνθήκες πρέπει να πληρούνται· ποια είναι η πλέον αποδοτική μέθοδος επίλυσης (σχεδίαση αλγορίθμου)· πώς θα καταγραφεί η λύση (π.χ. σε ψευδογλώσσα)· ποιος είναι ο τρόπος υλοποίησης στο συγκεκριμένο σύστημα (π.χ. γλώσσα προγραμματισμού)."], ["4.60", "Περίγραψε δύο διαφορετικές αναλύσεις του προβλήματος του ταχυδρομικού διανομέα. Ποιο συμπέρασμα προκύπτει;", "4.1", "Α: καταγραφή αποστάσεων, ταξινόμηση των συνδέσεων και μετάβαση κάθε φορά στο πλησιέστερο χωριό (36 km). Β: καταγραφή αποστάσεων και εύρεση σειράς που ελαχιστοποιεί τη συνολική απόσταση (30 km). Η ανάλυση είναι απαραίτητη για να βρεθεί η πλέον κατάλληλη μέθοδος, που δίνει τη λύση όσο γίνεται ταχύτερα και με το λιγότερο κόστος σε υπολογιστικούς πόρους."], ["4.61", "Υπάρχει γενική φόρμουλα επίλυσης όλων των προβλημάτων; Τι ονομάζουμε «συγγενή» προβλήματα;", "4.1", "Δεν υπάρχει ενιαίος κανόνας. Υπάρχουν όμως «συγγενή» προβλήματα, δηλαδή προβλήματα που μπορούν να αναλυθούν με παρόμοιο τρόπο και να αντιμετωπιστούν με αντίστοιχες μεθόδους και τεχνικές."], ["4.62", "Για ποιους λόγους παρουσιάζουν ενδιαφέρον οι μέθοδοι ανάλυσης και επίλυσης προβλημάτων;", "4.1", "Παρέχουν γενικό πρότυπο για προβλήματα ευρείας κλίμακας· αναπαρίστανται με κοινές δομές δεδομένων και ελέγχου· επιτρέπουν την καταγραφή των χρονικών και «χωρικών» απαιτήσεων της μεθόδου, ώστε να γίνεται επακριβής εκτίμηση των αποτελεσμάτων."], ["4.63", "Τι είναι η μέθοδος «Διαίρει και Βασίλευε»; Πώς ονομάζεται η προσέγγισή της;", "Β 2.1", "Μέθοδος σχεδίασης αλγορίθμων που υποδιαιρεί ένα πρόβλημα σε μικρότερα υποπροβλήματα με την ίδια τυποποίηση, αλλά μικρότερο μέγεθος, που μπορούν να διαιρεθούν ξανά κ.ο.κ.· η λύση προκύπτει από τη σταδιακή επίλυση των όλο και μικρότερων υποπροβλημάτων. Η προσέγγιση ονομάζεται «από πάνω προς τα κάτω» (top-down)."], ["4.64", "Ποια είναι τα βήματα της μεθόδου «Διαίρει και Βασίλευε»;", "Β 2.1", "1. Δίνεται ένα στιγμιότυπο του προβλήματος. 2. Υποδιαιρείται σε υποστιγμιότυπα του ίδιου προβλήματος. 3. Δίνεται ανεξάρτητη λύση σε κάθε υποστιγμιότυπο. 4. Συνδυάζονται οι μερικές λύσεις για να δοθεί η συνολική λύση."], ["4.65", "Ποιος είναι ο μέγιστος αριθμός συγκρίσεων για την εύρεση ενός στοιχείου σε n ταξινομημένα στοιχεία; Δώσε ένα παράδειγμα.", "Β 2.1", "Το ακέραιο μέρος του log₂(n) + 1, συμπεριλαμβανομένης της περίπτωσης να μην υπάρχει το στοιχείο. Για n = 100: [6,64 + 1] = 7."], ["4.66", "Πού εφαρμόζεται η δυαδική αναζήτηση και ποια σχέση έχει με τη μέθοδο «Διαίρει και Βασίλευε»;", "Β 2.1", "Είναι κλασικός αλγόριθμος που ακολουθεί τη φιλοσοφία της μεθόδου και εφαρμόζεται μόνο σε ταξινομημένο σύνολο στοιχείων (π.χ. αριθμοί 1–100, ταξινομημένος μονοδιάστατος πίνακας)."]], "DEVN": "4.67"};</script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/ς/g,'σ').replace(/[^a-zα-ω0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const score={};const mk=(k,n)=>score[k]={n,a:{}};
+const upd=k=>{const s=score[k];const done=Object.keys(s.a).length,ok=Object.values(s.a).filter(Boolean).length;$('#sc-'+k).textContent=done?`${ok} σωστές από ${done} / ${s.n}`:''};
+const fb=(el,ok,html)=>{el.className='fb show '+(ok?'ok':'bad');el.innerHTML=`<strong>${ok?'Σωστά!':'Όχι ακριβώς.'}</strong> ${html}`};
+const L='ΑΒΓΔΕΣΖ';
+
+// Σ/Λ
+mk('sl',D.SL.length);
+const drawSL=()=>{score.sl.a={};upd('sl');$('#slList').innerHTML=D.SL.map((q,i)=>`<div class="card" data-i="${i}"><div class="num">${q[0]}</div><p class="q">${q[1]}</p><div class="row"><button data-v="1" aria-label="Σωστό">Σ</button><button data-v="0" aria-label="Λάθος">Λ</button></div><div class="fb" aria-live="polite"></div></div>`).join('')};
+drawSL();$('#slReset').onclick=drawSL;
+$('#slList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const c=b.closest('.card'),i=+c.dataset.i,q=D.SL[i],ok=+b.dataset.v===q[2];
+c.querySelectorAll('.row button').forEach(x=>{x.disabled=true;if(+x.dataset.v===q[2])x.classList.add('ok')});if(!ok)b.classList.add('bad');
+fb(c.querySelector('.fb'),ok,`Η πρόταση είναι ${q[2]?'Σωστή':'Λάθος'}. ${q[3]}`);score.sl.a[i]=ok;upd('sl')});
+
+// ΠΕ
+mk('pe',D.PE.length+2);
+$('#peList').innerHTML=D.PE.map((q,i)=>`<div class="card" data-i="${i}"><div class="num">${q[0]}</div><div><p class="q">${q[1]}</p>${q[5]?`<ol class="steps">${q[5].map(s=>`<li>${s}</li>`).join('')}</ol>`:''}</div><div class="opts">${q[2].map((o,j)=>`<button data-j="${j}">${L[j]}. ${o}</button>`).join('')}</div><div class="fb" aria-live="polite"></div></div>`).join('');
+$('#peList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const c=b.closest('.card'),i=+c.dataset.i,q=D.PE[i],ok=+b.dataset.j===q[3];
+c.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(+x.dataset.j===q[3])x.classList.add('ok')});if(!ok)b.classList.add('bad');
+fb(c.querySelector('.fb'),ok,`Σωστό είναι το ${L[q[3]]}. ${q[4]}`);score.pe.a[i]=ok;upd('pe')});
+$('#ordN').textContent=D.ORDN;
+const shufN=a=>{let b;do{b=shuffle(a)}while(b.join()===a.join());return b};
+const drawOne=(box,k)=>{box.querySelector('.order').innerHTML=shufN(D.ORD[k][1]).map(w=>`<button data-w="${w}">${w}</button>`).join('');box.querySelector('.picked').innerHTML='';box.querySelector('.fb').className='fb'};
+$('#ordList').innerHTML=D.ORD.map((o,k)=>`<div data-k="${k}" style="margin-top:10px"><div class="ui" style="font-weight:600">${o[0]}</div><div class="order" style="margin-left:0"></div><div class="order picked" style="margin-left:0"></div><div class="fb" style="margin-left:0"></div></div>`).join('');
+$$('#ordList [data-k]').forEach((b,k)=>drawOne(b,k));
+$('#ordList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const box=b.closest('[data-k]'),k=+box.dataset.k,p=box.querySelector('.picked');
+if(b.dataset.again){drawOne(box,k);return}
+b.disabled=true;b.style.opacity=.35;p.insertAdjacentHTML('beforeend',(p.children.length?'<span class="arrow">→</span>':'')+`<span class="slot">${b.dataset.w}</span>`);
+const got=[...p.querySelectorAll('.slot')].map(s=>s.textContent);if(got.length===D.ORD[k][1].length){const ok=got.join()===D.ORD[k][1].join();
+fb(box.querySelector('.fb'),ok,`Σωστή σειρά: ${D.ORD[k][1].join(' → ')}. <button data-again="1" style="margin-top:6px;display:block">Ξανά</button>`);score.pe.a['o'+k]=ok;upd('pe')}});
+
+// Αντιστοίχιση
+mk('match',D.MATCH.length);
+$('#mList').innerHTML=D.MATCH.map((m,i)=>`<div class="card" data-i="${i}"><div class="num">${m[0]}</div><p class="q">${m[1]}</p>${m[2].map((a,j)=>`<div class="match-row"><b>${j+1}. ${a}</b><select aria-label="Ταίρι για ${a}"><option value="">— διάλεξε —</option>${m[3].map((b,t)=>`<option value="${t}">${L[t]}. ${b}</option>`).join('')}</select></div>`).join('')}<div class="row" style="grid-column:1/-1"><button class="chk">Έλεγχος</button><button class="show">Δείξε τη λύση</button></div><div class="fb" style="grid-column:1/-1"></div></div>`).join('');
+$('#mList').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const i=+c.dataset.i,m=D.MATCH[i],sels=[...c.querySelectorAll('select')];
+if(e.target.closest('.show')){sels.forEach((s,j)=>{s.value=m[4][j];s.className='ok'});c.querySelector('.fb').className='fb';return}
+if(!e.target.closest('.chk'))return;
+if(sels.some(s=>s.value==='')){const f=c.querySelector('.fb');f.className='fb show bad';f.innerHTML='<strong>Συμπλήρωσε πρώτα όλες τις αντιστοιχίσεις.</strong>';return}
+let ok=0;sels.forEach((s,j)=>{const g=+s.value===m[4][j];s.className=g?'ok':'bad';ok+=g});const all=ok===sels.length;
+fb(c.querySelector('.fb'),all,all?'Όλες οι αντιστοιχίσεις είναι σωστές.':`${ok} από ${sels.length} σωστές. Διόρθωσε τις κόκκινες.`);score.match.a[i]=all;upd('match')});
+$('#mList').addEventListener('change',e=>{if(e.target.matches('select'))e.target.className=''});
+
+// Κενά
+mk('kena',D.K.length);
+$('#kList').innerHTML=D.K.map((q,i)=>{let n=0;const t=q[1].replace(/___/g,()=>`<input type="text" aria-label="Κενό ${++n}" data-n="${n-1}" autocomplete="off" spellcheck="false">`);return `<div class="card" data-i="${i}"><div class="num">${q[0]}</div><p class="q">${t}</p><div class="row"><button class="chk">Έλεγχος</button><button class="show">Δείξε την απάντηση</button></div><div class="fb" aria-live="polite"></div></div>`}).join('');
+const kCheck=(c,reveal)=>{const i=+c.dataset.i,q=D.K[i],ins=[...c.querySelectorAll('input')];const f=c.querySelector('.fb');
+if(!reveal&&ins.some(x=>!x.value.trim())){f.className='fb show bad';f.innerHTML='<strong>Γράψε πρώτα μια απάντηση σε κάθε κενό.</strong>';return}
+let all=true;ins.forEach(inp=>{const ok=q[2][+inp.dataset.n].includes(norm(inp.value));all=all&&ok;inp.className=ok?'ok':'bad'});
+const ans=q[2].map(a=>D.PRETTY[a[0]]||a[0]).join(' · ');
+if(reveal){f.className='fb show ok';f.innerHTML=`<strong>Απάντηση:</strong> ${ans}`;return}
+fb(f,all,all?'':'Ξαναδοκίμασε ή πάτησε «Δείξε την απάντηση».');score.kena.a[i]=all;upd('kena')};
+$('#kList').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;if(e.target.closest('.chk'))kCheck(c,false);if(e.target.closest('.show'))kCheck(c,true)});
+$('#kList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))kCheck(e.target.closest('.card'),false)});
+$('#kList').addEventListener('input',e=>{if(e.target.matches('input'))e.target.className=''});
+
+// Σταυρόλεξο
+mk('cw',1);
+{const C=D.CW,sol={},num={},wordsAt={};let dir='A',cur=null;
+C.words.forEach((w,wi)=>{num[w.r+','+w.c]=w.n;[...w.w].forEach((ch,i)=>{const k=(w.d=='D'?w.r+i:w.r)+','+(w.d=='A'?w.c+i:w.c);sol[k]=ch;(wordsAt[k]=wordsAt[k]||[]).push(wi)})});
+const g=$('#cwGrid');g.style.gridTemplateColumns=`repeat(${C.w},var(--cs))`;
+let h='';for(let r=0;r<C.h;r++)for(let c=0;c<C.w;c++){const k=r+','+c;h+=sol[k]?`<div class="f" data-k="${k}">${num[k]?`<i>${num[k]}</i>`:''}<input maxlength="2" aria-label="Γραμμή ${r+1}, στήλη ${c+1}"></div>`:'<div></div>'}
+g.innerHTML=h;
+const cl=d=>C.words.map((w,wi)=>w.d==d?`<p data-wi="${wi}"><b>${w.n}.</b> ${w.q} (${w.w.length})</p>`:'').join('');
+$('#cwClues').innerHTML=`<h3>Οριζόντια</h3>${cl('A')}<h3 style="margin-top:12px">Κάθετα</h3>${cl('D')}`;
+const cell=(r,c)=>g.querySelector(`[data-k="${r},${c}"] input`);
+const up=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace('Σ','Σ');
+const hl=k=>{$$('#cwClues p').forEach(p=>p.classList.remove('on'));const ws=wordsAt[k]||[];const w=ws.find(x=>C.words[x].d==dir)??ws[0];if(w!==undefined){$(`#cwClues p[data-wi="${w}"]`).classList.add('on');if(C.words[w].d!=dir&&ws.length==1)dir=C.words[w].d}};
+g.addEventListener('focusin',e=>{const f=e.target.closest('.f');if(f){cur=f.dataset.k;hl(cur)}});
+g.addEventListener('input',e=>{const t=e.target;t.value=up(t.value).slice(-1);t.parentNode.classList.remove('ok','bad');if(!t.value)return;
+const[r,c]=t.parentNode.dataset.k.split(',').map(Number);let nx=dir=='A'?cell(r,c+1):cell(r+1,c);if(!nx){const od=dir=='A'?'D':'A';const n2=od=='A'?cell(r,c+1):cell(r+1,c);if(n2){dir=od;nx=n2}}if(nx)nx.focus()});
+g.addEventListener('keydown',e=>{const t=e.target;if(!t.closest('.f'))return;const[r,c]=t.parentNode.dataset.k.split(',').map(Number);
+const m={ArrowRight:[0,1,'A'],ArrowLeft:[0,-1,'A'],ArrowDown:[1,0,'D'],ArrowUp:[-1,0,'D']}[e.key];
+if(m){e.preventDefault();dir=m[2];const x=cell(r+m[0],c+m[1]);if(x)x.focus();else hl(t.parentNode.dataset.k)}
+if(e.key=='Backspace'&&!t.value){const x=dir=='A'?cell(r,c-1):cell(r-1,c);if(x){e.preventDefault();x.value='';x.focus()}}});
+$('#cwClues').addEventListener('click',e=>{const p=e.target.closest('p[data-wi]');if(!p)return;const w=C.words[+p.dataset.wi];dir=w.d;cell(w.r,w.c).focus()});
+const each=f=>$$('#cwGrid .f').forEach(x=>f(x,x.querySelector('input'),sol[x.dataset.k]));
+$('#cwCheck').onclick=()=>{let ok=0,tot=0,empty=0;each((x,i,s)=>{tot++;x.classList.remove('ok','bad');if(!i.value){empty++;return}if(i.value==s){ok++;x.classList.add('ok')}else x.classList.add('bad')});
+$('#cwMsg').textContent=empty==tot?'Συμπλήρωσε πρώτα κάποια γράμματα.':ok==tot?'Μπράβο! Το σταυρόλεξο είναι σωστό.':`${ok} από ${tot} γράμματα σωστά.`;if(empty<tot){score.cw.a[0]=ok==tot;upd('cw')}};
+$('#cwShow').onclick=()=>{each((x,i,s)=>{i.value=s;x.classList.remove('bad');x.classList.add('ok')});$('#cwMsg').textContent=''};
+$('#cwClear').onclick=()=>{each((x,i)=>{i.value='';x.classList.remove('ok','bad')});$('#cwMsg').textContent=''};
+}
+
+// Θεωρία
+$('#thList').innerHTML=D.TH.map(t=>`<details class="th"><summary><span class="num">${t[0]}</span><span>${t[1]}</span><span class="ref">§ ${t[2]}</span></summary><p>${t[3]}</p></details>`).join('');
+
+
+// ---------- Διανομέας
+{
+const GR=[
+ {name:'Σχήμα 4.2 · 4 χωριά',pos:{1:[260,40],4:[260,150],2:[70,260],3:[450,260]},w:{'1-2':5,'1-4':6,'1-3':13,'2-4':8,'3-4':10,'2-3':9},best:[1,4,3,2,1]},
+ {name:`Άσκηση ${D.DEVN} · 5 χωριά`,pos:{1:[260,36],2:[70,150],3:[150,300],4:[370,300],5:[450,150]},w:{'1-2':4,'1-3':9,'1-4':8,'1-5':5,'2-3':6,'2-4':12,'2-5':3,'3-4':7,'3-5':10,'4-5':11},best:[1,4,3,2,5,1]}];
+let g=0,route=[1];
+const k=(a,b)=>a<b?a+'-'+b:b+'-'+a, d=(a,b)=>GR[g].w[k(a,b)], N=()=>Object.keys(GR[g].pos).length;
+const len=r=>r.slice(1).reduce((s,x,i)=>s+d(r[i],x),0);
+$('#gTabs').innerHTML=GR.map((x,i)=>`<button data-g="${i}" aria-pressed="${i==0}">${x.name}</button>`).join('');
+$('#gTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;g=+b.dataset.g;$$('#gTabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));route=[1];draw()};
+const draw=()=>{const G=GR[g],P=G.pos,on=new Set(route.slice(1).map((x,i)=>k(route[i],x)));
+ let s=`<svg viewBox="0 0 520 ${g?340:300}" role="img" aria-label="Χάρτης χωριών">`;
+ for(const e in G.w){const[a,b]=e.split('-');s+=`<line class="edge${on.has(e)?' on':''}" x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}"/>`}
+ for(const e in G.w){const[a,b]=e.split('-');const t=(g&&['1-3','1-4','2-4','3-5'].includes(e))?.32:.5;const x=P[a][0]+(P[b][0]-P[a][0])*t,y=P[a][1]+(P[b][1]-P[a][1])*t;s+=`<g class="w${on.has(e)?' on':''}"><rect x="${x-12}" y="${y-10}" width="24" height="19" rx="4"/><text x="${x}" y="${y+5}" text-anchor="middle">${G.w[e]}</text></g>`}
+ for(const n in P)s+=`<g class="node${n==1?' start':route.includes(+n)?' on':''}" data-n="${n}" tabindex="0" role="button" aria-label="Χωριό ${n}"><circle cx="${P[n][0]}" cy="${P[n][1]}" r="25"/><text x="${P[n][0]}" y="${P[n][1]+7}" text-anchor="middle">${n}</text></g>`;
+ $('#graph').innerHTML=s+'</svg>';
+ const done=route.length==N()+1;
+ $('#route').innerHTML=route.join(' → ')+(route.length>1?` <small>= ${route.slice(1).map((x,i)=>d(route[i],x)).join(' + ')} = </small><span class="big">${len(route)} km</span>`:'');
+ const bl=len(G.best);
+ $('#gMsg').textContent=done?(len(route)==bl?`Τέλειο! Αυτή είναι η συντομότερη διαδρομή (${bl} km).`:`Έκανες ${len(route)} km. Υπάρχει διαδρομή ${bl} km· δοκίμασε ξανά.`):route.length==1?'Διάλεξε το επόμενο χωριό.':''};
+$('#graph').addEventListener('click',e=>{const n=e.target.closest('.node');if(!n)return;const v=+n.dataset.n;if(route.length==N()+1||route.includes(v))return;route.push(v);if(route.length==N())route.push(1);draw()});
+$('#graph').addEventListener('keydown',e=>{if(e.key=='Enter')e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))});
+$('#gReset').onclick=()=>{route=[1];draw()};
+$('#gGreedy').onclick=()=>{route=[1];while(route.length<N()){const c=route.at(-1);const nx=Object.keys(GR[g].pos).map(Number).filter(x=>!route.includes(x)).sort((a,b)=>d(c,a)-d(c,b))[0];route.push(nx)}route.push(1);draw();$('#gMsg').textContent+=' (Αυτή είναι η «εύκολη» επιλογή: κάθε φορά το πλησιέστερο χωριό.)'};
+$('#gBest').onclick=()=>{route=[...GR[g].best];draw()};
+draw();
+}
+
+// ---------- Μάντεψε
+{
+let mode='pc',N=100,a,b,m,tries,log,secret,done;
+const maxT=n=>Math.floor(Math.log2(n)+1);
+const nl=()=>`<div class="nl"><div class="track"></div><div class="rng" style="left:${(a-1)/(N-1)*100}%;width:${Math.max(0,(b-a)/(N-1)*100)}%"></div>${m&&!done||mode=='pc'?`<div class="mid" style="left:${(m-1)/(N-1)*100}%"></div>`:''}<span class="lab" style="left:0">1</span><span class="lab" style="left:100%">${N}</span></div>`;
+const tbl=()=>log.length?`<table class="log"><tr><th>Προσπάθεια</th><th>αρχη_</th><th>τελος</th><th>μεση</th><th>απάντηση</th></tr>${log.map((r,i)=>`<tr><td>${i+1}η</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</table>`:'';
+const start=()=>{a=1;b=N;tries=0;log=[];done=false;secret=1+Math.floor(Math.random()*N);m=Math.floor((a+b)/2);render()};
+const render=()=>{const box=$('#mBox');
+ if(mode=='pc'){
+  if(a>b){box.innerHTML=`<p class="ask">Δε βρήκα τον αριθμό σε ${maxT(N)} προσπάθειες· μάλλον κάποια απάντηση δεν ήταν σωστή!</p>${tbl()}<div class="bar"><button id="mAgain">Ξανά</button></div>`;return}
+  if(done){box.innerHTML=`<p class="ask">Τον βρήκα! Είναι το <b>${m}</b>, σε ${tries} προσπάθεια/ες (το πολύ ${maxT(N)}).</p>${nl()}${tbl()}<div class="bar"><button id="mAgain">Ξανά</button></div>`;return}
+  box.innerHTML=`<p class="hint" style="margin:0">Σκέψου έναν αριθμό από 1 έως ${N}. Θα τον βρω το πολύ σε ${maxT(N)} προσπάθειες.</p><p class="ask">${tries+1}η προσπάθεια: Είναι ο αριθμός <b>${m}</b>;</p>${nl()}
+  <div class="bar"><button data-a="Ν">Ναι!</button><button data-a="1">(1) Ο δικός μου είναι μεγαλύτερος</button><button data-a="2">(2) Ο δικός μου είναι μικρότερος</button></div>${tbl()}`;
+ }else{
+  box.innerHTML=`<p class="hint" style="margin:0">Σκέφτηκα έναν αριθμό από 1 έως ${N}. Με τη μέθοδο «Διαίρει και Βασίλευε» αρκούν το πολύ ${maxT(N)} προσπάθειες.</p>${done?`<p class="ask">Μπράβο! Ήταν το <b>${secret}</b> και τον βρήκες σε ${tries} προσπάθειες${tries<=maxT(N)?'.':` (με δυαδική αναζήτηση αρκούν ${maxT(N)}).`}</p>`:`<p class="ask">Δοκιμή ${tries+1}</p>`}
+  ${nl()}${done?'':`<div class="bar"><input type="text" inputmode="numeric" id="mIn" aria-label="Η μαντεψιά σου" autocomplete="off"><button id="mGo">Μάντεψε</button><span class="msg" id="mMsg" aria-live="polite"></span></div>`}${tbl()}${done?'<div class="bar"><button id="mAgain">Ξανά</button></div>':''}`;
+ }};
+$('#mBox').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.id=='mAgain'){start();return}
+ if(mode=='pc'&&t.dataset.a){tries++;log.push([a,b,m,t.dataset.a]);if(t.dataset.a=='Ν')done=true;else{if(t.dataset.a=='1')a=m+1;else b=m-1;m=Math.floor((a+b)/2)}render();return}
+ if(t.id=='mGo')guess()});
+const guess=()=>{const v=parseInt($('#mIn').value,10);if(!(v>=1&&v<=N)){$('#mMsg').textContent=`Γράψε αριθμό από 1 έως ${N}.`;return}
+ tries++;let ans;if(v==secret){ans='Ν';done=true}else if(secret>v){ans='1';a=Math.max(a,v+1)}else{ans='2';b=Math.min(b,v-1)}
+ log.push([a,b,v,ans=='Ν'?'Ν':ans=='1'?'μεγαλύτερος':'μικρότερος']);m=v;render();
+ if(!done){$('#mMsg').textContent=`Το ${v} δεν είναι· ο αριθμός μου είναι ${ans=='1'?'μεγαλύτερος':'μικρότερος'}.`;$('#mIn').focus()}};
+$('#mBox').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='mIn')guess()});
+$('#mTabs').onclick=e=>{const t=e.target.closest('button');if(!t)return;mode=t.dataset.m;$$('#mTabs button').forEach(x=>x.setAttribute('aria-pressed',x===t));start()};
+$('#nTabs').onclick=e=>{const t=e.target.closest('button');if(!t)return;N=+t.dataset.n;$$('#nTabs button').forEach(x=>x.setAttribute('aria-pressed',x===t));start()};
+start();
+}
+
+// ---------- Κάλπικο νόμισμα
+{
+let C=128,fake,cand,w,L,R,tilt;
+const scale=t=>{const r=t=='L'?-8:t=='R'?8:0;return `<svg viewBox="0 0 340 150" aria-hidden="true"><path d="M170 30V130M120 136h100" stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none" style="color:var(--vi)"/><g transform="rotate(${r} 170 34)"><path d="M50 34H290" stroke="currentColor" stroke-width="5" stroke-linecap="round" style="color:var(--vi)"/><path d="M50 34l-30 52h60zM290 34l-30 52h60z" fill="none" stroke="var(--mute)" stroke-width="2"/><path d="M18 86a32 9 0 0 0 64 0z" fill="#c9b3ec"/><path d="M258 86a32 9 0 0 0 64 0z" fill="#a9d6c3"/></g><circle cx="170" cy="28" r="7" fill="#b3122e"/></svg>`};
+const start=()=>{fake=Math.floor(Math.random()*C);cand=[...Array(C).keys()];w=0;L=R=[];tilt='';draw();$('#cMsg').textContent=`Υποψήφια νομίσματα: ${C}. Πάτησε «Ζύγισε».`;$('#cWeigh').disabled=false;$('#cLeft').disabled=$('#cRight').disabled=true};
+const draw=()=>{$('#scale').innerHTML=scale(tilt);$('#coins').style.gridTemplateColumns=`repeat(${C==16?8:16},1fr)`;
+ $('#coins').innerHTML=[...Array(C).keys()].map(i=>`<span class="coin${cand.includes(i)?'':' out'}${L.includes(i)?' L':''}${R.includes(i)?' R':''}${cand.length==1&&cand[0]==i?' fake':''}"></span>`).join('')};
+$('#cWeigh').onclick=()=>{const h=cand.length/2;L=cand.slice(0,h);R=cand.slice(h);w++;tilt=L.includes(fake)?'L':'R';draw();
+ $('#cMsg').textContent=`${w}ο ζύγισμα: ${h} νομίσματα στον μωβ δίσκο, ${h} στον πράσινο. Ποιος δίσκος ανέβηκε;`;$('#cWeigh').disabled=true;$('#cLeft').disabled=$('#cRight').disabled=false};
+const keep=side=>{const ok=(side=='L')==(tilt=='L');if(!ok){$('#cMsg').textContent='Όχι· κράτα τον δίσκο που ανέβηκε, γιατί εκεί είναι το ελαφρύτερο νόμισμα.';return}
+ cand=side=='L'?L:R;L=R=[];tilt='';draw();$('#cLeft').disabled=$('#cRight').disabled=true;
+ if(cand.length==1){$('#cMsg').textContent=`Βρήκες το κάλπικο νόμισμα με ${w} ζυγίσματα! (${C} = 2^${Math.log2(C)})`;$('#cWeigh').disabled=true}
+ else{$('#cMsg').textContent=`Μένουν ${cand.length} νομίσματα. Ζύγισε ξανά.`;$('#cWeigh').disabled=false}};
+$('#cLeft').onclick=()=>keep('L');$('#cRight').onclick=()=>keep('R');$('#cReset').onclick=start;
+$('#cTabs').onclick=e=>{const t=e.target.closest('button');if(!t)return;C=+t.dataset.c;$$('#cTabs button').forEach(x=>x.setAttribute('aria-pressed',x===t));start()};
+start();
+}
+
+// ---------- Ναι ή όχι (δυαδική αναζήτηση)
+{
+const YI=D.YN.flatMap((s,i)=>s[2].map((it,j)=>[i,j]));mk('yn',YI.length);
+$('#ynList').innerHTML=D.YN.map((s,i)=>`<div class="card"><div class="num">${s[0]}</div><p class="scen">${s[1]}</p>${s[2].map((it,j)=>`<div class="yn-row" data-k="${i}-${j}"><span>${it[0]}</span><div style="display:flex;gap:8px"><button data-v="Ν">Ναι</button><button data-v="Ο">Όχι</button></div><div class="why"></div></div>`).join('')}</div>`).join('');
+$('#ynList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const r=b.closest('.yn-row'),[i,j]=r.dataset.k.split('-').map(Number),it=D.YN[i][2][j],ok=b.dataset.v===it[1];
+r.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.v===it[1])x.classList.add('ok')});if(!ok)b.classList.add('bad');
+const w=r.querySelector('.why');w.className='why show';w.innerHTML=`<strong style="color:var(--${ok?'ok':'bad'})">${ok?'Σωστά.':'Όχι.'}</strong> ${it[2]}`;score.yn.a[r.dataset.k]=ok;upd('yn')});
+}
+
+// ---------- Υπολογισμοί και ιχνηλάτηση
+{
+const fmt=n=>n.toLocaleString('el-GR');
+const C=[];
+C.push([D.LIM[0],'Μέγιστος αριθμός συγκρίσεων [log₂(n) + 1] για κάθε n:',D.LIM[1].map(([n,k])=>[`n = ${fmt(n)}`,k])]);
+D.TRACE.forEach(([no,s,rows])=>C.push([no,`Το παιδί σκέφτηκε το <b>${s}</b>. Γράψε τη <b>μεση</b> σε κάθε προσπάθεια του προγράμματος (άφησε κενές όσες δεν χρειάζονται) και πόσες προσπάθειες χρειάστηκαν.`,[...rows.map((r,i)=>[`${i+1}η προσπάθεια: μεση =`,r[2]]),...Array.from({length:7-rows.length},(_,i)=>[`${rows.length+i+1}η προσπάθεια: μεση =`,'']),['Πλήθος προσπαθειών:',rows.length]],rows]));
+C.push([D.RTS[0],'Μήκος κάθε διαδρομής στο Σχήμα 4.2 (σε km):',D.RTS[1].map(([r,km])=>[r.join(' → ')+' =',km])]);
+C.push([D.COINS[0],'Ζυγίσματα (χωρίζοντας κάθε φορά στη μέση):',D.COINS[1].map(([n,k])=>[`${fmt(n)} νομίσματα:`,k])]);
+mk('calc',C.length);
+$('#calcList').innerHTML=C.map((c,i)=>`<div class="card" data-i="${i}"><div class="num">${c[0]}</div><p class="q">${c[1]}</p><div class="calc">${c[2].map((r,j)=>`<div class="calc-row"><span>${r[0]}</span><input type="text" inputmode="numeric" data-j="${j}" autocomplete="off" aria-label="${r[0].replace(/<[^>]+>/g,'')}"></div>`).join('')}</div><div class="row"><button class="chk">Έλεγχος</button><button class="show">Δείξε τη λύση</button></div><div class="fb" aria-live="polite"></div></div>`).join('');
+$('#calcList').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const i=+c.dataset.i,it=C[i],ins=[...c.querySelectorAll('input')],f=c.querySelector('.fb');
+ if(e.target.closest('.show')){ins.forEach((x,j)=>{x.value=it[2][j][1];x.className='ok'});f.className='fb show ok';f.innerHTML=it[3]?'<strong>Ιχνηλάτηση:</strong> '+it[3].map(r=>`αρχη_=${r[0]}, τελος=${r[1]}, μεση=${r[2]} → ${r[3]}`).join('<br>'):'<strong>Αυτές είναι οι σωστές τιμές.</strong>';return}
+ if(!e.target.closest('.chk'))return;
+ let all=true;ins.forEach((x,j)=>{const v=x.value.trim().replace(/\./g,''),want=String(it[2][j][1]);const ok=v===want;all=all&&ok;x.className=ok?(want===''?'':'ok'):'bad'});
+ fb(f,all,all?'Όλες οι τιμές είναι σωστές.':'Διόρθωσε τα κόκκινα κουτάκια.');score.calc.a[i]=all;upd('calc')});
+$('#calcList').addEventListener('input',e=>{if(e.target.matches('input'))e.target.className=''});
+}
+
+if(location.hash){const t=document.querySelector(location.hash);if(t)setTimeout(()=>t.scrollIntoView(),50)}
+}
+</script>
+</body>
+</html>
