@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Κεφ. 13 · Εκσφαλμάτωση προγράμματος · Εξάσκηση</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700;800&family=Literata:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, encouraging study companion for 17-year-olds before Πανελλαδικές
+   IDEA: the printed workbook page come alive — numbered exercises you can answer and check
+   PICTURE: the problem-decomposition tree the student builds by placing cards
+   COLOUR/TYPE: paper white + ink navy + the book's crimson; Commissioner headings, Literata text
+   LAYOUT: sticky chapter strip, one column of exercise cards, results counter per section */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf7,#13161c);--paper:light-dark(#ffffff,#1b1f27);--ink:light-dark(#1b2333,#e8eaf0);
+--mute:light-dark(#5b6475,#9aa3b5);--line:light-dark(#e3e1da,#2c323d);--red:light-dark(#b3122e,#ff5a6e);
+--redbg:light-dark(#fbe9ec,#3a1820);--ok:light-dark(#11734b,#47d394);--okbg:light-dark(#e4f5ec,#123527);
+--bad:light-dark(#b3122e,#ff7a88);--badbg:light-dark(#fdecee,#3b1a1f);--navy:light-dark(#1f3a68,#9cb8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,serif;overflow-x:clip}
+h1,h2,h3,.ui{font-family:Commissioner,system-ui,sans-serif}
+.strip{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;font:600 14px Commissioner,sans-serif}
+.strip .in{max-width:880px;margin:auto;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;align-items:center}
+.strip a{color:#fff;text-decoration:none;white-space:nowrap;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.14);flex:none}
+.strip a:hover,.strip a:focus-visible{background:rgba(255,255,255,.3);outline:none}
+.strip b{white-space:nowrap;margin-right:6px;flex:none}
+main{max-width:880px;margin:auto;padding:0 16px 80px}
+header{padding:40px 0 16px}
+.kicker{font:600 15px Commissioner,sans-serif;color:var(--red)}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:.2em 0 .3em;text-wrap:balance;font-weight:800}
+.lead{color:var(--mute);max-width:62ch;margin:0}
+section{margin-top:44px}
+h2{font-size:26px;line-height:1.15;margin:0 0 6px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+h2 .score{font:600 15px Commissioner,sans-serif;color:var(--mute);margin-left:auto}
+.hint{color:var(--mute);margin:0 0 16px;font-size:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0;display:grid;grid-template-columns:3.4em 1fr;gap:4px 12px}
+.num{font:700 15px 'JetBrains Mono',monospace;color:var(--red);padding-top:3px}
+.q{margin:0}
+.row{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+button,.ui-btn{font:600 16px Commissioner,sans-serif;min-height:44px;padding:8px 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--navy)}button:focus-visible,input:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+button[disabled]{cursor:default}
+button.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+button.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.fb{grid-column:2;font-size:15.5px;margin-top:8px;padding:10px 12px;border-radius:10px;display:none}
+.fb.show{display:block}.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}
+.fb strong{font-family:Commissioner,sans-serif}
+.opts{grid-column:2;display:grid;gap:8px;margin-top:8px}
+.opts button{text-align:left;font-weight:500}
+.steps{margin:6px 0 0;padding-left:1.3em}
+input[type=text]{font:16px Literata,serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:min(100%,260px)}
+input.ok{border-color:var(--ok);background:var(--okbg)}input.bad{border-color:var(--bad);background:var(--badbg)}
+.order{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.order .slot{font:600 15px Commissioner,sans-serif;padding:8px 12px;border-radius:10px;background:var(--redbg);color:var(--red);min-height:40px;display:flex;align-items:center}
+.order .arrow{color:var(--mute)}
+/* tree */
+.tree-wrap{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.tree{overflow-x:auto;padding-bottom:6px}
+.lvl{display:flex;gap:10px;justify-content:center;margin:0 auto}
+.root{font:800 16px Commissioner,sans-serif;background:var(--red);color:#fff;padding:12px 18px;border-radius:10px;text-align:center;width:max-content;margin:0 auto}
+.branches{display:grid;grid-template-columns:repeat(3,minmax(190px,1fr));gap:14px;margin-top:22px;position:relative;min-width:620px}
+.branch{border-top:3px solid var(--red);padding-top:14px;position:relative}
+.branch::before{content:"";position:absolute;top:-25px;left:50%;height:22px;border-left:2px solid var(--line)}
+.bhead{font:700 15px Commissioner,sans-serif;text-align:center;background:var(--redbg);color:var(--red);border-radius:10px;padding:8px}
+.drop{margin-top:10px;min-height:120px;border:2px dashed var(--line);border-radius:10px;padding:8px;display:grid;gap:6px;align-content:start;cursor:pointer}
+.drop.armed{border-color:var(--navy);background:light-dark(#eef3fc,#1a2335)}
+.chip{font:500 14px/1.35 Commissioner,sans-serif;text-align:left;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);min-height:44px}
+.chip.sel{border-color:var(--navy);box-shadow:0 0 0 3px light-dark(#cfdcf5,#2a3c66)}
+.chip.ok{border-color:var(--ok);background:var(--okbg)}.chip.bad{border-color:var(--bad);background:var(--badbg)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pool .chip{max-width:280px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.msg{font:600 15px Commissioner,sans-serif;color:var(--mute)}
+/* stages */
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stage{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;text-align:left;font:inherit;color:inherit;min-height:44px}
+.stage h3{margin:0 0 4px;font-size:19px;color:var(--red)}
+.stage p{margin:0;font-size:15.5px;color:var(--mute)}
+.stage[aria-expanded=true]{border-color:var(--red)}
+.gp{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:var(--navy);color:light-dark(#fff,#0f1420);border-radius:16px;padding:22px}
+.gp a{display:inline-block;margin-top:10px;font:700 16px Commissioner,sans-serif;background:light-dark(#fff,#0f1420);color:var(--navy);padding:12px 18px;border-radius:10px;text-decoration:none}
+.gp .logo{font:700 30px 'JetBrains Mono',monospace;width:72px;height:72px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.15)}
+footer{margin-top:56px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:600px){.card{grid-template-columns:1fr}.row,.fb,.opts,.order{grid-column:1}.stages{grid-template-columns:1fr}.gp{grid-template-columns:1fr}}
+
+.match-row{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.match-row:first-of-type{border-top:none}
+.match-row b{font-family:Commissioner,sans-serif;font-weight:600}
+select{font:15px Literata,serif;min-height:44px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+select.ok{border-color:var(--ok);background:var(--okbg)}select.bad{border-color:var(--bad);background:var(--badbg)}
+.dp-row{grid-column:1/-1;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.dp-row span{flex:1 1 220px}
+.dp-row .why{flex-basis:100%;font-size:15px;color:var(--mute);display:none}
+.dp-row .why.show{display:block}
+.scen{grid-column:1/-1;margin:0 0 4px;color:var(--mute);font-style:italic}
+/* crossword */
+.cw-wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:start}
+.cw{display:grid;gap:0;width:max-content;--cs:30px}
+.cw>*{width:var(--cs);height:var(--cs)}
+.cw .f{position:relative;border:1px solid var(--ink);margin:-.5px;background:var(--paper)}
+.cw .f input{width:100%;height:100%;border:none;background:transparent;text-align:center;font:700 16px Commissioner,sans-serif;color:var(--ink);padding:0;text-transform:uppercase}
+.cw .f input:focus{outline:none;background:light-dark(#dfe8f8,#24345a)}
+.cw .f i{position:absolute;top:1px;left:2px;font:600 10px/1 Commissioner,sans-serif;font-style:normal;color:var(--mute);pointer-events:none}
+.cw .f.ok input{color:var(--ok)}.cw .f.bad input{color:var(--bad)}
+.clues h3{margin:0 0 6px;font-size:17px;color:var(--red)}
+.clues p{margin:0 0 6px;font-size:15.5px}
+.clues p.on{background:light-dark(#eef3fc,#1a2335);border-radius:6px}
+@media(max-width:700px){.cw-wrap{grid-template-columns:1fr}.cw{--cs:min(22px,calc((100vw - 40px)/15))}.cw .f input{font-size:12px}.cw .f i{font-size:7px}}
+details.th{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0}
+details.th summary{cursor:pointer;font-family:Commissioner,sans-serif;font-weight:600;list-style:none;display:flex;gap:10px}
+details.th summary::before{content:"+";color:var(--red);font-weight:800;width:1em}
+details.th[open] summary::before{content:"–"}
+details.th summary .num{flex:none}
+details.th p{margin:10px 0 0;color:var(--ink)}
+.ref{font:600 13px Commissioner,sans-serif;color:var(--navy);margin-left:auto;white-space:nowrap}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.branches.b4{grid-template-columns:repeat(4,minmax(150px,1fr));min-width:640px}
+@media(max-width:600px){.match-row{grid-template-columns:1fr;gap:6px}}
+.home{display:inline-block;margin-top:8px;font:600 15px Commissioner,sans-serif;color:var(--navy)}
+
+:root{--in:light-dark(#4d7c0f,#a3d36b);--inbg:light-dark(#eef6e2,#1c2a12)}
+.strip{background:#4d7c0f}.kicker{color:var(--in)}
+.num{color:var(--in)}
+.act{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.tabs button[aria-pressed=true]{background:#4d7c0f;border-color:#4d7c0f;color:#fff}
+.root{background:#b3122e}.bhead{background:var(--inbg);color:var(--in)}.branch{border-top-color:var(--in)}
+.sim{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+.code{font:14.5px/1.65 'JetBrains Mono',monospace;background:light-dark(#f6f7fb,#161a24);border:1px solid var(--line);border-left:4px solid var(--in);border-radius:10px;padding:8px 0;overflow-x:auto;font-variant-ligatures:none}
+.code div{padding:0 12px;white-space:pre;border-left:4px solid transparent;margin-left:-4px;transition:background .2s}
+.code div i{display:inline-block;width:2em;color:var(--mute);font-style:normal;user-select:none}
+.code div.cur{background:light-dark(#e2efcf,#2f4419);border-left-color:var(--in)}
+.code div.err{background:var(--badbg);border-left-color:var(--bad)}
+.code div.done{background:light-dark(#f0f9f4,#122a20)}
+.code div.skip{opacity:.4}
+.code .kw{color:var(--in);font-weight:700}
+.screen{font:14.5px/1.6 'JetBrains Mono',monospace;background:#16212f;color:#dce8f5;border-radius:10px;min-height:150px;padding:0 0 10px;overflow:hidden}
+.screen .bar2{font:600 12px Commissioner,sans-serif;color:#7f8ea3;background:#223146;padding:6px 12px;margin-bottom:8px}
+.screen div.l{padding:0 12px;white-space:pre-wrap}
+.screen .in{color:#7ee2b8}.screen .er{color:#ff8a98}.screen .ok{color:#7ee2b8}.screen .info{color:#9fb0c6;font-family:Commissioner,sans-serif;font-size:14px}
+.stage-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.stage-row span{font:600 13px Commissioner,sans-serif;padding:6px 10px;border-radius:8px;background:var(--inbg);color:var(--mute)}
+.stage-row span.on{background:var(--in);color:#fff}.stage-row span.bad{background:var(--bad);color:#fff}.stage-row span.okk{background:var(--ok);color:#fff}
+.vars{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.vars span{font:700 15px 'JetBrains Mono',monospace;background:var(--inbg);color:var(--in);padding:6px 12px;border-radius:8px;min-width:70px;text-align:center}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g2 h3{font-size:16px;margin:0 0 6px}
+.out{font:700 16px Commissioner,sans-serif;margin-top:8px;min-height:24px}
+.kat-row{grid-column:1/-1;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.kat-row span{flex:1 1 220px}.kat-row code{font:14px 'JetBrains Mono',monospace;background:var(--inbg);padding:1px 5px;border-radius:5px}
+.kat-row .why{flex-basis:100%;font-size:15px;color:var(--mute);display:none}.kat-row .why.show{display:block}
+.calc-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)}
+.calc-row:first-child{border-top:none}.calc-row span{flex:1 1 200px}.calc-row input{width:110px!important}.calc{grid-column:1/-1}
+details.gx{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0}
+details.gx summary{cursor:pointer;font-family:Commissioner,sans-serif;font-weight:600;display:flex;gap:10px;list-style:none}
+details.gx summary::before{content:"+";color:var(--in);font-weight:800;width:1em}details.gx[open] summary::before{content:"–"}
+details.gx .why{margin:10px 0;font-size:15.5px}
+@media(max-width:700px){.sim,.g2{grid-template-columns:1fr}.code,.screen{font-size:13px}}
+
+.code div.bp i{color:#fff;background:var(--bad);border-radius:50%;font-weight:700;text-align:center;width:1.5em;margin-right:.5em}
+.code.dbg div i{cursor:pointer}
+.code.pick div{cursor:pointer}.code.pick div:hover{background:light-dark(#f1f6e8,#1f2a14)}
+.code.pick div.hit{background:var(--okbg);border-left-color:var(--ok)}.code.pick div.miss{background:var(--badbg);border-left-color:var(--bad)}
+.code mark{background:#fde68a;color:inherit;border-radius:3px;padding:0 2px}
+.vars span.ch{background:#fde68a;color:#3f3a00}
+.expect{font:600 14px Commissioner,sans-serif;color:var(--mute);margin-top:8px}
+.expect b{color:var(--ink)}
+.bbgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.bbox{background:#1b2333;color:#fff;border-radius:12px;padding:12px;min-height:110px;font-family:Commissioner,sans-serif;position:relative;transition:background .3s}
+.bbox h3{margin:0 0 6px;font-size:16px;color:#fff}.bbox .o{font-size:14.5px;min-height:40px;color:#d6dde8}
+.bbox.found{background:var(--bad)}.bbox.found::after{content:"🐞 bug!";position:absolute;top:10px;right:12px;font-weight:800}
+.bbox .why{font-size:13.5px;margin-top:6px;color:#ffe0e5}
+.bbox.ok .o{color:#a7f3c9}
+.bbin{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}.bbin input{width:110px!important}
+.nline{position:relative;height:64px;margin:16px 6px 4px}
+.nline .ax{position:absolute;left:0;right:0;top:26px;height:3px;background:var(--line)}
+.nline .seg{position:absolute;top:22px;height:11px;border-radius:6px;opacity:.55}
+.nline .pt{position:absolute;top:18px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:3px solid var(--in);background:var(--paper)}
+.nline .pt.bad{border-color:var(--bad);background:var(--bad)}
+.nline .lab{position:absolute;top:40px;transform:translateX(-50%);font:700 12px 'JetBrains Mono',monospace;color:var(--mute)}
+.spec{background:var(--inbg);border-radius:12px;padding:12px 16px;font-size:15.5px}
+.sen table{border-collapse:collapse;width:100%;font-size:14.5px;margin-top:10px}
+.sen th{background:var(--in);color:#fff;font:600 13px Commissioner,sans-serif;padding:6px 8px;text-align:left}
+.sen td{border-bottom:1px solid var(--line);padding:6px 8px}
+.sen td.m{color:var(--bad);font-weight:700}
+@media(max-width:700px){.bbgrid{grid-template-columns:1fr 1fr}#cwGrid{--cs:min(22px,calc((100vw - 80px)/17))}}
+</style>
+</head>
+<body>
+<nav class="strip" aria-label="Ενότητες"><div class="in"><b>Κεφ. 13</b>
+<a href="#debug">Debugger</a><a href="#bb">Μαύρο κουτί</a><a href="#bug">Βρες το λάθος</a><a href="#senaria">Σενάρια</a><a href="#sl">Σωστό–Λάθος</a><a href="#pe">Πολλαπλής</a><a href="#match">Αντιστοίχιση</a><a href="#kat">Κατηγορίες</a><a href="#kena">Κενά</a><a href="#calc">Εκτέλεση</a><a href="#cw">Σταυρόλεξο</a><a href="#theory">Θεωρία</a></div></nav>
+<main>
+<header>
+<div class="kicker">Πληροφορική Γ΄ Λυκείου · Κεφάλαιο 13</div>
+<h1>Εκσφαλμάτωση προγράμματος · εξάσκηση</h1>
+<p class="lead">Γίνε debugger: εκτέλεσε τα παραδείγματα του βιβλίου εντολή προς εντολή, κυνήγησε κρυμμένα bugs σε «μαύρα κουτιά» και βρες τη λάθος γραμμή σε έξι προγράμματα. Ακολουθούν όλες οι ασκήσεις του βιβλίου με αυτόματη διόρθωση· οι αριθμοί τους είναι ίδιοι με του βιβλίου.</p>
+<a class="home" href="../">← Όλα τα κεφάλαια</a>
+</header>
+
+<section id="debug"><h2>Γίνε εσύ ο debugger</h2><p class="hint">Διάλεξε πρόγραμμα και δεδομένα. Πάτησε «Βήμα» για να εκτελεστεί η επόμενη εντολή ή πάτησε τον αριθμό μιας γραμμής για να βάλεις <b>σημείο διακοπής</b> και μετά «Συνέχεια». Οι κίτρινες τιμές μόλις άλλαξαν.</p>
+<div class="tabs" id="dProg"></div>
+<div class="act"><div class="tabs" id="dIn" style="margin-top:0"></div>
+<div class="sim"><div><div class="code dbg" id="dCode"></div></div><div><div class="vars" id="dVars" style="margin-top:0"></div><div class="screen" id="dScr" style="margin-top:10px"></div><div class="expect" id="dExp"></div></div></div>
+<div class="msg" id="dMsg" aria-live="polite" style="margin-top:10px"></div>
+<div class="bar"><button id="dStep">Βήμα ▸</button><button id="dCont">Συνέχεια ▸▸</button><button id="dReset">Από την αρχή</button><button id="dFix">🔧 Διόρθωσε το λάθος</button></div></div></section>
+
+<section id="bb"><h2>Κυνήγι bug στο μαύρο κουτί</h2>
+<div class="spec"><b>Προδιαγραφές (Παράδειγμα 8):</b> ακέραιος βαθμός 0–20· από 10 και πάνω «Επιτυχής εξέταση», κάτω από 10 «Ανεπιτυχής εξέταση»· εκτός 0–20 «Μη έγκυρη βαθμολογία».</div>
+<p class="hint" style="margin-top:12px">Τέσσερα κουτιά υλοποιούν τις προδιαγραφές. Ένα είναι σωστό, τα άλλα τρία έχουν από ένα λάθος σε κάποια συνθήκη. Δεν βλέπεις τον κώδικα· δώσε βαθμούς και σύγκρινε. Βρες τα τρία bugs με όσο λιγότερες δοκιμές μπορείς.</p>
+<div class="act"><div class="bbin"><label for="bbV" class="ui" style="font-weight:600">Βαθμός:</label><input id="bbV" type="text" inputmode="numeric" autocomplete="off"><button id="bbGo">Δοκίμασε σε όλα τα κουτιά</button><button id="bbNew">Νέος γύρος</button><span class="msg" id="bbMsg" aria-live="polite"></span></div>
+<div class="expect" id="bbExp"></div>
+<div class="bbgrid" id="bbGrid"></div>
+<div class="nline" id="bbLine" aria-hidden="true"></div></div></section>
+
+<section id="bug"><h2>Βρες το λάθος και διόρθωσέ το <span class="score" id="sc-bug"></span></h2><p class="hint">Κάθε πρόγραμμα είναι συντακτικά σωστό, αλλά έχει ένα λάθος. Σκέψου τιμές που το αποκαλύπτουν και πάτησε τη γραμμή όπου βρίσκεται (ή όπου λείπει κάτι).</p><div id="bugList"></div></section>
+
+<section id="senaria"><h2>Σενάρια ελέγχου · ακραίες τιμές <span class="score" id="sc-senaria"></span></h2><p class="hint">Γράψε όλες τις ακραίες τιμές που πρέπει να ελεγχθούν, χωρισμένες με κενό ή ερωτηματικό (π.χ. <code>-1 0 9 10</code>). Για δεκαδικά γράψε 9,4 ή 9.4.</p><div id="senList"></div></section>
+
+<section id="sl"><h2>Σωστό – Λάθος <span class="score" id="sc-sl"></span></h2><p class="hint">Διάλεξε Σ ή Λ για κάθε πρόταση.</p><div id="slList"></div><div class="bar"><button id="slReset">Ξεκίνα από την αρχή</button></div></section>
+
+<section id="pe"><h2>Πολλαπλής επιλογής <span class="score" id="sc-pe"></span></h2><div id="peList"></div>
+<div class="card"><div class="num" id="ordN"></div><div><p class="q">Βάλε στη σωστή σειρά, πατώντας τα κουτάκια ένα-ένα.</p></div><div id="ordList" style="grid-column:1/-1"></div></div></section>
+
+<section id="match"><h2>Αντιστοίχιση <span class="score" id="sc-match"></span></h2><p class="hint">Για κάθε στοιχείο της στήλης Α διάλεξε το ταίρι του και πάτησε «Έλεγχος».</p><div id="mList"></div></section>
+
+<section id="kat"><h2>Σε ποια κατηγορία ανήκει; <span class="score" id="sc-kat"></span></h2><p class="hint">Τι είδους λάθος είναι; Σε ποιο σημείο της επανάληψης βρίσκεται;</p><div id="katList"></div></section>
+
+<section id="kena"><h2>Συμπλήρωση κενών <span class="score" id="sc-kena"></span></h2><p class="hint">Γράψε τη λέξη που λείπει και πάτησε «Έλεγχος». Οι τόνοι και τα κεφαλαία δεν μετράνε.</p><div id="kList"></div></section>
+
+<section id="calc"><h2>Δοκιμαστική εκτέλεση <span class="score" id="sc-calc"></span></h2><p class="hint">Εκτέλεσε «με το χέρι» και γράψε αριθμούς (δεκαδικά με κόμμα ή τελεία, αρνητικά με −).</p><div id="calcList"></div></section>
+
+<section id="cw"><h2>Σταυρόλεξο <span class="score" id="sc-cw"></span></h2><p class="hint">Πάτησε σε ένα κουτάκι και γράψε. Με τα βελάκια αλλάζεις κατεύθυνση· με ένα πάτημα σε έναν ορισμό πηγαίνεις στη λέξη του.</p>
+<div class="tree-wrap"><div class="cw-wrap"><div class="cw" id="cwGrid"></div><div class="clues" id="cwClues"></div></div>
+<div class="bar"><button id="cwCheck">Έλεγχος</button><button id="cwShow">Λύση</button><button id="cwClear">Καθάρισμα</button><span class="msg" id="cwMsg" aria-live="polite"></span></div></div></section>
+
+<section id="theory"><h2>Ερωτήσεις θεωρίας</h2><p class="hint">Απάντησε πρώτα μόνος σου (προφορικά ή στο τετράδιο) και μετά άνοιξε την ενδεικτική απάντηση.</p><div id="thList"></div></section>
+
+<section id="glossaplus"><div class="gp"><div class="logo">Γ+</div><div><strong class="ui" style="font-size:19px">GlossaPlus</strong><br>Ένα σύγχρονο προγραμματιστικό περιβάλλον για τη ΓΛΩΣΣΑ: συντάκτης, έλεγχος λαθών και εκτέλεση, απευθείας στον browser. Δοκίμασε εκεί τα προγράμματα του κεφαλαίου.<br><a href="https://kpsarras.github.io/glossaplus/">Άνοιξε το GlossaPlus</a></div></div></section>
+
+<footer>Δημιουργός: Κωνσταντίνος Ψαρράς · Πληροφορική Γ΄ Λυκείου 2026–2027</footer>
+</main>
+
+<script>const D={"SL": [["13.1", "Ένας ικανός προγραμματιστής μπορεί πάντα να αποφύγει τα λάθη, ακόμη και σε μεγάλες εφαρμογές.", 0, "Είναι φυσικό να γίνονται λάθη· σε μεγάλες εφαρμογές είναι αδύνατο να αποφευχθούν."], ["13.2", "Τα λάθη ενός προγράμματος χωρίζονται σε τρεις βασικές κατηγορίες.", 1, "Συντακτικά, λάθη που οδηγούν σε αντικανονικό τερματισμό και λογικά λάθη."], ["13.3", "Τα συντακτικά λάθη προκαλούνται κυρίως από λανθασμένη σύνταξη εντολών του προγράμματος.", 1, "Π.χ. λάθος γραφή δεσμευμένης λέξης ή δομή ελέγχου χωρίς την εντολή τερματισμού της."], ["13.4", "Η χρήση μιας δομής ελέγχου χωρίς την εντολή τερματισμού της είναι λογικό λάθος.", 0, "Είναι συντακτικό λάθος· το εντοπίζει ο μεταγλωττιστής."], ["13.5", "Τα συντακτικά λάθη ανιχνεύονται από τον μεταγλωττιστή.", 1, "Ο μεταγλωττιστής εμφανίζει προειδοποιητικό μήνυμα."], ["13.6", "Ένα πρόγραμμα με συντακτικό λάθος εκτελείται κανονικά, αλλά δίνει λάθος αποτελέσματα.", 0, "Δεν επιτρέπεται η εκτέλεσή του μέχρι να διορθωθεί το λάθος."], ["13.7", "Τα σύγχρονα προγραμματιστικά περιβάλλοντα παρέχουν εργαλεία αυτόματου ελέγχου σύνταξης των εντολών.", 1, "Συνήθως προτείνουν και τον τρόπο διόρθωσης."], ["13.8", "Η παράλειψη της δήλωσης μιας μεταβλητής είναι συντακτικό λάθος.", 1, "Ανήκει στα λάθη κατά την υλοποίηση."], ["13.9", "Τα λάθη κατά την εκτέλεση είναι λιγότερο επώδυνα από τα συντακτικά.", 0, "Είναι πιο επώδυνα, γιατί εμφανίζονται σε πραγματικό περιβάλλον εκτέλεσης."], ["13.10", "Τα λάθη κατά την εκτέλεση συνήθως προκαλούν αντικανονικό τερματισμό της εφαρμογής.", 1, "Και το «κρέμασμα» (crash) του συστήματος."], ["13.11", "Ένα λάθος κατά την εκτέλεση μπορεί να αντιμετωπιστεί μόνο με εντολές προγράμματος που το παγιδεύουν.", 1, "Και εκτελούν τις κατάλληλες διαδικασίες χειρισμού του."], ["13.12", "Η πρόληψη των λαθών κατά την εκτέλεση είναι εύκολη.", 0, "Είναι αρκετά δύσκολη: οφείλονται σε καταστάσεις που δεν ελέγχονται εύκολα από τον προγραμματιστή."], ["13.13", "Τα λάθη κατά την εκτέλεση εμφανίζονται πάντα την πρώτη φορά που εκτελείται το πρόγραμμα.", 0, "Πολλές φορές εμφανίζονται μετά από μεγάλο χρονικό διάστημα."], ["13.14", "Η προσπάθεια διαίρεσης ενός αριθμού με το μηδέν μπορεί να οδηγήσει σε αντικανονικό τερματισμό του προγράμματος.", 1, "Είναι το πιο χαρακτηριστικό λάθος κατά την εκτέλεση."], ["13.15", "Η αποσύνδεση του εκτυπωτή μπορεί να προκαλέσει λάθος κατά την εκτέλεση.", 1, "Δυσλειτουργία του υλικού, όπως και η καταστροφή του δίσκου ή η διακοπή του δικτύου."], ["13.16", "Τα λογικά λάθη είναι συνήθως λάθη σχεδιασμού.", 1, "Δεν προκαλούν διακοπή της εκτέλεσης."], ["13.17", "Τα λογικά λάθη προκαλούν τη διακοπή της εκτέλεσης του προγράμματος.", 0, "Το πρόγραμμα ολοκληρώνεται, αλλά δεν παράγει τα επιθυμητά αποτελέσματα."], ["13.18", "Ο μεταγλωττιστής μπορεί να ανιχνεύσει τα λογικά λάθη ενός προγράμματος.", 0, "Κανένα εργαλείο του υπολογιστή δεν τα ανιχνεύει."], ["13.19", "Τα λογικά λάθη διαπιστώνονται μόνο με τη διαδικασία ελέγχου (testing) και την ανάλυση των αποτελεσμάτων.", 1, "Έτσι ακριβώς το διατυπώνει το βιβλίο."], ["13.20", "Ένα λογικό λάθος βρίσκεται πάντα στην εντολή που εμφανίζει το λανθασμένο αποτέλεσμα.", 0, "Μερικές φορές βρίσκεται σε προηγούμενη εντολή (Παράδειγμα 3)."], ["13.21", "Ο όρος «bug» πιθανότατα προέρχεται από ένα έντομο που προκάλεσε βραχυκύκλωμα στο εσωτερικό ενός υπολογιστή.", 1, "Ιστορικό σημείωμα του κεφαλαίου."], ["13.22", "Το πρόβλημα του έτους 2000 οφειλόταν αποκλειστικά στο υλικό μέρος του υπολογιστή.", 0, "Οφειλόταν σε συνδυασμένη προβληματική λειτουργία λογισμικού και υλικού."], ["13.23", "Εκσφαλμάτωση (debugging) καλείται η διαδικασία ελέγχου, εντοπισμού και διόρθωσης των σφαλμάτων ενός προγράμματος.", 1, "Στόχος της είναι ο εντοπισμός των σημείων που προκαλούν προβλήματα."], ["13.24", "Για τον εντοπισμό ενός λάθους υπάρχουν ειδικά μυστικά και τρικ.", 0, "Δεν υπάρχουν· η εκσφαλμάτωση είναι ένα πρόβλημα λογικής."], ["13.25", "Στη φάση της εκσφαλμάτωσης μάς απασχολούν κυρίως τα συντακτικά λάθη.", 0, "Κυρίως τα λογικά λάθη και τα λάθη κατά τον χρόνο εκτέλεσης."], ["13.26", "Σε μια δομή επιλογής τα λογικά λάθη μπορεί να σχετίζονται με τη συνθήκη ή με τις ομάδες εντολών που εκτελούνται.", 1, "Ή ακόμη και με προηγούμενες εντολές που επηρεάζουν τη συνθήκη."], ["13.27", "Σε μια δομή επανάληψης μπορεί να υπάρξουν λογικά λάθη στην αρχικοποίηση της συνθήκης.", 1, "Και στη συνθήκη, στην ενημέρωσή της και στις εντολές του βρόχου."], ["13.28", "Η συνθήκη «Βαθμός &lt; 0 ΚΑΙ Βαθμός &gt; 20» δεν είναι αληθής για καμία τιμή του Βαθμός.", 1, "Κανένας αριθμός δεν είναι ταυτόχρονα μικρότερος του 0 και μεγαλύτερος του 20 (Παράδειγμα 5)."], ["13.29", "Κατά την εκσφαλμάτωση προγραμμάτων με πίνακες πρέπει να προσέχουμε τη μη υπέρβαση των ορίων του πίνακα.", 1, "Και το μέγεθος κατά τη δήλωση και τους δείκτες κατά την προσπέλαση."], ["13.30", "Στα υποπρογράμματα, λογικά λάθη μπορεί να σχετίζονται με την κλήση του υποπρογράμματος και το πέρασμα των παραμέτρων.", 1, "Όπως στο Παράδειγμα 7."], ["13.31", "Οι ανασκοπήσεις κώδικα από ομάδες προγραμματιστών εξασφαλίζουν τον εντοπισμό όλων των λαθών.", 0, "Δεν το εξασφαλίζουν· γι' αυτό χρησιμοποιούνται σενάρια ελέγχου."], ["13.32", "Ένα σενάριο ελέγχου περιγράφει τα δεδομένα εισόδου και τα αναμενόμενα αποτελέσματα.", 1, "Για ολόκληρο το πρόγραμμα ή για τμήμα του (διαδικασία, συνάρτηση)."], ["13.33", "Στον έλεγχο «μαύρου κουτιού» τα σενάρια ελέγχου βασίζονται στον κώδικα του προγράμματος.", 0, "Βασίζονται στις προδιαγραφές, αγνοώντας τελείως τον κώδικα."], ["13.34", "Τα σενάρια ελέγχου περιλαμβάνουν και μη έγκυρες τιμές εισόδου.", 1, "Δεν μπορούμε να είμαστε σίγουροι ότι το πρόγραμμα θα δέχεται μόνο έγκυρες τιμές."], ["13.35", "Κατά τον έλεγχο ακραίων τιμών ελέγχονται τυχαίες τιμές από κάθε διάστημα της εισόδου.", 0, "Ελέγχονται οι ακραίες τιμές κάθε διαστήματος."], ["13.36", "Ο έλεγχος «μαύρου κουτιού» μπορεί να εφαρμοστεί και σε υποπρογράμματα.", 1, "Ένα σενάριο ελέγχου μπορεί να αφορά και τμήμα προγράμματος (διαδικασία, συνάρτηση)."], ["13.37", "Είναι εφικτό να ελεγχθούν όλες οι πιθανές τιμές εισόδου και όλα τα πιθανά αποτελέσματα ενός προγράμματος.", 0, "Είναι αδύνατο· γι' αυτό επιλέγουμε αντιπροσωπευτικές τιμές."], ["13.38", "Αν δεν υπάρχουν λάθη, όλες οι τιμές ενός ισοδύναμου διαστήματος εισόδου παράγουν τιμές που ανήκουν στο ίδιο διάστημα αποτελεσμάτων.", 1, "Γι' αυτό τα διαστήματα λέγονται ισοδύναμα."], ["13.39", "Η εμπειρία έχει δείξει ότι τα περισσότερα λάθη γίνονται στις ακραίες τιμές των διαστημάτων.", 1, "Τα διαστήματα υλοποιούνται με δομές επιλογής, όπου εύκολα γίνεται λάθος στις συνθήκες."], ["13.40", "Η χρήση του «&lt;=» αντί για «&lt;» σε μια συνθήκη είναι παράδειγμα παράλειψης ακραίας τιμής.", 0, "Είναι συμπερίληψη ακραίας τιμής· παράλειψη είναι το «&lt;» αντί για «&lt;=»."], ["13.41", "Η φάση του ελέγχου και της εκσφαλμάτωσης αποτελεί σημαντικό ποσοστό του συνολικού χρόνου ανάπτυξης ενός προγράμματος.", 1, "Στις μεγάλες εταιρείες υπάρχουν ειδικές ομάδες για τον έλεγχο."]], "PE": [["13.42", "Ποια από τις παρακάτω ΔΕΝ είναι μία από τις τρεις βασικές κατηγορίες λαθών;", ["συντακτικά λάθη", "λάθη που οδηγούν σε αντικανονικό τερματισμό", "λογικά λάθη", "λάθη του συνδέτη–φορτωτή"], 3, "Οι τρεις κατηγορίες είναι συντακτικά, αντικανονικού τερματισμού και λογικά."], ["13.43", "Η παράλειψη της λέξης ΤΟΤΕ σε μια εντολή ΑΝ είναι:", ["συντακτικό λάθος", "λάθος κατά την εκτέλεση", "λογικό λάθος", "δεν είναι λάθος"], 0, "Παράλειψη δεσμευμένης λέξης."], ["13.44", "Τα συντακτικά λάθη τα ανιχνεύει:", ["ο χρήστης του προγράμματος", "ο μεταγλωττιστής", "μόνο ο έλεγχος (testing)", "κανένα εργαλείο"], 1, "Ο μεταγλωττιστής εμφανίζει προειδοποιητικό μήνυμα."], ["13.45", "Η διαίρεση με το μηδέν κατά την εκτέλεση ενός προγράμματος προκαλεί:", ["συντακτικό λάθος", "αντικανονικό τερματισμό", "μόνο λάθος αποτέλεσμα", "τίποτε από τα παραπάνω"], 1, "Είναι λάθος κατά την εκτέλεση."], ["13.46", "Ένα λάθος κατά την εκτέλεση αντιμετωπίζεται:", ["μόνο με εντολές που το παγιδεύουν", "αυτόματα από τον μεταγλωττιστή", "με επανεκκίνηση του υπολογιστή", "δεν αντιμετωπίζεται ποτέ"], 0, "Εντολές που το παγιδεύουν και εκτελούν τις κατάλληλες διαδικασίες χειρισμού του."], ["13.47", "Ποιο από τα παρακάτω ΔΕΝ προκαλεί λάθος κατά την εκτέλεση;", ["η αναζήτηση διαγραμμένου αρχείου", "η υπερχείλιση μιας αριθμητικής μεταβλητής", "η αποσύνδεση του εκτυπωτή", "η παράλειψη ενός ΤΕΛΟΣ_ΑΝ"], 3, "Η παράλειψη ΤΕΛΟΣ_ΑΝ είναι συντακτικό λάθος."], ["13.48", "Τα λογικά λάθη εντοπίζονται:", ["από τον μεταγλωττιστή", "αυτόματα από το περιβάλλον προγραμματισμού", "μόνο με τη διαδικασία ελέγχου (testing)", "από το λειτουργικό σύστημα"], 2, "Και με την ανάλυση των αποτελεσμάτων."], ["13.49", "Ένα πρόγραμμα ολοκληρώνεται κανονικά, αλλά εμφανίζει λάθος μέσο όρο. Πρόκειται για:", ["συντακτικό λάθος", "λάθος κατά την εκτέλεση", "λογικό λάθος", "λάθος υλικού"], 2, "Το πρόγραμμα εκτελείται, αλλά δεν παράγει τα επιθυμητά αποτελέσματα."], ["13.50", "Στη φάση της εκσφαλμάτωσης μάς απασχολούν κυρίως:", ["τα συντακτικά λάθη", "τα λογικά λάθη και τα λάθη κατά την εκτέλεση", "μόνο τα λάθη υλικού", "τα ορθογραφικά λάθη των μηνυμάτων"], 1, "Τα συντακτικά τα εντοπίζει αυτόματα το περιβάλλον."], ["13.51", "Για να επαναλαμβάνεται η ανάγνωση όσο ο βαθμός ΔΕΝ ανήκει στο διάστημα 0–20, η συνθήκη της ΟΣΟ πρέπει να είναι:", ["Βαθμός &lt; 0 ΚΑΙ Βαθμός &gt; 20", "Βαθμός &lt; 0 Ή Βαθμός &gt; 20", "Βαθμός &gt;= 0 ΚΑΙ Βαθμός &lt;= 20", "Βαθμός &lt;= 0 Ή Βαθμός &gt;= 20"], 1, "Με ΚΑΙ η συνθήκη δεν είναι ποτέ αληθής· με &lt;= και &gt;= αποκλείονται οι έγκυρες τιμές 0 και 20."], ["13.52", "Σε πίνακα Α[6], ο βρόχος ΓΙΑ Ι ΑΠΟ 1 ΜΕΧΡΙ 6 συγκρίνει τα Α[Ι] και Α[Ι + 1]. Στην τελευταία επανάληψη:", ["συγκρίνονται τα Α[5] και Α[6]", "συγκρίνονται τα Α[6] και Α[1]", "γίνεται υπέρβαση των ορίων του πίνακα", "δεν εκτελείται η σύγκριση"], 2, "Το Α[7] είναι εκτός ορίων· ο βρόχος πρέπει να φτάνει μέχρι το 5."], ["13.53", "Στον έλεγχο «μαύρου κουτιού» τα δεδομένα των σεναρίων ελέγχου προκύπτουν από:", ["τον κώδικα του προγράμματος", "τις προδιαγραφές του προγράμματος", "τα μηνύματα του μεταγλωττιστή", "τυχαίες τιμές"], 1, "Ο κώδικας αγνοείται τελείως."], ["13.54", "Πόσα σενάρια ελέγχου ακραίων τιμών χρειάστηκαν για το πρόγραμμα βαθμολογίας του Παραδείγματος 8 (0–20, βάση το 10);", ["4", "5", "6", "8"], 2, "Οι τιμές −1, 0, 9, 10, 20, 21."], ["13.55", "Έγκυρη είσοδος είναι κάθε ακέραιος από 1 έως 100. Οι ακραίες τιμές που πρέπει να ελεγχθούν είναι:", ["1 και 100", "0, 1, 100, 101", "0, 50, 100", "1, 2, 99, 100"], 1, "Τα άκρα του έγκυρου διαστήματος και των δύο διαστημάτων μη έγκυρων τιμών."], ["13.56", "Η χρήση του «&lt;» αντί για «&lt;=» σε μια συνθήκη οδηγεί σε:", ["συμπερίληψη ακραίας τιμής", "παράλειψη ακραίας τιμής", "συντακτικό λάθος", "αντικανονικό τερματισμό"], 1, "Η ακραία τιμή μένει εκτός."], ["13.57", "Ένα πρόγραμμα γράφτηκε με τη συνθήκη ηλικία &gt; 18, ενώ η εκφώνηση ζητούσε «έχει συμπληρώσει τα 18». Ποια τιμή εισόδου αποκαλύπτει το λάθος;", ["17", "18", "19", "65"], 1, "Μόνο στην ακραία τιμή 18 το πρόγραμμα δίνει διαφορετικό αποτέλεσμα από την εκφώνηση."]], "ORDN": "13.58", "ORD": [["Τα βήματα του ελέγχου ακραίων τιμών", ["Δημιουργία ισοδύναμων διαστημάτων", "Καθορισμός ακραίων τιμών", "Δημιουργία σεναρίων ελέγχου", "Εκτέλεση και σύγκριση με τα αναμενόμενα"]], ["Ο κύκλος της εκσφαλμάτωσης", ["Έλεγχος με σενάρια", "Εντοπισμός του λάθους", "Διόρθωση της εντολής", "Επανέλεγχος"]]], "MATCH": [["13.59", "Αντιστοίχισε κάθε κατηγορία λάθους (στήλη Α) με το χαρακτηριστικό της (στήλη Β). Ένα στοιχείο της στήλης Β περισσεύει.", ["Συντακτικό λάθος", "Λάθος κατά την εκτέλεση", "Λογικό λάθος"], ["Προκαλεί αντικανονικό τερματισμό (crash)", "Διαπιστώνεται μόνο με τη διαδικασία ελέγχου", "Το διορθώνει αυτόματα ο συνδέτης–φορτωτής", "Το ανιχνεύει ο μεταγλωττιστής"], [3, 0, 1]], ["13.60", "Αντιστοίχισε κάθε όρο (στήλη Α) με την περιγραφή του (στήλη Β). Ένα στοιχείο της στήλης Β περισσεύει.", ["Εκσφαλμάτωση", "Σενάριο ελέγχου", "Έλεγχος «μαύρου κουτιού»", "Ισοδύναμα διαστήματα", "Έλεγχος ακραίων τιμών"], ["Τιμές εισόδου που, χωρίς λάθη, δίνουν αποτελέσματα στο ίδιο διάστημα", "Δεδομένα εισόδου και αναμενόμενα αποτελέσματα", "Έλεγχος, εντοπισμός και διόρθωση σφαλμάτων", "Έλεγχος των άκρων κάθε διαστήματος, όπου γίνονται τα περισσότερα λάθη", "Αυτόματη διόρθωση από το περιβάλλον προγραμματισμού", "Σενάρια από τις προδιαγραφές, αγνοώντας τον κώδικα"], [2, 1, 5, 0, 3]], ["13.61", "Αντιστοίχισε κάθε λανθασμένη εντολή (στήλη Α) με τη διόρθωσή της (στήλη Β). Ένα στοιχείο της στήλης Β περισσεύει.", ["ΑΝ ηλικία > 18 (για «έχει συμπληρώσει τα 18»)", "ΟΣΟ Β < 0 ΚΑΙ Β > 20 (έλεγχος αποδεκτής τιμής)", "ΜΟ ← Σ / πλήθος (όταν μπορεί πλήθος = 0)", "ΓΙΑ Ι ΑΠΟ 1 ΜΕΧΡΙ 6 με Α[Ι + 1] σε πίνακα Α[6]", "οφειλόμενο ← τιμή + πλήθος"], ["έλεγχος ΑΝ πλήθος = 0 πριν από τη διαίρεση", "οφειλόμενο ← τιμή * πλήθος", "ΓΙΑ Ι ΑΠΟ 1 ΜΕΧΡΙ 5", "ΑΝ ηλικία >= 18", "ΟΣΟ Β < 0 Ή Β > 20", "ΓΙΑ Ι ΑΠΟ 1 ΜΕΧΡΙ 7"], [3, 4, 0, 2, 1]]], "KAT": [["13.62", "Χαρακτήρισε κάθε λάθος ως <b>συντακτικό (Σ)</b>, λάθος <b>κατά την εκτέλεση (Ε)</b> ή <b>λογικό (Λ)</b>.", ["Σ", "Ε", "Λ"], ["Συντακτικό", "Εκτέλεσης", "Λογικό"], [["Γράφτηκε <code>ΓΙΑ Ι ΑΠΟ 1 ΕΩΣ 10</code>.", 0, "Λανθασμένη δεσμευμένη λέξη· τη βρίσκει ο μεταγλωττιστής."], ["Ο χρήστης έδωσε γράμμα εκεί που το πρόγραμμα περίμενε ακέραιο.", 1, "Το πρόγραμμα τερματίζει αντικανονικά λόγω λάθους του χρήστη."], ["Ο μέσος όρος υπολογίστηκε ως <code>Σ / 10</code>, ενώ δόθηκαν 12 αριθμοί.", 2, "Το πρόγραμμα τρέχει κανονικά, αλλά βγάζει λάθος αποτέλεσμα."], ["Μια εντολή <code>ΑΝ</code> γράφτηκε χωρίς <code>ΤΟΤΕ</code>.", 0, "Παράλειψη δεσμευμένης λέξης."], ["Στην εντολή <code>x ← α / β</code>, το <code>β</code> πήρε την τιμή 0.", 1, "Διαίρεση με το μηδέν."], ["Μια <code>ΟΣΟ</code> δεν εκτελείται ποτέ, γιατί η συνθήκη της είναι πάντα ψευδής.", 2, "Λάθος σχεδιασμού στη συνθήκη (Παράδειγμα 5)."], ["Το πρόγραμμα προσπάθησε να ανοίξει ένα αρχείο που είχε διαγραφεί.", 1, "Αναζήτηση διαγραμμένου αρχείου."], ["Μια μεταβλητή χρησιμοποιήθηκε χωρίς να έχει δηλωθεί.", 0, "Παράλειψη δήλωσης μεταβλητής."], ["Το πρόγραμμα εμφανίζει «ΑΥΞΗΣΗ» και όταν τα έσοδα δύο μηνών είναι ίσα.", 2, "Συμπερίληψη ακραίας τιμής (&lt;= αντί για &lt;)."], ["Ένας πίνακας 6 θέσεων προσπελάστηκε στη θέση 7.", 1, "Υπέρβαση των ορίων του πίνακα: αντικανονικός τερματισμός."], ["Κατά την εκτέλεση διακόπηκε η σύνδεση με το δίκτυο.", 1, "Δυσλειτουργία του υλικού."]]], ["13.63", "Σε ποιο από τα τέσσερα «ευαίσθητα» σημεία της επανάληψης (Σχήμα 13.5) βρίσκεται κάθε λάθος;", ["Α", "Β", "Γ", "Δ"], ["Συνθήκη", "Αρχικοποίηση", "Ενημέρωση", "Σώμα"], [["Για το άθροισμα 1 + 2 + … + 10 γράφτηκε <code>i ← 1</code> και <code>ΟΣΟ i &lt; 10 ΕΠΑΝΑΛΑΒΕ</code>.", 0, "Το 10 μένει εκτός· πρέπει i &lt;= 10."], ["Μέσα στον βρόχο <code>ΟΣΟ i &lt;= 10</code> ξεχάστηκε η εντολή <code>i ← i + 1</code> και ο βρόχος δεν τελειώνει ποτέ.", 2, "Η μεταβλητή της συνθήκης δεν αλλάζει μέσα στον βρόχο."], ["Για 10 επαναλήψεις γράφτηκε <code>i ← 0</code> πριν από την <code>ΟΣΟ i &lt;= 10</code> (με <code>i ← i + 1</code> μέσα), οπότε ο βρόχος εκτελείται 11 φορές.", 1, "Λάθος αρχική τιμή της μεταβλητής της συνθήκης."], ["Μέσα στον βρόχο του αθροίσματος γράφτηκε <code>Σ ← i</code> αντί για <code>Σ ← Σ + i</code>.", 3, "Λάθος υπολογισμός μέσα στον βρόχο."], ["<code>ΟΣΟ Βαθμός &lt; 0 ΚΑΙ Βαθμός &gt; 20 ΕΠΑΝΑΛΑΒΕ</code>", 0, "Το ΚΑΙ πρέπει να γίνει Ή."], ["Πριν από την <code>ΟΣΟ απάντηση &lt;&gt; 'ΟΧΙ'</code> δεν διαβάστηκε καμία τιμή για τη μεταβλητή <code>απάντηση</code>.", 1, "Η συνθήκη ελέγχεται με μεταβλητή χωρίς τιμή."], ["Σε <code>ΟΣΟ x &lt;&gt; 0</code> η <code>ΔΙΑΒΑΣΕ x</code> υπάρχει μόνο πριν από τη δομή και όχι μέσα της.", 2, "Η τιμή της συνθήκης δεν ενημερώνεται."], ["Στην εύρεση του μεγίστου γράφτηκε <code>ΑΝ x &lt; max ΤΟΤΕ max ← x</code>.", 3, "Λάθος σύγκριση στις εντολές του βρόχου (βρίσκει το ελάχιστο)."]]]], "K": [["13.64", "Τα λάθη ενός προγράμματος χωρίζονται σε ___ βασικές κατηγορίες.", [["τρεισ", "3"]]], ["13.65", "Ένα συντακτικό λάθος ανιχνεύεται από τον ___, ο οποίος εμφανίζει κάποιο ___ μήνυμα.", [["μεταγλωττιστη"], ["προειδοποιητικο"]]], ["13.66", "Τα λάθη κατά την εκτέλεση προκαλούν τον ___ τερματισμό της εφαρμογής και το κρέμασμα (___) του συστήματος.", [["αντικανονικο"], ["crash"]]], ["13.67", "Ένα λάθος κατά την εκτέλεση αντιμετωπίζεται μόνο με εντολές που το ___.", [["παγιδευουν"]]], ["13.68", "Τα λογικά λάθη είναι συνήθως λάθη ___.", [["σχεδιασμου"]]], ["13.69", "Τα λογικά λάθη διαπιστώνονται μόνο με τη διαδικασία ___ (testing) και την ανάλυση των αποτελεσμάτων.", [["ελεγχου"]]], ["13.70", "Η διαδικασία ελέγχου, εντοπισμού και διόρθωσης των σφαλμάτων ενός προγράμματος καλείται ___.", [["εκσφαλματωση", "debugging"]]], ["13.71", "Η εκσφαλμάτωση είναι ένα πρόβλημα ___.", [["λογικησ"]]], ["13.72", "Σε μια δομή επανάληψης, λογικά λάθη μπορεί να σχετίζονται με τη συνθήκη, την ___ της, την ___ της εντός του βρόχου και τις εντολές του βρόχου.", [["αρχικοποιηση"], ["ενημερωση"]]], ["13.73", "Σε προγράμματα με πίνακες προσέχουμε το μέγεθος, τους ___ και τη μη υπέρβαση των ___ του πίνακα.", [["δεικτεσ"], ["οριων"]]], ["13.74", "Ένα ___ ελέγχου περιγράφει τα δεδομένα εισόδου και τα ___ αποτελέσματα.", [["σεναριο"], ["αναμενομενα"]]], ["13.75", "Στον έλεγχο «μαύρου κουτιού» τα δεδομένα εισόδου προκύπτουν από τις ___ του προγράμματος, αγνοώντας τελείως τον ___.", [["προδιαγραφεσ"], ["κωδικα"]]], ["13.76", "Το πρώτο βήμα του ελέγχου είναι η δημιουργία ___ διαστημάτων τιμών για τα δεδομένα εισόδου.", [["ισοδυναμων"]]], ["13.77", "Η εμπειρία έχει δείξει ότι τα περισσότερα λάθη γίνονται στις ___ τιμές κάθε διαστήματος.", [["ακραιεσ"]]]], "PRETTY": {"τρεισ": "τρεις", "μεταγλωττιστη": "μεταγλωττιστή", "προειδοποιητικο": "προειδοποιητικό", "αντικανονικο": "αντικανονικό", "παγιδευουν": "παγιδεύουν", "σχεδιασμου": "σχεδιασμού", "ελεγχου": "ελέγχου", "εκσφαλματωση": "εκσφαλμάτωση", "λογικησ": "λογικής", "αρχικοποιηση": "αρχικοποίηση", "ενημερωση": "ενημέρωση", "δεικτεσ": "δείκτες", "οριων": "ορίων", "σεναριο": "σενάριο", "αναμενομενα": "αναμενόμενα", "προδιαγραφεσ": "προδιαγραφές", "κωδικα": "κώδικα", "ισοδυναμων": "ισοδύναμων", "ακραιεσ": "ακραίες"}, "CALC": [["13.78", "Στο πρόγραμμα του Κώδικα 13.5 (Παράδειγμα 3) δίνονται τιμή = <b>2</b>, πλήθος = <b>3</b> και διαθέσιμο ποσό = <b>5.5</b>.", [["Οφειλόμενο ποσό κατά το πρόγραμμα:", 5], ["Οφειλόμενο ποσό κατά την εκφώνηση:", 6], ["Πόσα από τα δύο μηνύματα είναι σωστά; (0 ή 1)", 0]], "Το πρόγραμμα υπολογίζει 2 + 3 = 5 ≤ 5.5 και εμφανίζει «Η αγορά είναι εφικτή». Σωστά: 2 · 3 = 6 > 5.5, άρα η αγορά δεν είναι εφικτή. Το μήνυμα είναι λάθος.", ""], ["13.79", "Το τμήμα θέλει να υπολογίσει το άθροισμα των περιττών αριθμών από το 1 έως και το 11.", [["Τι εμφανίζεται;", 25], ["Πόσες φορές εκτελείται ο βρόχος;", 5], ["Ποιο είναι το σωστό άθροισμα;", 36]], "i = 1, 3, 5, 7, 9 → Σ = 25· με i = 11 η συνθήκη 11 &lt; 10 είναι ψευδής. Λείπει το 11 (1 + 3 + … + 11 = 36). Λάθος στη συνθήκη: πρέπει i &lt;= 11.", "Σ ← 0\ni ← 1\nΟΣΟ i &lt; 10 ΕΠΑΝΑΛΑΒΕ\n  Σ ← Σ + i\n  i ← i + 2\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΓΡΑΨΕ Σ"], ["13.80", "Ο πίνακας Θ[5] περιέχει τις θερμοκρασίες <b>−3, −7, −1, −5, −2</b>. Το τμήμα θέλει να εμφανίσει τη μέγιστη θερμοκρασία.", [["Τι εμφανίζεται;", 0], ["Ποια είναι η σωστή μέγιστη θερμοκρασία;", -1], ["Πόσες φορές εκτελείται η εντολή max ← Θ[i];", 0]], "Καμία θερμοκρασία δεν είναι μεγαλύτερη από 0, οπότε το max μένει 0. Λάθος αρχικοποίηση: πρέπει max ← Θ[1] (και ο βρόχος από το 2).", "max ← 0\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5\n  ΑΝ Θ[i] > max ΤΟΤΕ\n    max ← Θ[i]\n  ΤΕΛΟΣ_ΑΝ\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΓΡΑΨΕ max"], ["13.81", "Στο πρόγραμμα του Κώδικα 13.9 (Παράδειγμα 7) δίνονται έσοδα <b>1000, 1200, 900, 1500, 800, 1100</b> και έξοδα <b>1100, 1000, 900, 1600, 700, 1200</b>.", [["Τι εμφανίζει το πρόγραμμα;", 2], ["Πόσοι μήνες είχαν πραγματικά ζημία;", 3]], "Η συνάρτηση μετρά τους μήνες με έξοδα &lt; έσοδα: 2ος (1000 &lt; 1200) και 5ος (700 &lt; 800), άρα 2. Ζημία (έσοδα &lt; έξοδα) είχαν ο 1ος, ο 4ος και ο 6ος: 3.", ""], ["13.82", "Στο πρόγραμμα του Κώδικα 13.3 (Παράδειγμα 2) δίνονται με τη σειρά τα ύψη <b>1.70, 1.80, 1.75, −1</b>.", [["Τελική τιμή του πλήθος:", 3], ["Τι εμφανίζεται ως μέσος όρος;", 1.75], ["Αν η πρώτη τιμή ήταν 0, πόσες φορές θα εκτελούνταν ο βρόχος;", 0]], "Σ = 5.25 και πλήθος = 3, άρα ΜΟ = 1.75. Με πρώτη τιμή 0 η συνθήκη ύψος &gt; 0 είναι ψευδής, ο βρόχος δεν εκτελείται και επιχειρείται διαίρεση με το μηδέν.", ""], ["13.83", "Ο προγραμματιστής ήθελε να εμφανιστεί ο αριθμός 5.", [["Τι εμφανίζεται;", 6], ["Πόσες φορές εκτελείται ο βρόχος;", 6]], "Ο βρόχος σταματά όταν κ &gt; 5, δηλαδή με κ = 6. Λάθος στη συνθήκη τερματισμού: πρέπει ΜΕΧΡΙΣ_ΟΤΟΥ κ &gt;= 5 (ή κ = 5).", "κ ← 0\nΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ\n  κ ← κ + 1\nΜΕΧΡΙΣ_ΟΤΟΥ κ > 5\nΓΡΑΨΕ κ"]], "BUG": [["13.84", "Να διαβάζει έναν ακέραιο και να εμφανίζει αν είναι άρτιος ή περιττός.", "ΠΡΟΓΡΑΜΜΑ Άρτιος_περιττός\nΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: α\nΑΡΧΗ\n  ΔΙΑΒΑΣΕ α\n  ΑΝ α DIV 2 = 0 ΤΟΤΕ\n    ΓΡΑΨΕ 'Άρτιος'\n  ΑΛΛΙΩΣ\n    ΓΡΑΨΕ 'Περιττός'\n  ΤΕΛΟΣ_ΑΝ\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", [6], "ΑΝ α MOD 2 = 0 ΤΟΤΕ", "Λογικό λάθος στη <b>συνθήκη</b>. Το <code>α DIV 2</code> είναι το πηλίκο· για α = 4 δίνει 2 και το πρόγραμμα εμφανίζει «Περιττός». Η αρτιότητα ελέγχεται με το υπόλοιπο: <code>α MOD 2 = 0</code>."], ["13.85", "Να διαβάζει ακέραιους μέχρι να δοθεί το 0 και να εμφανίζει πόσοι από αυτούς ήταν θετικοί.", "ΠΡΟΓΡΑΜΜΑ Θετικοί\nΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: x, π\nΑΡΧΗ\n  π ← 0\n  ΔΙΑΒΑΣΕ x\n  ΟΣΟ x &lt;&gt; 0 ΕΠΑΝΑΛΑΒΕ\n    ΑΝ x > 0 ΤΟΤΕ\n      π ← π + 1\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΡΑΨΕ π\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", [11, 10], "ΔΙΑΒΑΣΕ x  (νέα εντολή πριν από το ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ)", "Λείπει η <b>ενημέρωση</b> της συνθήκης μέσα στον βρόχο: το x δεν αλλάζει ποτέ, οπότε, αν η πρώτη τιμή δεν είναι 0, ο βρόχος δεν τερματίζει. Πριν από το <code>ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ</code> (γραμμή 11) πρέπει να μπει <code>ΔΙΑΒΑΣΕ x</code>."], ["13.86", "Να διαβάζει 5 βαθμούς σε πίνακα και να εμφανίζει τον μέσο όρο τους.", "ΠΡΟΓΡΑΜΜΑ Μέσος_όρος\nΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: i\n  ΠΡΑΓΜΑΤΙΚΕΣ: Β[5], Σ\nΑΡΧΗ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5\n    ΔΙΑΒΑΣΕ Β[i]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5\n    Σ ← 0\n    Σ ← Σ + Β[i]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΡΑΨΕ Σ / 5\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", [10], "Σ ← 0  (μεταφέρεται πριν από τη ΓΙΑ της γραμμής 9)", "Η <b>αρχικοποίηση</b> του αθροίσματος βρίσκεται μέσα στον βρόχο, οπότε σε κάθε επανάληψη το Σ μηδενίζεται και στο τέλος κρατά μόνο τον τελευταίο βαθμό. Η <code>Σ ← 0</code> πρέπει να μπει πριν από τη <code>ΓΙΑ</code> (γραμμή 9)."], ["13.87", "Να διαβάζει μια θερμοκρασία και να εμφανίζει «Παγετός» αν είναι κάτω από 0, «Κρύο» αν είναι από 0 έως και 15 και «Ζέστη» αν είναι πάνω από 15.", "ΠΡΟΓΡΑΜΜΑ Καιρός\nΜΕΤΑΒΛΗΤΕΣ\n  ΠΡΑΓΜΑΤΙΚΕΣ: θ\nΑΡΧΗ\n  ΔΙΑΒΑΣΕ θ\n  ΑΝ θ &lt; 0 ΤΟΤΕ\n    ΓΡΑΨΕ 'Παγετός'\n  ΑΛΛΙΩΣ_ΑΝ θ &lt; 15 ΤΟΤΕ\n    ΓΡΑΨΕ 'Κρύο'\n  ΑΛΛΙΩΣ\n    ΓΡΑΨΕ 'Ζέστη'\n  ΤΕΛΟΣ_ΑΝ\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", [8], "ΑΛΛΙΩΣ_ΑΝ θ &lt;= 15 ΤΟΤΕ", "<b>Παράλειψη ακραίας τιμής</b>: για θ = 15 το πρόγραμμα εμφανίζει «Ζέστη», ενώ η εκφώνηση λέει «Κρύο». Το λάθος φαίνεται μόνο με την ακραία τιμή 15."], ["13.88", "Να διαβάζει το πλήθος των μαθητών μιας τάξης και πόσοι από αυτούς πέτυχαν και, μέσω συνάρτησης, να εμφανίζει το ποσοστό επιτυχίας.", "ΠΡΟΓΡΑΜΜΑ Επιτυχία\nΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: σύνολο, επιτ\nΑΡΧΗ\n  ΔΙΑΒΑΣΕ σύνολο, επιτ\n  ΓΡΑΨΕ Ποσοστό(σύνολο, επιτ), '%'\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ\n\nΣΥΝΑΡΤΗΣΗ Ποσοστό(μέρος, όλο): ΠΡΑΓΜΑΤΙΚΗ\nΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: μέρος, όλο\nΑΡΧΗ\n  Ποσοστό ← μέρος / όλο * 100\nΤΕΛΟΣ_ΣΥΝΑΡΤΗΣΗΣ", [6, 9, 13], "ΓΡΑΨΕ Ποσοστό(επιτ, σύνολο), '%'", "Λάθος στο <b>πέρασμα των παραμέτρων</b>: για 25 μαθητές με 20 επιτυχόντες εμφανίζεται 125%. Η κλήση (γραμμή 6) πρέπει να γίνει <code>Ποσοστό(επιτ, σύνολο)</code>. Ισοδύναμη διόρθωση: η επικεφαλίδα (γραμμή 9) να γίνει <code>Ποσοστό(όλο, μέρος)</code>."], ["13.89", "Να διαβάζει τους βαθμούς 10 αθλητών και να εμφανίζει τη θέση (αριθμό) του αθλητή με τον μεγαλύτερο βαθμό.", "ΠΡΟΓΡΑΜΜΑ Καλύτερος\nΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: i, θέση\n  ΠΡΑΓΜΑΤΙΚΕΣ: Β[10], max\nΑΡΧΗ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 10\n    ΔΙΑΒΑΣΕ Β[i]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  max ← Β[1]\n  θέση ← 1\n  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 10\n    ΑΝ Β[i] > max ΤΟΤΕ\n      max ← Β[i]\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΡΑΨΕ 'Ο καλύτερος είναι ο ', θέση\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", [13, 14], "θέση ← i  (νέα εντολή μετά τη max ← Β[i])", "Λάθος στις <b>εντολές της επιλογής</b>: όταν βρεθεί νέο μέγιστο, ενημερώνεται μόνο το <code>max</code> και όχι η <code>θέση</code>, οπότε εμφανίζεται πάντα 1. Μετά τη γραμμή 13 πρέπει να μπει <code>θέση ← i</code>."]], "BB": [["13.90", "Γενικός μέσος όρος", "Στο Λύκειο, για την επίδοση των μαθητών χρησιμοποιείται ο γενικός μέσος όρος (Γ.Μ.Ο.), πραγματικός αριθμός από 0 μέχρι 20 με ακρίβεια ενός δεκαδικού ψηφίου. Να αναπτύξετε πρόγραμμα σε ΓΛΩΣΣΑ που να διαβάζει τον Γ.Μ.Ο. ενός μαθητή. Αν ο Γ.Μ.Ο. είναι τουλάχιστον 9,5, να εμφανίζει «Προάγεται», αλλιώς «Παραπέμπεται σε επανεξέταση». Αν δοθεί τιμή εκτός του διαστήματος 0–20, να εμφανίζει «Μη έγκυρος Γ.Μ.Ο.». Σύμφωνα με τις προδιαγραφές, να πραγματοποιήσετε έλεγχο ακραίων τιμών δημιουργώντας τα κατάλληλα σενάρια.", [-0.1, 0, 9.4, 9.5, 20, 20.1], [["−0.1", "Μη έγκυρος Γ.Μ.Ο.", "άνω άκρο του Γ.Μ.Ο. &lt; 0"], ["0", "Παραπέμπεται σε επανεξέταση", "κάτω άκρο του 0 ≤ Γ.Μ.Ο. &lt; 9,5"], ["9.4", "Παραπέμπεται σε επανεξέταση", "άνω άκρο του 0 ≤ Γ.Μ.Ο. &lt; 9,5"], ["9.5", "Προάγεται", "κάτω άκρο του 9,5 ≤ Γ.Μ.Ο. ≤ 20"], ["20", "Προάγεται", "άνω άκρο του 9,5 ≤ Γ.Μ.Ο. ≤ 20"], ["20.1", "Μη έγκυρος Γ.Μ.Ο.", "κάτω άκρο του Γ.Μ.Ο. &gt; 20"]], "Η είσοδος έχει ακρίβεια ενός δεκαδικού, άρα τα ανοιχτά άκρα κλείνουν με ±0,1 (και όχι με ±1)."], ["13.91", "Ενοικίαση αυτοκινήτου", "Μια τουριστική επιχείρηση ενοικιάζει αυτοκίνητα με την εξής πολιτική: για διάρκεια έως και 3 ημέρες 50 €/ημέρα, έως και 7 ημέρες 47 €/ημέρα και έως και 20 ημέρες 42 €/ημέρα. Ο μέγιστος χρόνος ενοικίασης είναι 20 ημέρες. Να αναπτύξετε συνάρτηση σε ΓΛΩΣΣΑ που να δέχεται ως είσοδο το πλήθος των ημερών (ακέραιος) και να επιστρέφει τη συνολική χρέωση. Αν δοθεί πλήθος ημερών εκτός του διαστήματος 1–20, η συνάρτηση να επιστρέφει −1. Να δημιουργήσετε κατάλληλα σενάρια με βάση τις προδιαγραφές, για να πραγματοποιήσετε έλεγχο ακραίων τιμών.", [0, 1, 3, 4, 7, 8, 20, 21], [["0", "−1", "άνω άκρο του ημέρες &lt; 1"], ["1", "50", "κάτω άκρο του 1–3"], ["3", "150", "άνω άκρο του 1–3"], ["4", "188", "κάτω άκρο του 4–7"], ["7", "329", "άνω άκρο του 4–7"], ["8", "336", "κάτω άκρο του 8–20"], ["20", "840", "άνω άκρο του 8–20"], ["21", "−1", "κάτω άκρο του ημέρες &gt; 20"]], "Τρία διαστήματα έγκυρων τιμών και δύο μη έγκυρων: 8 ακραίες τιμές. Η χρέωση είναι ημέρες × τιμή ημέρας του διαστήματος (π.χ. 4 · 47 = 188)."], ["13.92", "Εισιτήριο μουσείου", "Ένα μουσείο έχει την εξής τιμολόγηση ανάλογα με την ηλικία (ακέραιος, σε έτη): έως και 5 ετών δωρεάν, από 6 έως 17 μειωμένο 5 €, από 18 έως 64 κανονικό 10 € και από 65 έως 120 μειωμένο 5 €. Για ηλικία εκτός του διαστήματος 0–120 εμφανίζεται «Λάθος ηλικία». Να δημιουργήσετε τα σενάρια ελέγχου ακραίων τιμών.", [-1, 0, 5, 6, 17, 18, 64, 65, 120, 121], [["−1", "Λάθος ηλικία", "άνω άκρο του ηλικία &lt; 0"], ["0", "0 €", "κάτω άκρο του 0–5"], ["5", "0 €", "άνω άκρο του 0–5"], ["6", "5 €", "κάτω άκρο του 6–17"], ["17", "5 €", "άνω άκρο του 6–17"], ["18", "10 €", "κάτω άκρο του 18–64"], ["64", "10 €", "άνω άκρο του 18–64"], ["65", "5 €", "κάτω άκρο του 65–120"], ["120", "5 €", "άνω άκρο του 65–120"], ["121", "Λάθος ηλικία", "κάτω άκρο του ηλικία &gt; 120"]], "Τέσσερα διαστήματα έγκυρων τιμών και δύο μη έγκυρων: 10 ακραίες τιμές. Παρατήρησε ότι δύο διαστήματα (6–17 και 65–120) δίνουν το ίδιο αποτέλεσμα, αλλά ελέγχονται χωριστά."]], "CWN": "13.93", "CW": {"h": 17, "w": 17, "words": [{"n": 1, "r": 0, "c": 5, "d": "A", "w": "ΔΕΙΚΤΕΣ", "q": "Στους πίνακες προσέχουμε το μέγεθος, τα όρια και τους ___"}, {"n": 2, "r": 0, "c": 11, "d": "D", "w": "ΣΥΝΤΑΚΤΙΚΑ", "q": "Λάθη που ανιχνεύει ο μεταγλωττιστής"}, {"n": 3, "r": 2, "c": 2, "d": "A", "w": "ΠΑΡΑΜΕΤΡΩΝ", "q": "Στα υποπρογράμματα προσέχουμε την κλήση και το πέρασμα των ___"}, {"n": 4, "r": 4, "c": 1, "d": "D", "w": "ΥΠΕΡΧΕΙΛΙΣΗ", "q": "Συμβαίνει όταν μια αριθμητική μεταβλητή ξεπεράσει το όριό της"}, {"n": 5, "r": 4, "c": 3, "d": "A", "w": "ΠΡΟΔΙΑΓΡΑΦΕΣ", "q": "Από αυτές προκύπτουν τα σενάρια του «μαύρου κουτιού»"}, {"n": 6, "r": 4, "c": 8, "d": "D", "w": "ΑΝΤΙΚΑΝΟΝΙΚΟΣ", "q": "___ τερματισμός: τον προκαλεί ένα λάθος κατά την εκτέλεση"}, {"n": 7, "r": 4, "c": 13, "d": "D", "w": "ΕΚΣΦΑΛΜΑΤΩΣΗ", "q": "Έλεγχος, εντοπισμός και διόρθωση των σφαλμάτων (debugging)"}, {"n": 8, "r": 6, "c": 0, "d": "A", "w": "ΜΕΤΑΓΛΩΤΤΙΣΤΗΣ", "q": "Εμφανίζει προειδοποιητικό μήνυμα για κάθε συντακτικό λάθος"}, {"n": 9, "r": 7, "c": 15, "d": "D", "w": "ΣΕΝΑΡΙΟ", "q": "___ ελέγχου: δεδομένα εισόδου και αναμενόμενα αποτελέσματα"}, {"n": 10, "r": 8, "c": 10, "d": "A", "w": "ΑΚΡΑΙΕΣ", "q": "___ τιμές: εκεί γίνονται τα περισσότερα λάθη"}, {"n": 11, "r": 9, "c": 3, "d": "D", "w": "ΛΟΓΙΚΑ", "q": "Λάθη σχεδιασμού που δίνουν λάθος αποτελέσματα"}, {"n": 12, "r": 12, "c": 3, "d": "A", "w": "ΙΣΟΔΥΝΑΜΑ", "q": "___ διαστήματα (equivalence partitioning)"}, {"n": 13, "r": 15, "c": 5, "d": "A", "w": "ΕΝΤΟΜΟ", "q": "Ένα ___ σε βραχυκύκλωμα έδωσε στα λάθη το όνομα «bug»"}, {"n": 14, "r": 15, "c": 12, "d": "A", "w": "ΜΗΔΕΝ", "q": "Η διαίρεση με αυτό «ρίχνει» το πρόγραμμα"}]}, "TH": [["13.94", "Γιατί είναι αναπόφευκτο να γίνονται λάθη σε ένα πρόγραμμα; Σε ποιες τρεις κατηγορίες χωρίζονται;", "13.1", "Κάθε προγραμματιστής, όσο ικανός κι αν είναι, κάνει λάθη· σε μεγάλες εφαρμογές με πολύπλοκες ρουτίνες ή πολλές συσκευές υλικού είναι αδύνατο να αποφευχθούν. Κατηγορίες: συντακτικά λάθη, λάθη που οδηγούν σε αντικανονικό τερματισμό, λογικά λάθη που παράγουν λανθασμένα αποτελέσματα."], ["13.95", "Τι είναι τα συντακτικά λάθη, ποιος τα ανιχνεύει και πώς μας προφυλάσσουν από αυτά τα σύγχρονα περιβάλλοντα;", "5.1.1", "Λάθη κατά την υλοποίηση από λανθασμένη σύνταξη εντολών (λάθος δεσμευμένη λέξη, δομή χωρίς εντολή τερματισμού, αδήλωτη μεταβλητή). Τα ανιχνεύει ο μεταγλωττιστής με προειδοποιητικό μήνυμα και δεν επιτρέπεται η εκτέλεση μέχρι να διορθωθούν. Τα σύγχρονα περιβάλλοντα ελέγχουν αυτόματα τη σύνταξη, σταματούν και συνήθως προτείνουν τη διόρθωση."], ["13.96", "Γιατί τα λάθη κατά την εκτέλεση είναι πιο επώδυνα; Πώς αντιμετωπίζονται και γιατί είναι δύσκολη η πρόληψή τους;", "5.1.2", "Εμφανίζονται σε πραγματικό περιβάλλον εκτέλεσης και προκαλούν αντικανονικό τερματισμό και crash. Αντιμετωπίζονται μόνο με εντολές που τα παγιδεύουν. Η πρόληψη είναι δύσκολη γιατί οφείλονται σε καταστάσεις που δεν ελέγχονται εύκολα από τον προγραμματιστή και συχνά εμφανίζονται μετά από μεγάλο χρονικό διάστημα."], ["13.97", "Ποιες είναι οι αιτίες των λαθών κατά την εκτέλεση; Δώσε παραδείγματα.", "5.1.2", "Κλήση διαδικασίας με δεδομένα που δεν μπορεί να χειριστεί (αναζήτηση διαγραμμένων αρχείων, διαίρεση με το μηδέν, υπερχείλιση αριθμητικής μεταβλητής, γράμμα αντί για αριθμό) ή δυσλειτουργία του υλικού (καταστροφή σκληρού δίσκου, τερματισμός σύνδεσης δικτύου, αποσύνδεση εκτυπωτή)."], ["13.98", "Τι είναι τα λογικά λάθη και πώς διαπιστώνονται;", "5.1.3", "Συνήθως λάθη σχεδιασμού, που δεν προκαλούν διακοπή της εκτέλεσης: ο μεταγλωττιστής δεν βρίσκει λάθος, η εκτέλεση ολοκληρώνεται, αλλά δεν παράγονται τα επιθυμητά αποτελέσματα. Δεν ανιχνεύονται από κανένα εργαλείο· διαπιστώνονται μόνο με τη διαδικασία ελέγχου (testing) και την ανάλυση των αποτελεσμάτων."], ["13.99", "Από πού πιθανότατα προέρχεται ο όρος «bug»; Ποιο είναι το πιο δημοφιλές λάθος στην ιστορία των υπολογιστών και γιατί είναι ιδιόμορφο;", "13.1", "Από ένα έντομο (bug) που εγκλωβίστηκε σε υπολογιστή και προκάλεσε βραχυκύκλωμα. Το πιο δημοφιλές είναι το πρόβλημα του έτους 2000 (millennium bug), ιδιόμορφο γιατί οφειλόταν σε συνδυασμένη προβληματική λειτουργία λογισμικού και υλικού και απασχόλησε την κοινωνία χρόνια πριν από την εμφάνιση των συνεπειών του."], ["13.100", "Τι είναι η εκσφαλμάτωση και ποιος είναι ο στόχος της; Γιατί δεν είναι εύκολη;", "13.2", "Η διαδικασία ελέγχου, εντοπισμού και διόρθωσης των σφαλμάτων ενός προγράμματος (debugging), με στόχο τον εντοπισμό των σημείων που προκαλούν προβλήματα. Απαιτεί βαθιά γνώση της γλώσσας και ικανότητες· δεν υπάρχουν μυστικά και τρικ, είναι πρόβλημα λογικής: όσο καλύτερα καταλαβαίνει ο προγραμματιστής πώς δουλεύει το πρόγραμμα, τόσο πιο γρήγορα βρίσκει τα λάθη."], ["13.101", "Ποια λάθη μάς απασχολούν κυρίως στη φάση της εκσφαλμάτωσης και με ποια μέσα γίνεται αυτή;", "13.2", "Τα λογικά λάθη και τα λάθη κατά τον χρόνο εκτέλεσης (τα συντακτικά τα εντοπίζει αυτόματα το περιβάλλον ή ο μεταγλωττιστής). Η εκσφαλμάτωση γίνεται με εργαλεία εκσφαλμάτωσης ή με ειδικές εντολές ή συναρτήσεις του περιβάλλοντος προγραμματισμού."], ["13.102", "Με τι μπορεί να σχετίζονται τα λογικά λάθη σε μια δομή επιλογής και σε μια δομή επανάληψης;", "5.2.1–5.2.2", "Επιλογή: με τη συνθήκη ή τις συνθήκες και με τις ομάδες εντολών που εκτελούνται όταν η συνθήκη είναι αληθής ή ψευδής (ή με προηγούμενες εντολές που επηρεάζουν τη συνθήκη). Επανάληψη: με τη συνθήκη επανάληψης ή τερματισμού, την αρχικοποίηση της συνθήκης, την ενημέρωσή της εντός του βρόχου και τις εντολές του βρόχου."], ["13.103", "Σε τι πρέπει να δίνεται προσοχή κατά την εκσφαλμάτωση προγραμμάτων με πίνακες και με υποπρογράμματα;", "5.2.3–5.2.4", "Πίνακες: στο μέγεθος κατά τη δήλωση, στους δείκτες κατά την προσπέλαση και στη μη υπέρβαση των ορίων. Υποπρογράμματα: στην κλήση και στο πέρασμα των παραμέτρων, καθώς και στα λοιπά λογικά λάθη που εμφανίζονται στα προγράμματα."], ["13.104", "Τι είναι το σενάριο ελέγχου και τι ο έλεγχος «μαύρου κουτιού»; Γιατί δεν αρκούν οι ανασκοπήσεις κώδικα;", "5.2.5", "Το σενάριο ελέγχου περιγράφει τα δεδομένα εισόδου και τα αναμενόμενα αποτελέσματα· εκτελείται εικονικά (πίνακας τιμών) ή στο πραγματικό περιβάλλον και κάθε απόκλιση σημαίνει λάθος. Στον έλεγχο μαύρου κουτιού τα δεδομένα προκύπτουν από τις προδιαγραφές, αγνοώντας τον κώδικα. Οι ανασκοπήσεις κώδικα δεν εξασφαλίζουν τον εντοπισμό όλων των λαθών."], ["13.105", "Τι είναι τα ισοδύναμα διαστήματα και τι ο έλεγχος ακραίων τιμών; Γιατί τα περισσότερα λάθη γίνονται στα άκρα;", "5.2.5", "Αφού είναι αδύνατο να ελεγχθούν όλες οι τιμές, χωρίζουμε την είσοδο σε ισοδύναμα διαστήματα (και για μη έγκυρες τιμές): χωρίς λάθη, όλες οι τιμές ενός διαστήματος δίνουν αποτελέσματα στο ίδιο διάστημα. Ελέγχουμε τις ακραίες τιμές κάθε διαστήματος, γιατί τα διαστήματα υλοποιούνται με δομές επιλογής, όπου εύκολα γίνεται συμπερίληψη (&lt;= αντί για &lt;) ή παράλειψη (&lt; αντί για &lt;=) ακραίας τιμής."]], "DEVN": "13.106"};</script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/ς/g,'σ').replace(/[^a-zα-ω0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const score={};const mk=(k,n)=>score[k]={n,a:{}};
+const upd=k=>{const s=score[k];const done=Object.keys(s.a).length,ok=Object.values(s.a).filter(Boolean).length;$('#sc-'+k).textContent=done?`${ok} σωστές από ${done} / ${s.n}`:''};
+const fb=(el,ok,html)=>{el.className='fb show '+(ok?'ok':'bad');el.innerHTML=`<strong>${ok?'Σωστά!':'Όχι ακριβώς.'}</strong> ${html}`};
+const L='ΑΒΓΔΕΣΖ';
+
+// Σ/Λ
+mk('sl',D.SL.length);
+const drawSL=()=>{score.sl.a={};upd('sl');$('#slList').innerHTML=D.SL.map((q,i)=>`<div class="card" data-i="${i}"><div class="num">${q[0]}</div><p class="q">${q[1]}</p><div class="row"><button data-v="1" aria-label="Σωστό">Σ</button><button data-v="0" aria-label="Λάθος">Λ</button></div><div class="fb" aria-live="polite"></div></div>`).join('')};
+drawSL();$('#slReset').onclick=drawSL;
+$('#slList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const c=b.closest('.card'),i=+c.dataset.i,q=D.SL[i],ok=+b.dataset.v===q[2];
+c.querySelectorAll('.row button').forEach(x=>{x.disabled=true;if(+x.dataset.v===q[2])x.classList.add('ok')});if(!ok)b.classList.add('bad');
+fb(c.querySelector('.fb'),ok,`Η πρόταση είναι ${q[2]?'Σωστή':'Λάθος'}. ${q[3]}`);score.sl.a[i]=ok;upd('sl')});
+
+// ΠΕ
+mk('pe',D.PE.length+2);
+$('#peList').innerHTML=D.PE.map((q,i)=>`<div class="card" data-i="${i}"><div class="num">${q[0]}</div><div><p class="q">${q[1]}</p>${q[5]?`<ol class="steps">${q[5].map(s=>`<li>${s}</li>`).join('')}</ol>`:''}</div><div class="opts">${q[2].map((o,j)=>`<button data-j="${j}">${L[j]}. ${o}</button>`).join('')}</div><div class="fb" aria-live="polite"></div></div>`).join('');
+$('#peList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const c=b.closest('.card'),i=+c.dataset.i,q=D.PE[i],ok=+b.dataset.j===q[3];
+c.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(+x.dataset.j===q[3])x.classList.add('ok')});if(!ok)b.classList.add('bad');
+fb(c.querySelector('.fb'),ok,`Σωστό είναι το ${L[q[3]]}. ${q[4]}`);score.pe.a[i]=ok;upd('pe')});
+$('#ordN').textContent=D.ORDN;
+const shufN=a=>{let b;do{b=shuffle(a)}while(b.join()===a.join());return b};
+const drawOne=(box,k)=>{box.querySelector('.order').innerHTML=shufN(D.ORD[k][1]).map(w=>`<button data-w="${w}">${w}</button>`).join('');box.querySelector('.picked').innerHTML='';box.querySelector('.fb').className='fb'};
+$('#ordList').innerHTML=D.ORD.map((o,k)=>`<div data-k="${k}" style="margin-top:10px"><div class="ui" style="font-weight:600">${o[0]}</div><div class="order" style="margin-left:0"></div><div class="order picked" style="margin-left:0"></div><div class="fb" style="margin-left:0"></div></div>`).join('');
+$$('#ordList [data-k]').forEach((b,k)=>drawOne(b,k));
+$('#ordList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const box=b.closest('[data-k]'),k=+box.dataset.k,p=box.querySelector('.picked');
+if(b.dataset.again){drawOne(box,k);return}
+b.disabled=true;b.style.opacity=.35;p.insertAdjacentHTML('beforeend',(p.children.length?'<span class="arrow">→</span>':'')+`<span class="slot">${b.dataset.w}</span>`);
+const got=[...p.querySelectorAll('.slot')].map(s=>s.textContent);if(got.length===D.ORD[k][1].length){const ok=got.join()===D.ORD[k][1].join();
+fb(box.querySelector('.fb'),ok,`Σωστή σειρά: ${D.ORD[k][1].join(' → ')}. <button data-again="1" style="margin-top:6px;display:block">Ξανά</button>`);score.pe.a['o'+k]=ok;upd('pe')}});
+
+// Αντιστοίχιση
+mk('match',D.MATCH.length);
+$('#mList').innerHTML=D.MATCH.map((m,i)=>`<div class="card" data-i="${i}"><div class="num">${m[0]}</div><p class="q">${m[1]}</p>${m[2].map((a,j)=>`<div class="match-row"><b>${j+1}. ${a}</b><select aria-label="Ταίρι για ${a}"><option value="">— διάλεξε —</option>${m[3].map((b,t)=>`<option value="${t}">${L[t]}. ${b}</option>`).join('')}</select></div>`).join('')}<div class="row" style="grid-column:1/-1"><button class="chk">Έλεγχος</button><button class="show">Δείξε τη λύση</button></div><div class="fb" style="grid-column:1/-1"></div></div>`).join('');
+$('#mList').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const i=+c.dataset.i,m=D.MATCH[i],sels=[...c.querySelectorAll('select')];
+if(e.target.closest('.show')){sels.forEach((s,j)=>{s.value=m[4][j];s.className='ok'});c.querySelector('.fb').className='fb';return}
+if(!e.target.closest('.chk'))return;
+if(sels.some(s=>s.value==='')){const f=c.querySelector('.fb');f.className='fb show bad';f.innerHTML='<strong>Συμπλήρωσε πρώτα όλες τις αντιστοιχίσεις.</strong>';return}
+let ok=0;sels.forEach((s,j)=>{const g=+s.value===m[4][j];s.className=g?'ok':'bad';ok+=g});const all=ok===sels.length;
+fb(c.querySelector('.fb'),all,all?'Όλες οι αντιστοιχίσεις είναι σωστές.':`${ok} από ${sels.length} σωστές. Διόρθωσε τις κόκκινες.`);score.match.a[i]=all;upd('match')});
+$('#mList').addEventListener('change',e=>{if(e.target.matches('select'))e.target.className=''});
+
+// Κενά
+mk('kena',D.K.length);
+$('#kList').innerHTML=D.K.map((q,i)=>{let n=0;const t=q[1].replace(/___/g,()=>`<input type="text" aria-label="Κενό ${++n}" data-n="${n-1}" autocomplete="off" spellcheck="false">`);return `<div class="card" data-i="${i}"><div class="num">${q[0]}</div><p class="q">${t}</p><div class="row"><button class="chk">Έλεγχος</button><button class="show">Δείξε την απάντηση</button></div><div class="fb" aria-live="polite"></div></div>`}).join('');
+const kCheck=(c,reveal)=>{const i=+c.dataset.i,q=D.K[i],ins=[...c.querySelectorAll('input')];const f=c.querySelector('.fb');
+if(!reveal&&ins.some(x=>!x.value.trim())){f.className='fb show bad';f.innerHTML='<strong>Γράψε πρώτα μια απάντηση σε κάθε κενό.</strong>';return}
+let all=true;ins.forEach(inp=>{const ok=q[2][+inp.dataset.n].includes(norm(inp.value));all=all&&ok;inp.className=ok?'ok':'bad'});
+const ans=q[2].map(a=>D.PRETTY[a[0]]||a[0]).join(' · ');
+if(reveal){f.className='fb show ok';f.innerHTML=`<strong>Απάντηση:</strong> ${ans}`;return}
+fb(f,all,all?'':'Ξαναδοκίμασε ή πάτησε «Δείξε την απάντηση».');score.kena.a[i]=all;upd('kena')};
+$('#kList').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;if(e.target.closest('.chk'))kCheck(c,false);if(e.target.closest('.show'))kCheck(c,true)});
+$('#kList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))kCheck(e.target.closest('.card'),false)});
+$('#kList').addEventListener('input',e=>{if(e.target.matches('input'))e.target.className=''});
+
+// Σταυρόλεξο
+mk('cw',1);
+{const C=D.CW,sol={},num={},wordsAt={};let dir='A',cur=null;
+C.words.forEach((w,wi)=>{num[w.r+','+w.c]=w.n;[...w.w].forEach((ch,i)=>{const k=(w.d=='D'?w.r+i:w.r)+','+(w.d=='A'?w.c+i:w.c);sol[k]=ch;(wordsAt[k]=wordsAt[k]||[]).push(wi)})});
+const g=$('#cwGrid');g.style.gridTemplateColumns=`repeat(${C.w},var(--cs))`;
+let h='';for(let r=0;r<C.h;r++)for(let c=0;c<C.w;c++){const k=r+','+c;h+=sol[k]?`<div class="f" data-k="${k}">${num[k]?`<i>${num[k]}</i>`:''}<input maxlength="2" aria-label="Γραμμή ${r+1}, στήλη ${c+1}"></div>`:'<div></div>'}
+g.innerHTML=h;
+const cl=d=>C.words.map((w,wi)=>w.d==d?`<p data-wi="${wi}"><b>${w.n}.</b> ${w.q} (${w.w.length})</p>`:'').join('');
+$('#cwClues').innerHTML=`<h3>Οριζόντια</h3>${cl('A')}<h3 style="margin-top:12px">Κάθετα</h3>${cl('D')}`;
+const cell=(r,c)=>g.querySelector(`[data-k="${r},${c}"] input`);
+const up=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace('Σ','Σ');
+const hl=k=>{$$('#cwClues p').forEach(p=>p.classList.remove('on'));const ws=wordsAt[k]||[];const w=ws.find(x=>C.words[x].d==dir)??ws[0];if(w!==undefined){$(`#cwClues p[data-wi="${w}"]`).classList.add('on');if(C.words[w].d!=dir&&ws.length==1)dir=C.words[w].d}};
+g.addEventListener('focusin',e=>{const f=e.target.closest('.f');if(f){cur=f.dataset.k;hl(cur)}});
+g.addEventListener('input',e=>{const t=e.target;t.value=up(t.value).slice(-1);t.parentNode.classList.remove('ok','bad');if(!t.value)return;
+const[r,c]=t.parentNode.dataset.k.split(',').map(Number);let nx=dir=='A'?cell(r,c+1):cell(r+1,c);if(!nx){const od=dir=='A'?'D':'A';const n2=od=='A'?cell(r,c+1):cell(r+1,c);if(n2){dir=od;nx=n2}}if(nx)nx.focus()});
+g.addEventListener('keydown',e=>{const t=e.target;if(!t.closest('.f'))return;const[r,c]=t.parentNode.dataset.k.split(',').map(Number);
+const m={ArrowRight:[0,1,'A'],ArrowLeft:[0,-1,'A'],ArrowDown:[1,0,'D'],ArrowUp:[-1,0,'D']}[e.key];
+if(m){e.preventDefault();dir=m[2];const x=cell(r+m[0],c+m[1]);if(x)x.focus();else hl(t.parentNode.dataset.k)}
+if(e.key=='Backspace'&&!t.value){const x=dir=='A'?cell(r,c-1):cell(r-1,c);if(x){e.preventDefault();x.value='';x.focus()}}});
+$('#cwClues').addEventListener('click',e=>{const p=e.target.closest('p[data-wi]');if(!p)return;const w=C.words[+p.dataset.wi];dir=w.d;cell(w.r,w.c).focus()});
+const each=f=>$$('#cwGrid .f').forEach(x=>f(x,x.querySelector('input'),sol[x.dataset.k]));
+$('#cwCheck').onclick=()=>{let ok=0,tot=0,empty=0;each((x,i,s)=>{tot++;x.classList.remove('ok','bad');if(!i.value){empty++;return}if(i.value==s){ok++;x.classList.add('ok')}else x.classList.add('bad')});
+$('#cwMsg').textContent=empty==tot?'Συμπλήρωσε πρώτα κάποια γράμματα.':ok==tot?'Μπράβο! Το σταυρόλεξο είναι σωστό.':`${ok} από ${tot} γράμματα σωστά.`;if(empty<tot){score.cw.a[0]=ok==tot;upd('cw')}};
+$('#cwShow').onclick=()=>{each((x,i,s)=>{i.value=s;x.classList.remove('bad');x.classList.add('ok')});$('#cwMsg').textContent=''};
+$('#cwClear').onclick=()=>{each((x,i)=>{i.value='';x.classList.remove('ok','bad')});$('#cwMsg').textContent=''};
+}
+
+// Θεωρία
+$('#thList').innerHTML=D.TH.map(t=>`<details class="th"><summary><span class="num">${t[0]}</span><span>${t[1]}</span><span class="ref">§ ${t[2]}</span></summary><p>${t[3]}</p></details>`).join('');
+
+// ---------- Κατηγορίες
+{
+const KI=D.KAT.flatMap((s,i)=>s[4].map((it,j)=>[i,j]));mk('kat',KI.length);
+$('#katList').innerHTML=D.KAT.map((s,i)=>`<div class="card"><div class="num">${s[0]}</div><p class="scen" style="font-style:normal;color:var(--ink)">${s[1]}</p>${s[4].map((it,j)=>`<div class="kat-row" data-k="${i}-${j}"><span>${it[0]}</span><div style="display:flex;gap:8px">${s[3].map((lab,v)=>`<button data-v="${v}">${lab}</button>`).join('')}</div><div class="why"></div></div>`).join('')}</div>`).join('');
+$('#katList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const r=b.closest('.kat-row'),[i,j]=r.dataset.k.split('-').map(Number),it=D.KAT[i][4][j],ok=+b.dataset.v===it[1];
+r.querySelectorAll('button').forEach(x=>{x.disabled=true;if(+x.dataset.v===it[1])x.classList.add('ok')});if(!ok)b.classList.add('bad');
+const w=r.querySelector('.why');w.className='why show';w.innerHTML=`<strong style="color:var(--${ok?'ok':'bad'})">${ok?'Σωστά.':'Όχι.'}</strong> ${D.KAT[i][3][it[1]]}: ${it[2]}`;score.kat.a[r.dataset.k]=ok;upd('kat')});
+}
+
+
+const KWR=/\b(ΠΡΟΓΡΑΜΜΑ|ΜΕΤΑΒΛΗΤΕΣ|ΣΤΑΘΕΡΕΣ|ΑΚΕΡΑΙΕΣ|ΠΡΑΓΜΑΤΙΚΕΣ|ΑΡΧΗ|ΓΡΑΨΕ|ΔΙΑΒΑΣΕ|ΑΝ|ΤΟΤΕ|ΑΛΛΙΩΣ_ΑΝ|ΑΛΛΙΩΣ|ΤΕΛΟΣ_ΑΝ|ΟΣΟ|ΕΠΑΝΑΛΑΒΕ|ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ|ΓΙΑ|ΑΠΟ|ΜΕΧΡΙ|ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ|ΜΕΧΡΙΣ_ΟΤΟΥ|ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ|ΣΥΝΑΡΤΗΣΗ|ΤΕΛΟΣ_ΣΥΝΑΡΤΗΣΗΣ|ΑΚΕΡΑΙΑ|ΠΡΑΓΜΑΤΙΚΗ|ΚΑΙ|Ή|DIV|MOD)(?![\wΑ-Ωα-ωά-ώ])/g;
+const hl=l=>{const m=l.match(/^(\s*)(.*)$/);const parts=m[2].split(/('[^']*')/);return m[1]+parts.map(p=>p.startsWith("'")?`<span style="color:var(--bad)">${p}</span>`:p.startsWith('!')?`<span style="color:var(--mute);font-style:italic">${p}</span>`:p.replace(KWR,'<span class="kw">$1</span>')).join('')};
+const lines=src=>src.split('\n');
+const num=s=>{s=String(s).trim().replace(/−/g,'-').replace(',','.');return s===''||isNaN(+s)?NaN:+s};
+
+// ---------- Debugger
+{
+const P=[
+ {name:'Παράδειγμα 5 · βαθμός',
+  bug:["ΠΡΟΓΡΑΜΜΑ Ανάγνωση_βαθμολογίας","ΜΕΤΑΒΛΗΤΕΣ","  ΑΚΕΡΑΙΕΣ: Βαθμός","ΑΡΧΗ","  ΓΡΑΨΕ 'Δώσε βαθμό'","  ΔΙΑΒΑΣΕ Βαθμός","  ΟΣΟ Βαθμός &lt; 0 ΚΑΙ Βαθμός &gt; 20 ΕΠΑΝΑΛΑΒΕ","    ΓΡΑΨΕ 'Μη αποδεκτή τιμή'","    ΓΡΑΨΕ 'Δώσε βαθμό'","    ΔΙΑΒΑΣΕ Βαθμός","  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ","  ΓΡΑΨΕ 'Καταχωρήθηκε ο βαθμός ', Βαθμός","ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ"],
+  fix:{6:"  ΟΣΟ Βαθμός &lt; 0 <mark>Ή</mark> Βαθμός &gt; 20 ΕΠΑΝΑΛΑΒΕ"},
+  ins:[['−9, 15',[-9,15]],['25, 18',[25,18]],['12',[12]]],
+  exp:i=>`Αναμενόμενο: <b>Μη αποδεκτή τιμή</b> για κάθε τιμή εκτός 0–20 και τελικά «Καταχωρήθηκε ο βαθμός ${i.at(-1)}».`,
+  run(fixed,inp){const S=[];let v={Βαθμός:'–'},k=0,out=[];const st=(l,o,e,er)=>{if(o)out.push(o);S.push([l,{...v},[...out],e,er])};
+   st(4,'Δώσε βαθμό');v.Βαθμός=inp[k++];st(5,'› '+v.Βαθμός);
+   for(let g=0;g<20;g++){const c=fixed?(v.Βαθμός<0||v.Βαθμός>20):(v.Βαθμός<0&&v.Βαθμός>20);st(6,null,c?'συνθήκη: αληθής':'συνθήκη: ψευδής');if(!c)break;
+    st(7,'Μη αποδεκτή τιμή');st(8,'Δώσε βαθμό');v.Βαθμός=k<inp.length?inp[k++]:15;st(9,'› '+v.Βαθμός);st(10)}
+   st(11,'Καταχωρήθηκε ο βαθμός '+v.Βαθμός);st(12);return S},
+  verdict:(fixed,inp)=>fixed?'Με το Ή, κάθε τιμή εκτός 0–20 ξαναζητείται. Το λάθος διορθώθηκε.':(inp[0]<0||inp[0]>20?'Η τιμή εκτός ορίων καταχωρήθηκε! Κοίτα τι έγινε στη γραμμή 7: κανένας αριθμός δεν είναι ταυτόχρονα &lt; 0 ΚΑΙ &gt; 20, άρα ο βρόχος δεν εκτελείται ποτέ.':'Με έγκυρη τιμή το λάθος δεν φαίνεται. Δοκίμασε δεδομένα με τιμή εκτός ορίων.')},
+ {name:'Παράδειγμα 6 · έσοδα (πίνακας)',
+  bug:["ΠΡΟΓΡΑΜΜΑ ΕΣΟΔΑ_ΚΑΤΑΣΤΗΜΑΤΟΣ","ΜΕΤΑΒΛΗΤΕΣ","  ΠΡΑΓΜΑΤΙΚΕΣ: ΕΣΟΔΑ[6]","  ΑΚΕΡΑΙΕΣ: Ι","ΑΡΧΗ","  ! ανάγνωση των 6 εσόδων (σε ένα βήμα)","  ΓΙΑ Ι ΑΠΟ 1 ΜΕΧΡΙ 6","    ΑΝ ΕΣΟΔΑ[Ι] &lt;= ΕΣΟΔΑ[Ι + 1] ΤΟΤΕ","      ΓΡΑΨΕ 'Ο ', Ι, 'ος μήνας ΑΥΞΗΣΗ'","    ΤΕΛΟΣ_ΑΝ","  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ","ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ"],
+  fix:{6:"  ΓΙΑ Ι ΑΠΟ 1 ΜΕΧΡΙ <mark>5</mark>",7:"    ΑΝ ΕΣΟΔΑ[Ι] <mark>&lt;</mark> ΕΣΟΔΑ[Ι + 1] ΤΟΤΕ",8:"      ΓΡΑΨΕ 'Ο ', <mark>Ι + 1</mark>, 'ος μήνας ΑΥΞΗΣΗ'"},
+  ins:[['2000 1800 2100 2100 2000 2000',[2000,1800,2100,2100,2000,2000]],['1000 1100 1200 1300 1400 1500',[1000,1100,1200,1300,1400,1500]]],
+  exp:i=>{const r=[];for(let m=1;m<6;m++)if(i[m]>i[m-1])r.push(`Ο ${m+1}ος μήνας ΑΥΞΗΣΗ`);return 'Αναμενόμενο: <b>'+(r.join(' · ')||'κανένα μήνυμα')+'</b>'},
+  run(fixed,inp){const S=[];let v={Ι:'–','ΕΣΟΔΑ[Ι]':'–','ΕΣΟΔΑ[Ι+1]':'–'},out=[];const st=(l,o,e,er)=>{if(o)out.push(o);S.push([l,{...v},[...out],e,er])};
+   st(5,'(διαβάστηκαν: '+inp.join(', ')+')');const last=fixed?5:6;
+   for(let I=1;I<=last;I++){v.Ι=I;v['ΕΣΟΔΑ[Ι]']=inp[I-1];v['ΕΣΟΔΑ[Ι+1]']=I<6?inp[I]:'ΕΚΤΟΣ ΟΡΙΩΝ';st(6);
+    if(I===6){st(7,'Σφάλμα: ο δείκτης 7 είναι εκτός ορίων του πίνακα ΕΣΟΔΑ',null,true);return S}
+    const c=fixed?inp[I-1]<inp[I]:inp[I-1]<=inp[I];st(7,null,c?'συνθήκη: αληθής':'συνθήκη: ψευδής');if(c)st(8,`Ο ${fixed?I+1:I}ος μήνας ΑΥΞΗΣΗ`);st(9)}
+   st(10);st(11);return S},
+  verdict:(fixed)=>fixed?'Όλα τα μηνύματα συμφωνούν με τα αναμενόμενα και δεν γίνεται υπέρβαση ορίων.':'Σύγκρινε την οθόνη με το αναμενόμενο: λάθος μήνας στο μήνυμα, «αύξηση» σε ίσα έσοδα και, στο τέλος, αντικανονικός τερματισμός (ΕΣΟΔΑ[7]).'},
+ {name:'Παράδειγμα 2 · ύψη',
+  bug:["ΠΡΟΓΡΑΜΜΑ Μέσος_όρος_ύψους","ΜΕΤΑΒΛΗΤΕΣ","  ΑΚΕΡΑΙΕΣ: πλήθος","  ΠΡΑΓΜΑΤΙΚΕΣ: ύψος, Σ, ΜΟ","ΑΡΧΗ","  Σ ← 0","  πλήθος ← 0","  ΔΙΑΒΑΣΕ ύψος","  ΟΣΟ ύψος &gt; 0 ΕΠΑΝΑΛΑΒΕ","    Σ ← Σ + ύψος","    πλήθος ← πλήθος + 1","    ΔΙΑΒΑΣΕ ύψος","  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ","  ΜΟ ← Σ / πλήθος","  ΓΡΑΨΕ 'Μέσος όρος: ', ΜΟ","ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ"],
+  fixLines:["ΠΡΟΓΡΑΜΜΑ Μέσος_όρος_ύψους","ΜΕΤΑΒΛΗΤΕΣ","  ΑΚΕΡΑΙΕΣ: πλήθος","  ΠΡΑΓΜΑΤΙΚΕΣ: ύψος, Σ, ΜΟ","ΑΡΧΗ","  Σ ← 0","  πλήθος ← 0","  ΔΙΑΒΑΣΕ ύψος","  ΟΣΟ ύψος &gt; 0 ΕΠΑΝΑΛΑΒΕ","    Σ ← Σ + ύψος","    πλήθος ← πλήθος + 1","    ΔΙΑΒΑΣΕ ύψος","  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ","  <mark>ΑΝ πλήθος = 0 ΤΟΤΕ</mark>","    <mark>ΓΡΑΨΕ 'Δεν δόθηκαν στοιχεία μελών'</mark>","  <mark>ΑΛΛΙΩΣ</mark>","    ΜΟ ← Σ / πλήθος","    ΓΡΑΨΕ 'Μέσος όρος: ', ΜΟ","  <mark>ΤΕΛΟΣ_ΑΝ</mark>","ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ"],
+  ins:[['1.70, 1.80, −1',[1.7,1.8,-1]],['−1',[-1]]],
+  exp:i=>i[0]<=0?'Αναμενόμενο: <b>κάποιο μήνυμα</b>, όχι «κρέμασμα».':'Αναμενόμενο: <b>Μέσος όρος: 1.75</b>',
+  run(fixed,inp){const S=[];let v={ύψος:'–',Σ:'–',πλήθος:'–',ΜΟ:'–'},k=0,out=[];const st=(l,o,e,er)=>{if(o)out.push(o);S.push([l,{...v},[...out],e,er])};
+   v.Σ=0;st(5);v.πλήθος=0;st(6);v.ύψος=inp[k++];st(7,'› '+v.ύψος);
+   while(true){const c=v.ύψος>0;st(8,null,c?'συνθήκη: αληθής':'συνθήκη: ψευδής');if(!c)break;v.Σ=+(v.Σ+v.ύψος).toFixed(2);st(9);v.πλήθος++;st(10);v.ύψος=inp[k++];st(11,'› '+v.ύψος);st(12)}
+   if(!fixed){if(v.πλήθος===0){st(13,'Σφάλμα: διαίρεση με το μηδέν',null,true);return S}v.ΜΟ=+(v.Σ/v.πλήθος).toFixed(2);st(13);st(14,'Μέσος όρος: '+v.ΜΟ);st(15);return S}
+   const c=v.πλήθος===0;st(13,null,c?'συνθήκη: αληθής':'συνθήκη: ψευδής');if(c){st(14,'Δεν δόθηκαν στοιχεία μελών')}else{v.ΜΟ=+(v.Σ/v.πλήθος).toFixed(2);st(16);st(17,'Μέσος όρος: '+v.ΜΟ)}st(18);st(19);return S},
+  verdict:(fixed,inp)=>fixed?'Ο παρονομαστής ελέγχεται πριν από τη διαίρεση· κανένας αντικανονικός τερματισμός.':(inp[0]<=0?'Το πρόγραμμα «κρέμασε»: πλήθος = 0 και διαίρεση με το μηδέν στη γραμμή 14.':'Με αυτά τα δεδομένα όλα πάνε καλά… Δοκίμασε όμως να δώσεις αμέσως −1.')}
+];
+let pi=0,ii=0,fixed=false,S=[],s=0;const bps=new Set();
+const curLines=()=>{const p=P[pi];if(!fixed)return p.bug;if(p.fixLines)return p.fixLines;return p.bug.map((l,i)=>p.fix[i]||l)};
+const draw=()=>{const L=curLines(),cur=s?S[s-1]:null,prev=s>1?S[s-2]:null,seen=new Set(S.slice(0,s).map(x=>x[0]));
+ $('#dCode').innerHTML=L.map((l,i)=>`<div class="${cur&&cur[0]===i?(cur[4]?'err':'cur'):seen.has(i)?'done':''}${bps.has(i)?' bp':''}" data-l="${i}"><i title="σημείο διακοπής">${i+1}</i>${l.includes('<mark>')?l.replace(/(ΠΡΟΓΡΑΜΜΑ|ΓΡΑΨΕ|ΑΝ |ΤΟΤΕ|ΑΛΛΙΩΣ|ΤΕΛΟΣ_ΑΝ|ΓΙΑ|ΑΠΟ|ΜΕΧΡΙ|ΟΣΟ|ΕΠΑΝΑΛΑΒΕ)/g,'<span class="kw">$1</span>'):hl(l)}</div>`).join('');
+ const v=cur?cur[1]:S[0]?Object.fromEntries(Object.keys(S[0][1]).map(k=>[k,'–'])):{};
+ $('#dVars').innerHTML=Object.entries(v).map(([k,x])=>`<span class="${prev&&prev[1][k]!==x?'ch':''}">${k} = ${x}</span>`).join('');
+ const out=cur?cur[2]:[];$('#dScr').innerHTML='<div class="bar2">● ● ●   Οθόνη</div>'+out.map(o=>`<div class="l ${o.startsWith('Σφάλμα')?'er':o.startsWith('› ')?'in':''}">${o}</div>`).join('');
+ $('#dExp').innerHTML=P[pi].exp(P[pi].ins[ii][1]);
+ const end=s>=S.length;$('#dMsg').innerHTML=end?P[pi].verdict(fixed,P[pi].ins[ii][1]):cur&&cur[3]?`Γραμμή ${cur[0]+1}: ${cur[3]}`:s?`Εκτελέστηκε η γραμμή ${cur[0]+1}.`:'Πάτησε «Βήμα».';
+ $('#dFix').textContent=fixed?'↩ Επαναφορά του λάθους':'🔧 Διόρθωσε το λάθος'};
+const reset=()=>{S=P[pi].run(fixed,P[pi].ins[ii][1]);s=0;draw()};
+const tabs=()=>{$('#dProg').innerHTML=P.map((p,i)=>`<button data-p="${i}" aria-pressed="${i===pi}">${p.name}</button>`).join('');
+ $('#dIn').innerHTML='<span class="ui" style="font-weight:600;align-self:center">Δεδομένα:</span>'+P[pi].ins.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===ii}">${x[0]}</button>`).join('')};
+$('#dProg').onclick=e=>{const b=e.target.closest('button');if(!b)return;pi=+b.dataset.p;ii=0;fixed=false;bps.clear();tabs();reset()};
+$('#dIn').onclick=e=>{const b=e.target.closest('button');if(!b)return;ii=+b.dataset.i;tabs();reset()};
+$('#dStep').onclick=()=>{if(s<S.length){s++;draw()}};
+$('#dCont').onclick=()=>{if(s>=S.length)return;do{s++}while(s<S.length&&!bps.has(S[s-1][0]));draw()};
+$('#dReset').onclick=reset;
+$('#dFix').onclick=()=>{fixed=!fixed;bps.clear();reset()};
+$('#dCode').onclick=e=>{const i=e.target.closest('i');if(!i)return;const l=+i.parentNode.dataset.l;bps.has(l)?bps.delete(l):bps.add(l);draw()};
+tabs();reset();
+}
+
+// ---------- Μαύρο κουτί
+{
+const SPEC=v=>v<0||v>20?'Μη έγκυρη βαθμολογία':v<10?'Ανεπιτυχής εξέταση':'Επιτυχής εξέταση';
+const BUGS=[
+ [v=>v<0||v>20?'Μη έγκυρη βαθμολογία':v<=10?'Ανεπιτυχής εξέταση':'Επιτυχής εξέταση','ΑΝ βαθμός &lt;= 10 για την ανεπιτυχή (έπρεπε &lt; 10)',10],
+ [v=>v<0||v>20?'Μη έγκυρη βαθμολογία':v<9?'Ανεπιτυχής εξέταση':'Επιτυχής εξέταση','ΑΝ βαθμός &lt; 9 για την ανεπιτυχή (έπρεπε &lt; 10)',9],
+ [v=>v<=0||v>20?'Μη έγκυρη βαθμολογία':v<10?'Ανεπιτυχής εξέταση':'Επιτυχής εξέταση','ΑΝ βαθμός &lt;= 0 για τη μη έγκυρη (έπρεπε &lt; 0)',0],
+ [v=>v<-1||v>20?'Μη έγκυρη βαθμολογία':v<10?'Ανεπιτυχής εξέταση':'Επιτυχής εξέταση','ΑΝ βαθμός &lt; −1 για τη μη έγκυρη (έπρεπε &lt; 0)',-1],
+ [v=>v<0||v>=20?'Μη έγκυρη βαθμολογία':v<10?'Ανεπιτυχής εξέταση':'Επιτυχής εξέταση','ΑΝ βαθμός &gt;= 20 για τη μη έγκυρη (έπρεπε &gt; 20)',20],
+ [v=>v<0||v>21?'Μη έγκυρη βαθμολογία':v<10?'Ανεπιτυχής εξέταση':'Επιτυχής εξέταση','ΑΝ βαθμός &gt; 21 για τη μη έγκυρη (έπρεπε &gt; 20)',21]];
+let boxes=[],tests=[],found=new Set();
+const lo=-5,hi=25,X=v=>((Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*100).toFixed(2)+'%';
+const line=()=>{const segs=[[lo,0,'var(--bad)'],[0,10,'#b45309'],[10,20,'var(--ok)'],[20,hi,'var(--bad)']];
+ $('#bbLine').innerHTML='<div class="ax"></div>'+segs.map(([a,b,c])=>`<div class="seg" style="left:${X(a)};width:calc(${X(b)} - ${X(a)});background:${c}"></div>`).join('')
+ +tests.map(t=>`<div class="pt ${t[1]?'bad':''}" style="left:${X(t[0])}"></div><div class="lab" style="left:${X(t[0])}">${t[0]}</div>`).join('')};
+const draw=last=>{$('#bbGrid').innerHTML=boxes.map((b,i)=>`<div class="bbox ${found.has(i)?'found':''} ${last&&b[0](last)===SPEC(last)?'ok':''}"><h3>Κουτί ${i+1}</h3><div class="o">${last===undefined?'—':b[0](last)}</div>${found.has(i)?`<div class="why">${b[1]}</div>`:''}</div>`).join('');line()};
+const round=()=>{const pool=shuffle(BUGS).slice(0,3);boxes=shuffle([[SPEC,'σωστό'],...pool]);tests=[];found=new Set();$('#bbExp').innerHTML='';$('#bbMsg').textContent='';$('#bbV').value='';draw()};
+const go=()=>{const v=num($('#bbV').value);if(isNaN(v)||!Number.isInteger(v)){$('#bbMsg').textContent='Δώσε έναν ακέραιο αριθμό.';return}
+ const before=found.size;boxes.forEach((b,i)=>{if(b[0](v)!==SPEC(v))found.add(i)});tests.push([v,found.size>before]);
+ $('#bbExp').innerHTML=`Είσοδος <b>${v}</b> · αναμενόμενο από τις προδιαγραφές: <b>${SPEC(v)}</b>`;
+ $('#bbMsg').textContent=found.size===3?`Βρήκες και τα 3 bugs με ${tests.length} δοκιμές! ${tests.length<=6?'Εξαιρετικά: αυτό είναι ο έλεγχος ακραίων τιμών.':'Μπορείς λιγότερες; Δοκίμασε μόνο τις ακραίες τιμές −1, 0, 9, 10, 20, 21.'}`:found.size>before?'Βρέθηκε bug!':`Δοκιμές: ${tests.length} · bugs: ${found.size}/3`;
+ draw(v);$('#bbV').select()};
+$('#bbGo').onclick=go;$('#bbV').addEventListener('keydown',e=>{if(e.key==='Enter')go()});$('#bbNew').onclick=round;round();
+}
+
+// ---------- Βρες το λάθος
+{
+mk('bug',D.BUG.length);
+$('#bugList').innerHTML=D.BUG.map((b,i)=>`<div class="card" data-i="${i}"><div class="num">${b[0]}</div><p class="q">${b[1]}</p><div class="code pick" style="grid-column:1/-1">${lines(b[2]).map((l,k)=>`<div data-l="${k+1}"><i>${k+1}</i>${hl(l)}</div>`).join('')}</div><div class="row"><button class="show">Δείξε τη λύση</button></div><div class="fb" aria-live="polite"></div></div>`).join('');
+$('#bugList').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const i=+c.dataset.i,b=D.BUG[i],f=c.querySelector('.fb');
+ const sol=()=>{c.querySelectorAll('[data-l]').forEach(x=>{if(b[3].includes(+x.dataset.l))x.className='hit'});f.className='fb show ok';f.innerHTML=`<strong>Γραμμή ${b[3][0]}:</strong> <code>${b[4]}</code><br>${b[5]}`};
+ if(e.target.closest('.show')){sol();if(!(i in score.bug.a)){score.bug.a[i]=false;upd('bug')}return}
+ const d=e.target.closest('[data-l]');if(!d||c.dataset.done)return;const l=+d.dataset.l;
+ if(b[3].includes(l)){c.dataset.done=1;sol();d.className='hit';if(!(i in score.bug.a)){score.bug.a[i]=true;upd('bug')}}
+ else{d.className='miss';if(!(i in score.bug.a)){score.bug.a[i]=false;upd('bug')}f.className='fb show bad';f.innerHTML='<strong>Όχι εδώ.</strong> Αυτή η γραμμή είναι σωστή. Σκέψου μια συγκεκριμένη τιμή εισόδου και εκτέλεσε «με το χέρι».'}});
+}
+
+// ---------- Σενάρια ελέγχου
+{
+mk('senaria',D.BB.length);
+$('#senList').innerHTML=D.BB.map((b,i)=>`<div class="card sen" data-i="${i}"><div class="num">${b[0]}</div><div><p class="q"><b>${b[1]}.</b> ${b[2]}</p></div><div style="grid-column:1/-1"><div class="bbin" style="margin-top:0"><input type="text" style="width:100%!important;max-width:420px" aria-label="Ακραίες τιμές" autocomplete="off" placeholder="π.χ. -1 0 9 10 …"><button class="chk">Έλεγχος</button><button class="show">Δείξε τα σενάρια</button></div><div class="fb" aria-live="polite"></div><div class="tbl"></div></div></div>`).join('');
+const table=(b,mark)=>`<table><tr><th>α/α</th><th>Είσοδος</th><th>Αναμενόμενο</th><th>Περίπτωση που ελέγχεται</th></tr>${b[4].map((r,j)=>`<tr><td>${j+1}</td><td class="${mark&&mark.has(j)?'m':''}">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table><p class="hint" style="margin-top:8px">${b[5]}</p>`;
+$('#senList').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const i=+c.dataset.i,b=D.BB[i],f=c.querySelector('.fb'),inp=c.querySelector('input');
+ if(e.target.closest('.show')){c.querySelector('.tbl').innerHTML=table(b);return}
+ if(!e.target.closest('.chk'))return;
+ const got=[...new Set(inp.value.split(/[\s;]+/).map(num).filter(x=>!isNaN(x)))];if(!got.length){f.className='fb show bad';f.innerHTML='<strong>Γράψε πρώτα κάποιες τιμές.</strong>';return}
+ const want=b[3],eq=(a,c)=>Math.abs(a-c)<1e-9,miss=want.map((w,j)=>[w,j]).filter(([w])=>!got.some(g=>eq(g,w))),extra=got.filter(g=>!want.some(w=>eq(g,w)));
+ const ok=!miss.length&&!extra.length;
+ fb(f,ok,ok?`Και οι ${want.length} ακραίες τιμές είναι σωστές.`:`${miss.length?`Λείπουν ${miss.length} τιμές.`:''} ${extra.length?`Περιττές: ${extra.join(', ')} (δεν είναι άκρα διαστημάτων).`:''} Θυμήσου: τα «ανοιχτά» άκρα κλείνουν με ±1 (ή ±0,1 για ένα δεκαδικό).`);
+ if(ok)c.querySelector('.tbl').innerHTML=table(b);score.senaria.a[i]=ok;upd('senaria')});
+}
+
+// ---------- Δοκιμαστική εκτέλεση
+{
+mk('calc',D.CALC.length);
+$('#calcList').innerHTML=D.CALC.map((c,i)=>`<div class="card" data-i="${i}"><div class="num">${c[0]}</div><p class="q">${c[1]}</p>${c[4]?`<div class="code" style="grid-column:1/-1">${lines(c[4]).map((l,k)=>`<div><i>${k+1}</i>${hl(l)}</div>`).join('')}</div>`:''}<div class="calc">${c[2].map((r,j)=>`<div class="calc-row"><span>${r[0]}</span><input type="text" inputmode="decimal" data-j="${j}" autocomplete="off" aria-label="${r[0]}"></div>`).join('')}</div><div class="row"><button class="chk">Έλεγχος</button><button class="show">Δείξε τη λύση</button></div><div class="fb" aria-live="polite"></div></div>`).join('');
+$('#calcList').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const it=D.CALC[+c.dataset.i],ins=[...c.querySelectorAll('input')],f=c.querySelector('.fb');
+ if(e.target.closest('.show')){ins.forEach((x,j)=>{x.value=String(it[2][j][1]).replace('-','−');x.className='ok'});f.className='fb show ok';f.innerHTML='<strong>Λύση:</strong> '+it[3];return}
+ if(!e.target.closest('.chk'))return;
+ if(ins.some(x=>!x.value.trim())){f.className='fb show bad';f.innerHTML='<strong>Συμπλήρωσε πρώτα όλα τα κουτάκια.</strong>';return}
+ let all=true;ins.forEach((x,j)=>{const ok=Math.abs(num(x.value)-it[2][j][1])<1e-9;all=all&&ok;x.className=ok?'ok':'bad'});
+ fb(f,all,all?it[3]:'Διόρθωσε τα κόκκινα κουτάκια ή πάτησε «Δείξε τη λύση».');score.calc.a[c.dataset.i]=all;upd('calc')});
+$('#calcList').addEventListener('input',e=>{if(e.target.matches('input'))e.target.className=''});
+}
+
+if(location.hash){const t=document.querySelector(location.hash);if(t)setTimeout(()=>t.scrollIntoView(),50)}
+}
+</script>
+</body>
+</html>
