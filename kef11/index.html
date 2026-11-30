@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Κεφ. 11 · Σύγχρονα προγραμματιστικά περιβάλλοντα · Εξάσκηση</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700;800&family=Literata:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, encouraging study companion for 17-year-olds before Πανελλαδικές
+   IDEA: the printed workbook page come alive — numbered exercises you can answer and check
+   PICTURE: the problem-decomposition tree the student builds by placing cards
+   COLOUR/TYPE: paper white + ink navy + the book's crimson; Commissioner headings, Literata text
+   LAYOUT: sticky chapter strip, one column of exercise cards, results counter per section */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf7,#13161c);--paper:light-dark(#ffffff,#1b1f27);--ink:light-dark(#1b2333,#e8eaf0);
+--mute:light-dark(#5b6475,#9aa3b5);--line:light-dark(#e3e1da,#2c323d);--red:light-dark(#b3122e,#ff5a6e);
+--redbg:light-dark(#fbe9ec,#3a1820);--ok:light-dark(#11734b,#47d394);--okbg:light-dark(#e4f5ec,#123527);
+--bad:light-dark(#b3122e,#ff7a88);--badbg:light-dark(#fdecee,#3b1a1f);--navy:light-dark(#1f3a68,#9cb8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,serif;overflow-x:clip}
+h1,h2,h3,.ui{font-family:Commissioner,system-ui,sans-serif}
+.strip{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;font:600 14px Commissioner,sans-serif}
+.strip .in{max-width:880px;margin:auto;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;align-items:center}
+.strip a{color:#fff;text-decoration:none;white-space:nowrap;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.14);flex:none}
+.strip a:hover,.strip a:focus-visible{background:rgba(255,255,255,.3);outline:none}
+.strip b{white-space:nowrap;margin-right:6px;flex:none}
+main{max-width:880px;margin:auto;padding:0 16px 80px}
+header{padding:40px 0 16px}
+.kicker{font:600 15px Commissioner,sans-serif;color:var(--red)}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:.2em 0 .3em;text-wrap:balance;font-weight:800}
+.lead{color:var(--mute);max-width:62ch;margin:0}
+section{margin-top:44px}
+h2{font-size:26px;line-height:1.15;margin:0 0 6px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+h2 .score{font:600 15px Commissioner,sans-serif;color:var(--mute);margin-left:auto}
+.hint{color:var(--mute);margin:0 0 16px;font-size:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0;display:grid;grid-template-columns:3.4em 1fr;gap:4px 12px}
+.num{font:700 15px 'JetBrains Mono',monospace;color:var(--red);padding-top:3px}
+.q{margin:0}
+.row{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+button,.ui-btn{font:600 16px Commissioner,sans-serif;min-height:44px;padding:8px 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--navy)}button:focus-visible,input:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+button[disabled]{cursor:default}
+button.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+button.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.fb{grid-column:2;font-size:15.5px;margin-top:8px;padding:10px 12px;border-radius:10px;display:none}
+.fb.show{display:block}.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}
+.fb strong{font-family:Commissioner,sans-serif}
+.opts{grid-column:2;display:grid;gap:8px;margin-top:8px}
+.opts button{text-align:left;font-weight:500}
+.steps{margin:6px 0 0;padding-left:1.3em}
+input[type=text]{font:16px Literata,serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:min(100%,260px)}
+input.ok{border-color:var(--ok);background:var(--okbg)}input.bad{border-color:var(--bad);background:var(--badbg)}
+.order{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.order .slot{font:600 15px Commissioner,sans-serif;padding:8px 12px;border-radius:10px;background:var(--redbg);color:var(--red);min-height:40px;display:flex;align-items:center}
+.order .arrow{color:var(--mute)}
+/* tree */
+.tree-wrap{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.tree{overflow-x:auto;padding-bottom:6px}
+.lvl{display:flex;gap:10px;justify-content:center;margin:0 auto}
+.root{font:800 16px Commissioner,sans-serif;background:var(--red);color:#fff;padding:12px 18px;border-radius:10px;text-align:center;width:max-content;margin:0 auto}
+.branches{display:grid;grid-template-columns:repeat(3,minmax(190px,1fr));gap:14px;margin-top:22px;position:relative;min-width:620px}
+.branch{border-top:3px solid var(--red);padding-top:14px;position:relative}
+.branch::before{content:"";position:absolute;top:-25px;left:50%;height:22px;border-left:2px solid var(--line)}
+.bhead{font:700 15px Commissioner,sans-serif;text-align:center;background:var(--redbg);color:var(--red);border-radius:10px;padding:8px}
+.drop{margin-top:10px;min-height:120px;border:2px dashed var(--line);border-radius:10px;padding:8px;display:grid;gap:6px;align-content:start;cursor:pointer}
+.drop.armed{border-color:var(--navy);background:light-dark(#eef3fc,#1a2335)}
+.chip{font:500 14px/1.35 Commissioner,sans-serif;text-align:left;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);min-height:44px}
+.chip.sel{border-color:var(--navy);box-shadow:0 0 0 3px light-dark(#cfdcf5,#2a3c66)}
+.chip.ok{border-color:var(--ok);background:var(--okbg)}.chip.bad{border-color:var(--bad);background:var(--badbg)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pool .chip{max-width:280px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.msg{font:600 15px Commissioner,sans-serif;color:var(--mute)}
+/* stages */
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stage{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;text-align:left;font:inherit;color:inherit;min-height:44px}
+.stage h3{margin:0 0 4px;font-size:19px;color:var(--red)}
+.stage p{margin:0;font-size:15.5px;color:var(--mute)}
+.stage[aria-expanded=true]{border-color:var(--red)}
+.gp{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:var(--navy);color:light-dark(#fff,#0f1420);border-radius:16px;padding:22px}
+.gp a{display:inline-block;margin-top:10px;font:700 16px Commissioner,sans-serif;background:light-dark(#fff,#0f1420);color:var(--navy);padding:12px 18px;border-radius:10px;text-decoration:none}
+.gp .logo{font:700 30px 'JetBrains Mono',monospace;width:72px;height:72px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.15)}
+footer{margin-top:56px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:600px){.card{grid-template-columns:1fr}.row,.fb,.opts,.order{grid-column:1}.stages{grid-template-columns:1fr}.gp{grid-template-columns:1fr}}
+
+.match-row{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.match-row:first-of-type{border-top:none}
+.match-row b{font-family:Commissioner,sans-serif;font-weight:600}
+select{font:15px Literata,serif;min-height:44px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+select.ok{border-color:var(--ok);background:var(--okbg)}select.bad{border-color:var(--bad);background:var(--badbg)}
+.dp-row{grid-column:1/-1;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.dp-row span{flex:1 1 220px}
+.dp-row .why{flex-basis:100%;font-size:15px;color:var(--mute);display:none}
+.dp-row .why.show{display:block}
+.scen{grid-column:1/-1;margin:0 0 4px;color:var(--mute);font-style:italic}
+/* crossword */
+.cw-wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:start}
+.cw{display:grid;gap:0;width:max-content;--cs:30px}
+.cw>*{width:var(--cs);height:var(--cs)}
+.cw .f{position:relative;border:1px solid var(--ink);margin:-.5px;background:var(--paper)}
+.cw .f input{width:100%;height:100%;border:none;background:transparent;text-align:center;font:700 16px Commissioner,sans-serif;color:var(--ink);padding:0;text-transform:uppercase}
+.cw .f input:focus{outline:none;background:light-dark(#dfe8f8,#24345a)}
+.cw .f i{position:absolute;top:1px;left:2px;font:600 10px/1 Commissioner,sans-serif;font-style:normal;color:var(--mute);pointer-events:none}
+.cw .f.ok input{color:var(--ok)}.cw .f.bad input{color:var(--bad)}
+.clues h3{margin:0 0 6px;font-size:17px;color:var(--red)}
+.clues p{margin:0 0 6px;font-size:15.5px}
+.clues p.on{background:light-dark(#eef3fc,#1a2335);border-radius:6px}
+@media(max-width:700px){.cw-wrap{grid-template-columns:1fr}.cw{--cs:min(22px,calc((100vw - 40px)/15))}.cw .f input{font-size:12px}.cw .f i{font-size:7px}}
+details.th{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0}
+details.th summary{cursor:pointer;font-family:Commissioner,sans-serif;font-weight:600;list-style:none;display:flex;gap:10px}
+details.th summary::before{content:"+";color:var(--red);font-weight:800;width:1em}
+details.th[open] summary::before{content:"–"}
+details.th summary .num{flex:none}
+details.th p{margin:10px 0 0;color:var(--ink)}
+.ref{font:600 13px Commissioner,sans-serif;color:var(--navy);margin-left:auto;white-space:nowrap}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.branches.b4{grid-template-columns:repeat(4,minmax(150px,1fr));min-width:640px}
+@media(max-width:600px){.match-row{grid-template-columns:1fr;gap:6px}}
+.home{display:inline-block;margin-top:8px;font:600 15px Commissioner,sans-serif;color:var(--navy)}
+
+:root{--in:light-dark(#be185d,#f9a8d4);--inbg:light-dark(#fdf2f7,#2a1020)}
+.strip{background:#be185d}.kicker{color:var(--in)}
+.num{color:var(--in)}
+.act{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.tabs button[aria-pressed=true]{background:#be185d;border-color:#be185d;color:#fff}
+.root{background:#b3122e}.bhead{background:var(--inbg);color:var(--in)}.branch{border-top-color:var(--in)}
+.sim{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+.code{font:14.5px/1.65 'JetBrains Mono',monospace;background:light-dark(#f6f7fb,#161a24);border:1px solid var(--line);border-left:4px solid var(--in);border-radius:10px;padding:8px 0;overflow-x:auto;font-variant-ligatures:none}
+.code div{padding:0 12px;white-space:pre;border-left:4px solid transparent;margin-left:-4px;transition:background .2s}
+.code div i{display:inline-block;width:2em;color:var(--mute);font-style:normal;user-select:none}
+.code div.cur{background:light-dark(#fbe1ec,#5a1a38);border-left-color:var(--in)}
+.code div.err{background:var(--badbg);border-left-color:var(--bad)}
+.code div.done{background:light-dark(#f0f9f4,#122a20)}
+.code div.skip{opacity:.4}
+.code .kw{color:var(--in);font-weight:700}
+.screen{font:14.5px/1.6 'JetBrains Mono',monospace;background:#16212f;color:#dce8f5;border-radius:10px;min-height:150px;padding:0 0 10px;overflow:hidden}
+.screen .bar2{font:600 12px Commissioner,sans-serif;color:#7f8ea3;background:#223146;padding:6px 12px;margin-bottom:8px}
+.screen div.l{padding:0 12px;white-space:pre-wrap}
+.screen .in{color:#7ee2b8}.screen .er{color:#ff8a98}.screen .ok{color:#7ee2b8}.screen .info{color:#9fb0c6;font-family:Commissioner,sans-serif;font-size:14px}
+.stage-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.stage-row span{font:600 13px Commissioner,sans-serif;padding:6px 10px;border-radius:8px;background:var(--inbg);color:var(--mute)}
+.stage-row span.on{background:var(--in);color:#fff}.stage-row span.bad{background:var(--bad);color:#fff}.stage-row span.okk{background:var(--ok);color:#fff}
+.vars{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.vars span{font:700 15px 'JetBrains Mono',monospace;background:var(--inbg);color:var(--in);padding:6px 12px;border-radius:8px;min-width:70px;text-align:center}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g2 h3{font-size:16px;margin:0 0 6px}
+.out{font:700 16px Commissioner,sans-serif;margin-top:8px;min-height:24px}
+.kat-row{grid-column:1/-1;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.kat-row span{flex:1 1 220px}.kat-row code{font:14px 'JetBrains Mono',monospace;background:var(--inbg);padding:1px 5px;border-radius:5px}
+.kat-row .why{flex-basis:100%;font-size:15px;color:var(--mute);display:none}.kat-row .why.show{display:block}
+.calc-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)}
+.calc-row:first-child{border-top:none}.calc-row span{flex:1 1 200px}.calc-row input{width:110px!important}.calc{grid-column:1/-1}
+details.gx{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0}
+details.gx summary{cursor:pointer;font-family:Commissioner,sans-serif;font-weight:600;display:flex;gap:10px;list-style:none}
+details.gx summary::before{content:"+";color:var(--in);font-weight:800;width:1em}details.gx[open] summary::before{content:"–"}
+details.gx .why{margin:10px 0;font-size:15.5px}
+@media(max-width:700px){.sim,.g2{grid-template-columns:1fr}.code,.screen{font-size:13px}}
+
+.ref{font:600 12px Commissioner,sans-serif;color:var(--in);background:var(--inbg);border-radius:5px;padding:1px 6px;margin-left:4px;white-space:nowrap}
+.act h3{font-size:17px;margin:0 0 8px}
+/* UML-like boxes */
+.uml{border:2px solid var(--in);border-radius:8px;background:var(--paper);font:14px Commissioner,sans-serif;overflow:hidden;min-width:0}
+.uml>b{display:block;background:var(--inbg);color:var(--in);padding:5px 10px;font-weight:800;border-bottom:2px solid var(--in)}
+.uml>div{padding:4px 10px;line-height:1.45}
+.uml>div+div{border-top:1.5px dashed var(--in);color:var(--in);font-weight:700}
+.uml.on{box-shadow:0 0 0 3px light-dark(#f9a8d4,#5a1a38)}
+.diag{display:grid;gap:8px;justify-items:center}
+.diag .kids{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;position:relative;padding-top:18px}
+.diag .kids::before{content:"";position:absolute;top:0;left:15%;right:15%;height:12px;border:2px solid var(--in);border-bottom:none;border-radius:6px 6px 0 0}
+.diag .tri{width:0;height:0;border:9px solid transparent;border-bottom:13px solid var(--in);margin-top:-14px;position:relative}
+.diag .tri::after{content:"";position:absolute;left:-5px;top:2px;border:5px solid transparent;border-bottom:8px solid var(--paper)}
+.form{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center;font-family:Commissioner,sans-serif}
+.form label{font-weight:600;font-size:15px}
+.form input,.form select{width:100%;min-height:40px}
+.form .inh{grid-column:1/-1;font-size:13px;color:var(--mute);margin:4px 0 -2px;border-top:1px solid var(--line);padding-top:6px}
+input[type=text],input[type=number]{font:16px Literata,serif;min-height:44px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.objgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:14px}
+.obj{position:relative;border:2px solid var(--in);border-radius:12px;background:var(--paper);font:14.5px Commissioner,sans-serif;overflow:visible;animation:pop .35s}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.obj .h{display:flex;gap:8px;align-items:center;background:var(--inbg);padding:6px 10px;border-radius:10px 10px 0 0;border-bottom:2px solid var(--in)}
+.obj .h .e{font-size:26px;line-height:1}
+.obj .h b{color:var(--in);text-decoration:underline}
+.obj .h small{margin-left:auto;color:var(--mute);font-weight:700}
+.obj .p{padding:6px 10px;line-height:1.5}
+.obj .p span{color:var(--mute)}
+.obj .p i{font-size:12px;color:var(--mute);display:block;font-style:normal;margin-top:2px}
+.obj .m{display:flex;gap:6px;flex-wrap:wrap;padding:0 10px 10px}
+.obj .m button{min-height:36px;padding:4px 10px;font:600 13.5px 'JetBrains Mono',monospace}
+.bubble{position:absolute;top:-16px;right:8px;background:#fff;color:#1b2333;border:2px solid #1b2333;border-radius:14px;padding:4px 12px;font:800 16px Commissioner,sans-serif;opacity:0;transform:translateY(6px);transition:.25s;pointer-events:none}
+.bubble.show{opacity:1;transform:none}
+.log{margin-top:12px;font:13.5px/1.6 'JetBrains Mono',monospace;background:#16212f;color:#dce8f5;border-radius:10px;padding:8px 12px;max-height:170px;overflow:auto}
+.log:empty{display:none}
+.log div b{color:#7ee2b8;font-weight:400}.log div i{color:#ffcf6e;font-style:normal}
+.canvas{width:100%;height:auto;background:light-dark(#fbfbfd,#161a24);border:1px solid var(--line);border-radius:10px;margin-top:10px}
+.shres{margin-top:10px;font:14.5px Commissioner,sans-serif}
+.shres div{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.shres code{font:13.5px 'JetBrains Mono',monospace;background:var(--inbg);color:var(--in);padding:2px 6px;border-radius:5px}
+.shres div b{font-size:17px;color:var(--in)}.shres div.max b::after{content:" ★"}
+/* is_a game */
+.pair{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;font:800 clamp(20px,4vw,28px) Commissioner,sans-serif;margin:8px 0 16px;text-align:center}
+.pair span{background:var(--inbg);color:var(--in);padding:8px 16px;border-radius:12px}
+.pair i{font-style:normal;color:var(--mute);font-weight:400}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.choices button{min-height:64px;line-height:1.3}
+.choices button.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.choices button.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 12px}.prog i{display:block;height:100%;background:var(--in);transition:width .3s}
+/* tree builder */
+.trows{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px 16px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px;align-items:center;font:600 15px Commissioner,sans-serif}
+.tview{margin-top:14px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;font:600 15px Commissioner,sans-serif}
+.tview ul{list-style:none;margin:0;padding-left:22px;border-left:2px solid var(--in)}
+.tview>ul{border:none;padding-left:0}
+.tview li{margin:3px 0}
+.tview li>span{display:inline-block;background:var(--inbg);color:var(--in);padding:2px 10px;border-radius:7px}
+.tview ul ul li>span::before{content:"";display:inline-block;width:14px;border-top:2px solid var(--in);vertical-align:middle;margin:0 6px 0 -24px}
+.tview .cyc{color:var(--bad)}
+/* scenario tagging */
+.brushes{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.brushes button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.b-Α{--c:#1f4e9c}.b-Κ{--c:#be185d}.b-Ι{--c:#11734b}.b-Μ{--c:#b45309}
+.brushes button.b{background:var(--c);border-color:var(--c);color:#fff}
+.stext{font-size:17.5px;line-height:2.05}
+.tok{font:inherit;min-height:0;padding:0 5px;border-radius:6px;border:1.5px dashed var(--mute);background:transparent;color:var(--ink);cursor:pointer;line-height:1.5}
+.tok[data-m]{border-style:solid;border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.tok[data-m]::after{content:attr(data-m);font:800 11px Commissioner,sans-serif;color:#fff;background:var(--c);border-radius:4px;padding:0 3px;margin-left:4px;vertical-align:2px}
+.tok.ok{box-shadow:0 0 0 2px var(--ok)}.tok.bad{box-shadow:0 0 0 2px var(--bad);background:var(--badbg)}
+@media(max-width:700px){.choices{grid-template-columns:1fr}#cwGrid{--cs:min(21px,calc((100vw - 70px)/18))}.form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="strip" aria-label="Ενότητες"><div class="in"><b>Κεφ. 11</b>
+<a href="#lab">Φάρμα</a><a href="#shapes">Σχήματα</a><a href="#isa">Είναι ένα;</a><a href="#tree">Ιεραρχίες</a><a href="#scen">Σενάρια</a><a href="#sl">Σωστό–Λάθος</a><a href="#pe">Πολλαπλής</a><a href="#match">Αντιστοίχιση</a><a href="#kat">Κατηγορίες</a><a href="#kena">Κενά</a><a href="#calc">Υπολόγισε</a><a href="#cw">Σταυρόλεξο</a><a href="#theory">Θεωρία</a></div></nav>
+<main>
+<header>
+<div class="kicker">Πληροφορική Γ΄ Λυκείου · Κεφάλαιο 11</div>
+<h1>Σύγχρονα προγραμματιστικά περιβάλλοντα · εξάσκηση</h1>
+<p class="lead">Φτιάξε τα δικά σου αντικείμενα από κλάσεις, στείλε τους μηνύματα και δες τον πολυμορφισμό να δουλεύει. Παίξε «Είναι ένα;», χτίσε ιεραρχίες κλάσεων και ανάλυσε σενάρια. Ακολουθούν όλες οι ασκήσεις του βιβλίου με αυτόματη διόρθωση· οι αριθμοί τους είναι ίδιοι με του βιβλίου.</p>
+<a class="home" href="../">← Όλα τα κεφάλαια</a>
+</header>
+
+<section id="lab"><h2>Εργαστήριο αντικειμένων · Η φάρμα των ζώων</h2>
+<p class="hint">Διάλεξε κλάση, δώσε τιμές στις ιδιότητες και πάτησε «Δημιουργία αντικειμένου». Φτιάξε όσα αντικείμενα θέλεις και στείλε τους το μήνυμα <code>ΉχοςΖώου()</code>: κάθε ζώο απαντά με τη δική του υλοποίηση.</p>
+<div class="act"><div class="g2">
+<div><h3>Διάγραμμα κλάσεων</h3><div class="diag" id="lDiag"></div></div>
+<div><h3>Νέο αντικείμενο</h3><div class="tabs" id="lCls"></div>
+<div class="form" id="lForm"></div>
+<div class="bar"><button id="lNew">＋ Δημιουργία αντικειμένου</button><button id="lAdd">＋ Νέα υποκλάση</button></div></div></div>
+<div class="bar"><button id="lAll">📣 Στείλε σε όλα: ΉχοςΖώου()</button><button id="lClear">Καθάρισμα</button></div>
+<div class="msg" id="lMsg" aria-live="polite"></div>
+<div class="objgrid" id="lObjs"></div>
+<div class="log" id="lLog" aria-live="polite"></div></div></section>
+
+<section id="shapes"><h2>Ένα μήνυμα, πολλές συμπεριφορές · Γεωμετρικά σχήματα</h2>
+<p class="hint">Σχεδίασε τρίγωνα, παραλληλόγραμμα και κύκλους. Οι ιδιότητες Σημείο Χ, Σημείο Υ και Χρώμα κληρονομούνται από την κλάση «Γεωμετρικό Σχήμα». Στείλε σε όλα το μήνυμα <code>ΥπολογισμόςΕμβαδού()</code>.</p>
+<div class="act"><div class="tabs" id="sCls"></div>
+<div class="g2"><div class="form" id="sForm"></div>
+<div><div class="uml" id="sUml"></div></div></div>
+<div class="bar"><button id="sNew">＋ Σχεδίασε</button><button id="sArea">📐 ΥπολογισμόςΕμβαδού() σε όλα</button><button id="sClear">Καθάρισμα</button></div>
+<svg class="canvas" id="sCan" viewBox="0 0 24 14" role="img" aria-label="Καμβάς σχεδίασης"></svg>
+<div class="msg" id="sMsg" aria-live="polite"></div>
+<div class="shres" id="sRes"></div></div></section>
+
+<section id="isa"><h2>Είναι ένα; (is_a) <span class="score" id="sc-isa"></span></h2>
+<p class="hint">Τι σχέση έχει κάθε ζεύγος; Το δεύτερο <b>είναι ένα</b> είδος του πρώτου (υπερκλάση → υποκλάση), είναι ένα <b>συγκεκριμένο αντικείμενο</b> της κλάσης ή πρόκειται για <b>άλλη σχέση</b> (το πρώτο «έχει» το δεύτερο ή το δεύτερο είναι «μέρος» του πρώτου);</p>
+<div class="act"><div class="prog"><i id="iProg"></i></div><div class="pair" id="iPair"></div>
+<div class="choices" id="iCh"></div><div class="fb" id="iFb" style="margin-left:0"></div>
+<div class="bar"><button id="iNext">Επόμενο ▸</button></div></div></section>
+
+<section id="tree"><h2>Χτίσε την ιεραρχία <span class="score" id="sc-tree"></span></h2>
+<p class="hint">Για κάθε κλάση διάλεξε την <b>άμεση υπερκλάση</b> της (ή «κορυφή / καμία», αν δεν ανήκει κάτω από καμία). Το δέντρο σχεδιάζεται όσο διαλέγεις. Θυμήσου τον κανόνα «είναι ένα».</p>
+<div class="tabs" id="tTabs"></div>
+<div class="act"><p class="q" id="tSpec" style="margin-top:0"></p><div class="trows" id="tRows"></div>
+<div class="tview" id="tView"></div>
+<div class="bar"><button id="tChk">Έλεγχος</button><button id="tSol">Λύση</button><button id="tReset">Από την αρχή</button></div>
+<div class="fb" id="tFb" style="margin-left:0"></div></div></section>
+
+<section id="scen"><h2>Ανάλυσε το σενάριο <span class="score" id="sc-scen"></span></h2>
+<p class="hint">Διάλεξε «πινέλο» και πάτησε τις υπογραμμισμένες λέξεις για να τις χαρακτηρίσεις. Πάτημα ξανά με το ίδιο πινέλο σβήνει τον χαρακτηρισμό.</p>
+<div class="tabs" id="cTabs"></div>
+<div class="act"><div class="brushes" id="cBr"></div><div class="stext" id="cText"></div>
+<div class="bar"><button id="cChk">Έλεγχος</button><button id="cSol">Λύση</button><button id="cReset">Καθάρισμα</button></div>
+<div class="fb" id="cFb" style="margin-left:0"></div></div></section>
+
+<section id="sl"><h2>Σωστό – Λάθος <span class="score" id="sc-sl"></span></h2><p class="hint">Διάλεξε Σ ή Λ για κάθε πρόταση.</p><div id="slList"></div><div class="bar"><button id="slReset">Ξεκίνα από την αρχή</button></div></section>
+
+<section id="pe"><h2>Πολλαπλής επιλογής <span class="score" id="sc-pe"></span></h2><div id="peList"></div>
+<div class="card"><div class="num" id="ordN"></div><div><p class="q">Βάλε στη σωστή σειρά, πατώντας τα κουτάκια ένα-ένα.</p></div><div id="ordList" style="grid-column:1/-1"></div></div></section>
+
+<section id="match"><h2>Αντιστοίχιση <span class="score" id="sc-match"></span></h2><p class="hint">Για κάθε στοιχείο της στήλης Α διάλεξε το ταίρι του και πάτησε «Έλεγχος».</p><div id="mList"></div></section>
+
+<section id="kat"><h2>Σε ποια κατηγορία ανήκει; <span class="score" id="sc-kat"></span></h2><p class="hint">Αντικείμενο, κλάση, ιδιότητα ή μέθοδος; Ενθυλάκωση, κληρονομικότητα ή πολυμορφισμός; Τι σχέση έχει κάθε ζεύγος;</p><div id="katList"></div></section>
+
+<section id="kena"><h2>Συμπλήρωση κενών <span class="score" id="sc-kena"></span></h2><p class="hint">Γράψε τη λέξη που λείπει και πάτησε «Έλεγχος». Οι τόνοι και τα κεφαλαία δεν μετράνε.</p><div id="kList"></div></section>
+
+<section id="calc"><h2>Υπολόγισε <span class="score" id="sc-calc"></span></h2><p class="hint">Χρησιμοποίησε τα διαγράμματα και τους κώδικες του βιβλίου και γράψε αριθμούς (δεκαδικά με κόμμα ή τελεία).</p><div id="calcList"></div></section>
+
+<section id="cw"><h2>Σταυρόλεξο <span class="score" id="sc-cw"></span></h2><p class="hint">Πάτησε σε ένα κουτάκι και γράψε. Με τα βελάκια αλλάζεις κατεύθυνση· με ένα πάτημα σε έναν ορισμό πηγαίνεις στη λέξη του.</p>
+<div class="tree-wrap"><div class="cw-wrap"><div class="cw" id="cwGrid"></div><div class="clues" id="cwClues"></div></div>
+<div class="bar"><button id="cwCheck">Έλεγχος</button><button id="cwShow">Λύση</button><button id="cwClear">Καθάρισμα</button><span class="msg" id="cwMsg" aria-live="polite"></span></div></div></section>
+
+<section id="theory"><h2>Ερωτήσεις θεωρίας</h2><p class="hint">Απάντησε πρώτα μόνος σου (προφορικά ή στο τετράδιο) και μετά άνοιξε την ενδεικτική απάντηση.</p><div id="thList"></div></section>
+
+<section id="glossaplus"><div class="gp"><div class="logo">Γ+</div><div><strong class="ui" style="font-size:19px">GlossaPlus</strong><br>Ένα σύγχρονο προγραμματιστικό περιβάλλον για τη ΓΛΩΣΣΑ: συντάκτης, έλεγχος λαθών και εκτέλεση, απευθείας στον browser.<br><a href="https://kpsarras.github.io/glossaplus/">Άνοιξε το GlossaPlus</a></div></div></section>
+
+<footer>Δημιουργός: Κωνσταντίνος Ψαρράς · Πληροφορική Γ΄ Λυκείου 2026–2027</footer>
+</main>
+
+<script>const D={"SL": [["11.1", "Με τον αλγοριθμικό τρόπο σκέψης, η λύση ενός προβλήματος περιγράφεται ως ακολουθία διακριτών βημάτων που εκτελούνται διαδοχικά.", 1, "Έτσι ορίζονται οι αλγόριθμοι."], ["11.2", "Σύμφωνα με την αντικειμενοστραφή θεωρία, η προσέγγιση κάθε προβλήματος πρέπει να στηρίζεται σε πολύπλοκα τεχνικά ζητήματα.", 0, "Πρέπει να γίνεται με φυσική ερμηνεία και να μη στηρίζεται σε πολύπλοκα τεχνικά ζητήματα."], ["11.3", "Στην αντικειμενοστραφή προσέγγιση ένα πρόβλημα επιλύεται με τη σύνθεση ικανοτήτων ανεξάρτητων οντοτήτων που αλληλεπιδρούν.", 1, "Αυτή η αντίληψη βρίσκεται στην καρδιά της αντικειμενοστραφούς προσέγγισης."], ["11.4", "Τα αντικείμενα αντιστοιχούν σε φυσικές οντότητες ή έννοιες του κόσμου μας.", 1, "Και δομούνται με βάση δεδομένα (ιδιότητες) και ενέργειες (μεθόδους)."], ["11.5", "Τα δεδομένα ενός αντικειμένου αναφέρονται ως μέθοδοι.", 0, "Αναφέρονται ως ιδιότητες (properties)· οι ενέργειες είναι οι μέθοδοι."], ["11.6", "Οι ενέργειες ενός αντικειμένου καθορίζουν τη συμπεριφορά του και αναφέρονται ως μέθοδοι.", 1, "Μέθοδοι (methods)."], ["11.7", "Στο πρόβλημα «Παραγγελία πίτσας» τα αντικείμενα αλληλεπιδρούν μεταξύ τους με μηνύματα.", 1, "Εσείς, ο κ. Αλέξανδρος και ο κ. Πέτρος."], ["11.8", "Για να ζητήσει ένα αντικείμενο μια υπηρεσία από ένα άλλο, πρέπει να γνωρίζει τις λεπτομέρειες υλοποίησής της.", 0, "Οι λεπτομέρειες είναι «κρυμμένες»· αρκεί να ξέρει σε ποιον θα απευθυνθεί και τι θα του δώσει."], ["11.9", "Η απόκρυψη των λεπτομερειών είναι μία από τις σημαντικές αρχές του αντικειμενοστραφούς προγραμματισμού.", 1, "Συνδέεται με την ενθυλάκωση."], ["11.10", "Το πρώτο βήμα της μεθοδολογίας είναι ο εντοπισμός των αντικειμένων με βάση τον ρόλο τους στο σενάριο.", 1, "Ακολουθούν οι ιδιότητες και οι μέθοδοι/συνεργασίες."], ["11.11", "Ιδιότητες ενός αντικειμένου είναι όλα τα χαρακτηριστικά του, ανεξάρτητα από το πρόβλημα που λύνουμε.", 0, "Είναι τα σχετικά με το συγκεκριμένο πρόβλημα χαρακτηριστικά του."], ["11.12", "Για την ανάπτυξη μιας αντικειμενοστραφούς εφαρμογής πρέπει να γνωρίζουμε τις ιδιότητες όλων των αντικειμένων, ακόμη κι αν το σενάριο δεν τις αναφέρει.", 1, "Όπως για τους ανθοπώλες της «Αποστολής λουλουδιών»."], ["11.13", "Στη διαγραμματική αναπαράσταση τα αντικείμενα αποτυπώνονται με κύκλους και οι συνεργασίες με βέλη.", 0, "Τα αντικείμενα με παραλληλόγραμμα και οι συνεργασίες με γραμμές σύνδεσης."], ["11.14", "Η διαγραμματική αναπαράσταση αποτελεί ουσιαστικά το σχέδιο επίλυσης του προβλήματος.", 1, "Δίνει την εποπτική εικόνα των συνεργαζόμενων οντοτήτων."], ["11.15", "Ένα αντικειμενοστραφές πρόγραμμα δομείται ως ένα δίκτυο συνεργαζόμενων οντοτήτων, που είναι τα αντικείμενα.", 1, "Κάθε αντικείμενο έχει έναν ρόλο και παρέχει μια υπηρεσία στα άλλα."], ["11.16", "Η ενθυλάκωση υποδηλώνει ότι οι εσωτερικές λειτουργίες ενός αντικειμένου είναι ορατές στον έξω κόσμο. <span class=\"ref\">πρωτ. 11.1</span>", 0, "Ισχύει το αντίθετο: η ενθυλάκωση κρύβει τις εσωτερικές λειτουργίες από τον έξω κόσμο."], ["11.17", "Ενθυλάκωση είναι η δυνατότητα ενός αντικειμένου να συνδυάζει εσωτερικά τα δεδομένα και τις μεθόδους χειρισμού του.", 1, "Ορισμός της ενθυλάκωσης (encapsulation)."], ["11.18", "Την ενθυλάκωση μπορούμε να την παρομοιάσουμε με ένα κέλυφος γύρω από κάθε αντικείμενο.", 1, "Διαχωρίζει το εσωτερικό του αντικειμένου από τον εξωτερικό κόσμο."], ["11.19", "Ομαδοποιούμε τα αντικείμενα σε κλάσεις για οικονομία στην ανάπτυξη των προγραμμάτων.", 1, "Το πρόγραμμα γίνεται πιο απλό και κομψό."], ["11.20", "Από μια κλάση μπορεί να δημιουργηθεί μόνο ένα αντικείμενο.", 0, "Μια κλάση μπορεί να παράγει απεριόριστο πλήθος δομικά ίδιων αντικειμένων."], ["11.21", "Η κλάση είναι ένα αφαιρετικό (abstract) στοιχείο.", 1, "Είναι ο γενικός τύπος των αντικειμένων της."], ["11.22", "Δύο αντικείμενα της ίδιας κλάσης με ακριβώς τις ίδιες τιμές στις ιδιότητές τους αποτελούν την ίδια οντότητα.", 0, "Συνεχίζουν να είναι διαφορετικές οντότητες (π.χ. δύο ίδια αυτοκίνητα)."], ["11.23", "Όλα τα αντικείμενα μιας κλάσης έχουν τις ίδιες ιδιότητες, αλλά μπορεί να έχουν διαφορετικές τιμές σε αυτές.", 1, "Π.χ. όλοι οι σκύλοι έχουν «Ράτσα», αλλά ο καθένας τη δική του."], ["11.24", "Τα ονόματα των κλάσεων μπορούν συχνά να προκύψουν από τους ρόλους των αντικειμένων.", 1, "Πελάτης, Ανθοπώλης, Ανθοδέτης, Ταχυμεταφορέας."], ["11.25", "Η δυνατότητα δημιουργίας ιεραρχιών αντικειμένων καλείται πολυμορφισμός.", 0, "Καλείται κληρονομικότητα (inheritance)."], ["11.26", "Μια υποκλάση κληρονομεί όλες τις ιδιότητες και τις μεθόδους της υπερκλάσης της.", 1, "Και μπορεί να τις χρησιμοποιήσει."], ["11.27", "Μια υποκλάση δεν μπορεί να έχει άλλες ιδιότητες, εκτός από αυτές που κληρονομεί.", 0, "Κάθε υποκλάση προσθέτει και δικές της (π.χ. ο Ανθοδέτης την Ειδικότητα)."], ["11.28", "Στο διάγραμμα κληρονομικότητας οι κοινές ιδιότητες επαναλαμβάνονται σε κάθε υποκλάση.", 0, "Γράφονται μόνο στην υπερκλάση· οι υποκλάσεις εμφανίζουν μόνο τις διαφορετικές τους."], ["11.29", "Μια κλάση Α μπορεί να είναι έγκυρη υποκλάση της Β, αν έχει νόημα να πούμε «ένα Α είναι ένα Β».", 1, "Ο κανόνας «είναι ένα» (is_a)."], ["11.30", "Οι κλάσεις «Τράπεζα» και «Λογαριασμός» σχηματίζουν έγκυρο ζεύγος υπερκλάσης – υποκλάσης.", 0, "Η τράπεζα έχει λογαριασμούς· ο λογαριασμός δεν «είναι μια» τράπεζα."], ["11.31", "Ο «Λογαριασμός_23456» είναι υποκλάση της κλάσης «Λογαριασμός».", 0, "Είναι ένας συγκεκριμένος λογαριασμός, δηλαδή αντικείμενο της κλάσης."], ["11.32", "Πολυμορφισμός είναι η ιδιότητα με την οποία μια λειτουργία μπορεί να υλοποιείται με πολλούς διαφορετικούς τρόπους.", 1, "Ορισμός του πολυμορφισμού (polymorphism)."], ["11.33", "Οι πολυμορφικές μέθοδοι έχουν κοινό όνομα, αλλά εντελώς διαφορετικό σκοπό.", 0, "Έχουν κοινό όνομα και τον ίδιο βασικό σκοπό, με διαφορετική υλοποίηση."], ["11.34", "Όταν καλείται μια πολυμορφική λειτουργία, η μέθοδος που ενεργοποιείται εξαρτάται από την κλάση του αντικειμένου στο οποίο απευθύνεται.", 1, "Το πρόγραμμα αποφασίζει με βάση την κλάση του αντικειμένου."], ["11.35", "Ένας πολυμορφικός τελεστής «+» δίνει για τις συμβολοσειρές «Γεια » και «σας» το αποτέλεσμα «Γεια σας».", 1, "Αντί για πρόσθεση εκτελεί συνένωση (Παράδειγμα 5)."], ["11.36", "Μια μέθοδος αντικειμενοστραφούς γραφής εντάσσεται σε μια κλάση και «περιορίζεται» στα δεδομένα που αυτή περιέχει.", 1, "Σε αντίθεση με τα υποπρογράμματα, που εντάσσονται απευθείας στο κύριο πρόγραμμα."]], "PE": [["11.37", "Η διαδικασία με την οποία ένα αντικείμενο αποκτά χαρακτηριστικά από άλλο αντικείμενο ονομάζεται: <span class=\"ref\">πρωτ. 11.1</span>", ["ενθυλάκωση", "κληρονομικότητα", "πολυμορφισμός"], 1, "Η υποκλάση κληρονομεί ιδιότητες και μεθόδους από την υπερκλάση."], ["11.38", "Η διαδικασία απόκρυψης λεπτομερειών στη γλώσσα του αντικειμενοστραφούς προγραμματισμού αναφέρεται και ως: <span class=\"ref\">πρωτ. 11.1</span>", ["ενθυλάκωση", "πολυμορφισμός", "κληρονομικότητα"], 0, "Το «κέλυφος» της ενθυλάκωσης κρύβει το εσωτερικό του αντικειμένου."], ["11.39", "Ποια πρόταση περιγράφει με ακρίβεια τη σχέση μεταξύ ενός αντικειμένου-προγόνου και ενός απογόνου; <span class=\"ref\">πρωτ. 11.4</span>", ["Ένα αντικείμενο πρόγονος περιέχει τα ίδια ακριβώς χαρακτηριστικά με το παιδί του.", "Ένα αντικείμενο απόγονος δεν σχετίζεται με τον γονέα του.", "Ένα αντικείμενο πρόγονος κληρονομεί χαρακτηριστικά και συμπεριφορά από το παιδί του.", "Ένα αντικείμενο απόγονος περιέχει χαρακτηριστικά από τον γονέα του, αλλά μπορεί να ορίσει και πρόσθετα."], 3, "Ο απόγονος κληρονομεί όλα όσα έχει ο πρόγονος και προσθέτει δικά του· το αντίστροφο δεν ισχύει."], ["11.40", "<b>Υπολογισμός τελικής βαθμολογίας μαθήματος.</b> Στο Λύκειο τα μαθήματα χωρίζονται σε δύο κατηγορίες: αυτά που εξετάζονται γραπτώς στις ενδοσχολικές εξετάσεις στο τέλος της σχολικής χρονιάς και αυτά που δεν εξετάζονται. Στα μαθήματα που δεν εξετάζονται γραπτώς, ο τελικός βαθμός είναι ο προφορικός, δηλαδή ο μέσος όρος της βαθμολογίας των δύο τετραμήνων. Στα μαθήματα που εξετάζονται γραπτώς, ο τελικός βαθμός προκύπτει από τον μέσο όρο του προφορικού βαθμού και του βαθμού της γραπτής εξέτασης. Το σενάριο αποτελεί παράδειγμα: <span class=\"ref\">πρωτ. 11.10</span>", ["ενθυλάκωσης", "κληρονομικότητας", "πολυμορφισμού", "αφηρημένου τύπου"], 2, "Η λειτουργία «υπολόγισε τον τελικό βαθμό» έχει το ίδιο όνομα και σκοπό για κάθε μάθημα, αλλά υλοποιείται διαφορετικά σε κάθε κατηγορία."], ["11.41", "Τα δεδομένα που περιγράφουν ένα αντικείμενο ονομάζονται:", ["μέθοδοι", "ιδιότητες", "κλάσεις", "μηνύματα"], 1, "Ιδιότητες (properties)."], ["11.42", "Τα αντικείμενα αλληλεπιδρούν μεταξύ τους:", ["με μηνύματα", "μέσω κοινών μεταβλητών", "μόνο μέσω του κύριου προγράμματος", "δεν αλληλεπιδρούν"], 0, "Όπως εσείς με τον κ. Αλέξανδρο στην «Παραγγελία πίτσας»."], ["11.43", "Ποιο ΔΕΝ είναι συστατικό στοιχείο της διαδικασίας επίλυσης κατά την αντικειμενοστραφή μεθοδολογία;", ["τα αντικείμενα, με βάση τον ρόλο τους", "οι ιδιότητες κάθε αντικειμένου", "οι μέθοδοι και οι συνεργασίες", "το διάγραμμα ροής του αλγορίθμου"], 3, "Τα τρία συστατικά είναι αντικείμενα, ιδιότητες, μέθοδοι/συνεργασίες."], ["11.44", "Στη διαγραμματική αναπαράσταση, το είδος της συνεργασίας μεταξύ δύο αντικειμένων αποτυπώνεται με:", ["παραλληλόγραμμο", "γραμμή σύνδεσης", "ρόμβο", "το σύμβολο γενίκευσης"], 1, "Τα παραλληλόγραμμα είναι για τα αντικείμενα· το σύμβολο γενίκευσης για την κληρονομικότητα."], ["11.45", "Ο γενικός τύπος ενός αντικειμένου ονομάζεται:", ["μέθοδος", "ιδιότητα", "κλάση", "υποπρόγραμμα"], 2, "Κλάση (class)."], ["11.46", "Στο παράδειγμα των αυτοκινήτων, η κλάση αντιστοιχεί:", ["σε κάθε όχημα που βγαίνει από το εργοστάσιο", "στο σχέδιο του μοντέλου", "στο χρώμα του αμαξώματος", "στον οδηγό"], 1, "Τα οχήματα είναι τα αντικείμενα της κλάσης."], ["11.47", "Στην κλάση «Σκύλος» του Σχήματος 11.7, η «Ράτσα» είναι:", ["αντικείμενο", "ιδιότητα", "μέθοδος", "υποκλάση"], 1, "Χαρακτηριστικό (δεδομένο) κάθε σκύλου."], ["11.48", "Στην ιεραρχία του Σχήματος 11.12, η κλάση «Επαγγελματίας» είναι:", ["υποκλάση του Ανθοπώλη", "αντικείμενο της κλάσης Ανθοπώλης", "υπερκλάση του Ανθοπώλη, του Ανθοδέτη και του Ταχυμεταφορέα", "πολυμορφική μέθοδος"], 2, "Περιέχει τις κοινές ιδιότητες και τις κληροδοτεί στις τρεις κλάσεις."], ["11.49", "Σε ένα διάγραμμα κλάσεων, το σύμβολο γενίκευσης δείχνει σχέση:", ["συνεργασίας", "κληρονομικότητας", "ενθυλάκωσης", "πολυμορφισμού"], 1, "Το «κούφιο» τρίγωνο δείχνει προς την υπερκλάση."], ["11.50", "Ποιο ζεύγος σχηματίζει έγκυρη σχέση υπερκλάσης – υποκλάσης;", ["Τράπεζα – Λογαριασμός", "Ήπειρος – Χώρα", "Νόμισμα – Ευρώ", "Λογαριασμός – Λογαριασμός_23456"], 2, "«Το Ευρώ είναι ένα Νόμισμα». Τα άλλα είναι σχέσεις «έχει», «μέρος του» ή κλάση – αντικείμενο."], ["11.51", "Στην ιεραρχία μαθηματικών αντικειμένων (Σχήμα 11.14), η άμεση υπερκλάση του «Τετραγώνου» είναι:", ["το Πολύγωνο", "το Παραλληλόγραμμο", "το Δισδιάστατο Σχήμα", "το Γεωμετρικό Σχήμα"], 1, "Το τετράγωνο είναι ένα (ειδικό) παραλληλόγραμμο· τα άλλα είναι έμμεσες υπερκλάσεις."], ["11.52", "Ένας πολυμορφικός τελεστής «+» δέχεται τη συμβολοσειρά «Καλώς ήρθες » και τον αριθμό 2020. Το αποτέλεσμα είναι:", ["2020", "μήνυμα σφάλματος", "«Καλώς ήρθες 2020»", "«2020Καλώς ήρθες »"], 2, "Ο αριθμός μετατρέπεται σε συμβολοσειρά και γίνεται συνένωση με τη σειρά που δόθηκαν."], ["11.53", "Η μέθοδος ΥπολογισμόςΕμβαδού() είναι πολυμορφική, επειδή:", ["έχει διαφορετικό όνομα σε κάθε σχήμα", "υπάρχει μόνο στην υπερκλάση", "έχει το ίδιο όνομα και σκοπό, αλλά υλοποιείται με διαφορετικό τύπο σε κάθε σχήμα", "δέχεται πάντα τις ίδιες παραμέτρους"], 2, "Τρίγωνο: Βάση · Ύψος / 2· Παραλληλόγραμμο: Ύψος · Πλάτος· Κύκλος: π · Ακτίνα²."], ["11.54", "Η μέθοδος ΑλλαγήΧρώματος() γράφεται μόνο στην κλάση «Γεωμετρικό Σχήμα» και όχι στις υποκλάσεις της, γιατί:", ["δεν κληρονομείται", "είναι κοινή και υλοποιείται με τον ίδιο τρόπο σε όλα τα σχήματα", "είναι πολυμορφική", "αφορά μόνο τους κύκλους"], 1, "Κληρονομείται αυτούσια· ξαναγράφεται μόνο ό,τι υλοποιείται διαφορετικά."]], "ORDN": "11.55", "ORD": [["Τα βήματα της αντικειμενοστραφούς ανάλυσης ενός προβλήματος", ["Εντοπισμός αντικειμένων και ρόλων", "Καταγραφή ιδιοτήτων", "Καταγραφή μεθόδων και συνεργασιών", "Διαγραμματική αναπαράσταση"]], ["Από το γενικό στο ειδικό", ["Μαθηματικό Αντικείμενο", "Γεωμετρικό Σχήμα", "Δισδιάστατο Σχήμα", "Πολύγωνο", "Παραλληλόγραμμο", "Τετράγωνο"]]], "MATCH": [["11.56", "Αντιστοίχισε κάθε έννοια (στήλη Α) με τον ορισμό της (στήλη Β). Ένα στοιχείο της στήλης Β περισσεύει. <span class=\"ref\">πρωτ. 11.2</span>", ["Ενθυλάκωση", "Κληρονομικότητα", "Πολυμορφισμός"], ["Δυνατότητα αντικειμένων να διαθέτουν μεθόδους με ίδιο όνομα, αλλά διαφορετική υλοποίηση", "Δυνατότητα αντικειμένου να συνδυάζει εσωτερικά δεδομένα και μεθόδους", "Δυνατότητα δημιουργίας ιεραρχιών αντικειμένων", "Δυνατότητα ενός αντικειμένου να αλλάζει κλάση"], [1, 2, 0]], ["11.57", "Αντιστοίχισε κάθε όρο (στήλη Α) με την περιγραφή του (στήλη Β). Ένα στοιχείο της στήλης Β περισσεύει.", ["Αντικείμενο", "Κλάση", "Ιδιότητα", "Μέθοδος", "Υπερκλάση"], ["Ενέργεια ή υπηρεσία που προσφέρει ένα αντικείμενο", "Γενικός τύπος, αφαιρετικό στοιχείο που παράγει αντικείμενα", "Συγκεκριμένη οντότητα με δική της ταυτότητα και συμπεριφορά", "Χαρακτηριστικό (δεδομένο) ενός αντικειμένου", "Κλάση-πρόγονος με τις κοινές ιδιότητες και μεθόδους", "Γραμμή σύνδεσης μεταξύ δύο αντικειμένων"], [2, 1, 3, 0, 4]], ["11.58", "Αντιστοίχισε κάθε κλήση πολυμορφικής μεθόδου (στήλη Α) με την εντολή που εκτελείται (στήλη Β). Ένα στοιχείο της στήλης Β περισσεύει.", ["ΥπολογισμόςΕμβαδού() σε αντικείμενο Τρίγωνο", "ΥπολογισμόςΕμβαδού() σε αντικείμενο Παραλληλόγραμμο", "ΥπολογισμόςΕμβαδού() σε αντικείμενο Κύκλος", "ΉχοςΖώου() σε αντικείμενο Σκύλος", "ΉχοςΖώου() σε αντικείμενο Γάτα"], ["Εμ ← Ύψος * Πλάτος", "ΚΑΛΕΣΕ ΑναπαραγωγήΉχου(\"νιάου.mp4\")", "Εμ ← Βάση * Ύψος / 2", "Εμ ← π * Ακτίνα * Ακτίνα", "ΚΑΛΕΣΕ ΑναπαραγωγήΉχου(\"γαβ.mp4\")", "Εμ ← 2 * π * Ακτίνα"], [2, 0, 3, 4, 1]]], "KAT": [["11.59", "Στο σενάριο «Ενοικίαση ταινιών» (Παράδειγμα 2) χαρακτήρισε κάθε στοιχείο ως <b>αντικείμενο</b>, <b>κλάση</b>, <b>ιδιότητα</b> ή <b>μέθοδο</b>.", ["Α", "Κ", "Ι", "Μ"], ["Αντικείμενο", "Κλάση", "Ιδιότητα", "Μέθοδος"], [["Γιώργος Πέτρου", 0, "Συγκεκριμένος πελάτης: αντικείμενο της κλάσης Πελάτης."], ["Πελάτης", 1, "Ο γενικός τύπος όλων των πελατών."], ["Κωδικός", 2, "Χαρακτηριστικό κάθε πελάτη (π.χ. 676)."], ["<code>ΖητώΕνοικίαση()</code>", 3, "Ενέργεια του πελάτη."], ["«Ο Πόλεμος των Άστρων»", 0, "Συγκεκριμένη ταινία: αντικείμενο της κλάσης Ταινία."], ["Ταινία", 1, "Ο γενικός τύπος όλων των ταινιών."], ["Τίτλος", 2, "Χαρακτηριστικό κάθε ταινίας."], ["<code>ΤαυτοποιώΠελάτη()</code>", 3, "Υπηρεσία του καταστήματος."], ["ΒιντεοΔράση", 0, "Συγκεκριμένο κατάστημα: αντικείμενο της κλάσης Κατάστημα."], ["Κατάστημα", 1, "Ο γενικός τύπος των καταστημάτων."], ["Διεύθυνση", 2, "Ιδιότητα του πελάτη και του καταστήματος."], ["<code>ΑποθηκεύωΤαινία()</code>", 3, "Υπηρεσία του καταστήματος."]]], ["11.60", "Ποια αρχή του αντικειμενοστραφούς προγραμματισμού περιγράφει κάθε περίπτωση: <b>ενθυλάκωση (Ε)</b>, <b>κληρονομικότητα (Κ)</b> ή <b>πολυμορφισμός (Π)</b>;", ["Ε", "Κ", "Π"], ["Ενθυλάκωση", "Κληρονομικότητα", "Πολυμορφισμός"], [["Ο κ. Αλέξανδρος δεν σας εξηγεί πώς φτιάχνει την πίτσα· εσείς απλώς την παραγγέλνετε.", 0, "Οι λεπτομέρειες της μεθόδου είναι κρυμμένες μέσα στο αντικείμενο."], ["Ο Ανθοπώλης διαθέτει όλες τις ιδιότητες του Επαγγελματία χωρίς να τις ξαναγράψουμε.", 1, "Ο Ανθοπώλης είναι ένας Επαγγελματίας."], ["Η <code>ΥπολογισμόςΕμβαδού()</code> χρησιμοποιεί άλλο τύπο στο τρίγωνο και άλλο στον κύκλο.", 2, "Ίδιο όνομα, διαφορετική υλοποίηση ανά κλάση."], ["Ο τελεστής «+» προσθέτει αριθμούς, αλλά συνενώνει συμβολοσειρές.", 2, "Η συμπεριφορά προσαρμόζεται στον τύπο των δεδομένων (Παράδειγμα 5)."], ["Η Γάτα και ο Σκύλος έχουν όνομα, ράτσα και ηλικία, επειδή είναι Κατοικίδια Ζώα.", 1, "Τα κληρονομούν από την υπερκλάση Κατοικίδιο Ζώο."], ["Ο τραπεζικός λογαριασμός ενός ανθοπώλη είναι «κλεισμένος» μέσα στο αντικείμενο μαζί με τις μεθόδους του.", 0, "Δεδομένα και μέθοδοι μέσα στο ίδιο «κέλυφος»."], ["Τα πεντάλ του γκαζιού και του φρένου υποστηρίζουν το ίδιο «πάτησε», με διαφορετικό αποτέλεσμα.", 2, "Ίδια συμπεριφορά του οδηγού, άλλη υλοποίηση σε κάθε πεντάλ."], ["Το Τετράγωνο είναι ένα Παραλληλόγραμμο και έχει ό,τι έχει κι εκείνο.", 1, "Σχέση «είναι ένα» (is_a)."], ["Ο κ. Αλέξανδρος δεν ενδιαφέρεται αν ο κ. Πέτρος θα βρει τη διεύθυνση με χάρτη ή με GPS.", 0, "Ο τρόπος υλοποίησης της παράδοσης είναι κρυμμένος."], ["Το ίδιο φαγητό, με τα ίδια υλικά, έχει άλλη γεύση όταν το μαγειρεύει η γιαγιά και άλλη όταν το μαγειρεύει η μαμά.", 2, "Ίδια συνάρτηση και παράμετροι, διαφορετικός αλγόριθμος."]]], ["11.61", "Τι σχέση έχει κάθε ζεύγος; <b>Υ</b> = υπερκλάση – υποκλάση (το δεύτερο «είναι ένα» είδος του πρώτου), <b>Α</b> = κλάση – αντικείμενό της, <b>Χ</b> = άλλη σχέση (το πρώτο «έχει» το δεύτερο ή το δεύτερο είναι «μέρος» του πρώτου).", ["Υ", "Α", "Χ"], ["Υπερκλάση – υποκλάση", "Κλάση – αντικείμενο", "Άλλη σχέση"], [["Μέσο μεταφοράς – Λεωφορείο", 0, "Το λεωφορείο είναι ένα μέσο μεταφοράς."], ["Σκύλος – Ρεξ", 1, "Ο Ρεξ είναι ένας συγκεκριμένος σκύλος."], ["Τράπεζα – Λογαριασμός", 2, "Η τράπεζα έχει λογαριασμούς."], ["Λογαριασμός – Λογαριασμός_23456", 1, "Συγκεκριμένος λογαριασμός: αντικείμενο."], ["Πρόσωπο – Υπάλληλος", 0, "Ο υπάλληλος είναι ένα πρόσωπο."], ["Ήπειρος – Χώρα", 2, "Η χώρα είναι μέρος της ηπείρου."], ["Ανθοπώλης – κ. Τζιοβάνι", 1, "Αντικείμενο της κλάσης Ανθοπώλης."], ["Επαγγελματίας – Ταχυμεταφορέας", 0, "Ο ταχυμεταφορέας είναι ένας επαγγελματίας."], ["Πελάτης – Πιστωτική κάρτα", 2, "Ο πελάτης έχει πιστωτική κάρτα."], ["Έλλειψη – Κύκλος", 0, "Ο κύκλος είναι μια (ειδική) έλλειψη."], ["Αυτοκίνητο – Τροχός", 2, "Ο τροχός είναι μέρος του αυτοκινήτου."], ["Κύκλος – ο κύκλος με κέντρο (0, 0) και ακτίνα 2", 1, "Συγκεκριμένος κύκλος: αντικείμενο."]]]], "K": [["11.62", "Ένα αντικείμενο περιέχει ___ και ___. <span class=\"ref\">πρωτ. 11.3</span>", [["ιδιοτητεσ", "δεδομενα"], ["μεθοδουσ", "μεθοδοι", "λειτουργιεσ", "ενεργειεσ"]]], ["11.63", "Ένα αντικείμενο εκτελεί ενέργειες μέσω των ___. <span class=\"ref\">πρωτ. 11.3</span>", [["μεθοδων", "μεθοδων του"]]], ["11.64", "Ο γενικός τύπος ενός αντικειμένου καλείται ___. <span class=\"ref\">πρωτ. 11.3</span>", [["κλαση", "class"]]], ["11.65", "Ένα αντικειμενοστραφές πρόγραμμα δομείται ως ένα δίκτυο συνεργαζόμενων οντοτήτων, που είναι τα ___. <span class=\"ref\">πρωτ. 11.3</span>", [["αντικειμενα", "objects"]]], ["11.66", "___ ονομάζεται η δυνατότητα ενός αντικειμένου να συνδυάζει εσωτερικά δεδομένα και μεθόδους χειρισμού του αντικειμένου. <span class=\"ref\">πρωτ. 11.3</span>", [["ενθυλακωση", "encapsulation", "η ενθυλακωση"]]], ["11.67", "Τα αντικείμενα αλληλεπιδρούν μεταξύ τους με ___.", [["μηνυματα"]]], ["11.68", "Στα αγγλικά οι ιδιότητες λέγονται ___ και οι μέθοδοι ___.", [["properties"], ["methods"]]], ["11.69", "Μια κλάση αποτελεί ένα ___ (abstract) στοιχείο και μπορεί να παράγει ___ πλήθος δομικά ίδιων αντικειμένων.", [["αφαιρετικο"], ["απεριοριστο"]]], ["11.70", "Η δυνατότητα δημιουργίας ιεραρχιών αντικειμένων καλείται ___ (inheritance).", [["κληρονομικοτητα"]]], ["11.71", "Η κλάση-απόγονος λέγεται και ___, ενώ η κλάση-πρόγονος λέγεται ___.", [["υποκλαση"], ["υπερκλαση"]]], ["11.72", "Η σχέση κληρονομικότητας αποτυπώνεται σε ένα διάγραμμα με το σύμβολο ___.", [["γενικευσησ"]]], ["11.73", "Ο ___ είναι η ιδιότητα με την οποία μια λειτουργία μπορεί να υλοποιείται με πολλούς διαφορετικούς τρόπους.", [["πολυμορφισμοσ", "polymorphism"]]]], "PRETTY": {"ιδιοτητεσ": "ιδιότητες (δεδομένα)", "μεθοδουσ": "μεθόδους (λειτουργίες)", "μεθοδων": "μεθόδων", "κλαση": "κλάση", "αντικειμενα": "αντικείμενα", "ενθυλακωση": "Ενθυλάκωση", "μηνυματα": "μηνύματα", "αφαιρετικο": "αφαιρετικό", "απεριοριστο": "απεριόριστο", "κληρονομικοτητα": "κληρονομικότητα", "υποκλαση": "υποκλάση", "υπερκλαση": "υπερκλάση", "γενικευσησ": "γενίκευσης", "πολυμορφισμοσ": "πολυμορφισμός"}, "CALC": [["11.74", "Στην εφαρμογή σχεδιασμού εικόνων δημιουργήθηκαν τρία αντικείμενα: ένα <b>Τρίγωνο</b> με Βάση = 8 και Ύψος = 5, ένα <b>Παραλληλόγραμμο</b> με Ύψος = 4 και Πλάτος = 7 και ένας <b>Κύκλος</b> με Ακτίνα = 3. Σε καθένα στέλνεται το μήνυμα <code>ΥπολογισμόςΕμβαδού()</code> (Κώδικες 11.1–11.3).", [["Τι επιστρέφει το Τρίγωνο;", 20], ["Τι επιστρέφει το Παραλληλόγραμμο;", 28], ["Τι επιστρέφει ο Κύκλος;", 28.26], ["Πόσες διαφορετικές υλοποιήσεις της μεθόδου εκτελέστηκαν;", 3]], "8 · 5 / 2 = 20 · 4 · 7 = 28 · 3.14 · 3 · 3 = 28.26. Τρεις υλοποιήσεις, μία για κάθε κλάση: η μέθοδος είναι πολυμορφική.", ""], ["11.75", "Η κλάση «Γεωμετρικό Σχήμα» έχει τις ιδιότητες Σημείο Χ, Σημείο Υ και Χρώμα και τις μεθόδους <code>ΥπολογισμόςΕμβαδού()</code> και <code>ΑλλαγήΧρώματος()</code>. Το Τρίγωνο προσθέτει τις ιδιότητες Ύψος και Βάση και ο Κύκλος την Ακτίνα (Σχήμα 11.13).", [["Πόσες ιδιότητες έχει συνολικά ένα αντικείμενο Τρίγωνο;", 5], ["Πόσες ιδιότητες έχει συνολικά ένα αντικείμενο Κύκλος;", 4], ["Πόσες ιδιότητες γράφονται μέσα στο παραλληλόγραμμο της κλάσης Κύκλος στο διάγραμμα;", 1], ["Πόσες μεθόδους μπορεί να χρησιμοποιήσει ένα αντικείμενο Κύκλος;", 2]], "Τρίγωνο: 3 κληρονομημένες + 2 δικές του = 5· Κύκλος: 3 + 1 = 4. Στο διάγραμμα γράφεται μόνο η Ακτίνα. Ο Κύκλος μπορεί να χρησιμοποιήσει και τις δύο μεθόδους (την ΑλλαγήΧρώματος() την κληρονομεί).", ""], ["11.76", "Στην ιεραρχία του Σχήματος 11.12 (Επαγγελματίας → Ανθοπώλης, Ανθοδέτης, Ταχυμεταφορέας):", [["Πόσες ιδιότητες έχει συνολικά ένα αντικείμενο Ανθοπώλης (π.χ. ο κ. Γιώργος);", 9], ["Πόσες ιδιότητες έχει συνολικά ένα αντικείμενο Ταχυμεταφορέας;", 8], ["Πόσες ιδιότητες γράφονται μέσα στο παραλληλόγραμμο της κλάσης Ανθοδέτης;", 2], ["Πόσες μεθόδους έχει η κλάση Ανθοπώλης;", 5]], "Ο Επαγγελματίας έχει 7 ιδιότητες. Ανθοπώλης: 7 + 2 = 9· Ταχυμεταφορέας: 7 + 1 = 8· στον Ανθοδέτη γράφονται μόνο οι δικές του (Ειδικότητα, Ωριαία Αμοιβή). Ο Ανθοπώλης έχει 5 μεθόδους.", ""], ["11.77", "Στην ιεραρχία μαθηματικών αντικειμένων του Σχήματος 11.14:", [["Πόσα επίπεδα έχει η ιεραρχία (από το Μαθηματικό Αντικείμενο μέχρι το Τετράγωνο);", 6], ["Πόσες άμεσες υποκλάσεις έχει το Πολύγωνο;", 2], ["Πόσες υπερκλάσεις (άμεσες και έμμεσες) έχει το Τετράγωνο;", 5], ["Πόσες κλάσεις «είναι ένα» Δισδιάστατο Σχήμα (άμεσα ή έμμεσα);", 6]], "Επίπεδα: Μαθηματικό Αντικείμενο → Γεωμετρικό Σχήμα → Δισδιάστατο Σχήμα → Πολύγωνο → Παραλληλόγραμμο → Τετράγωνο (6). Το Πολύγωνο έχει το Παραλληλόγραμμο και το Τρίγωνο. Το Τετράγωνο έχει 5 υπερκλάσεις. Δισδιάστατα: Έλλειψη, Κύκλος, Πολύγωνο, Παραλληλόγραμμο, Τρίγωνο, Τετράγωνο (6).", ""]], "HIER": [["Παρ. 4", "Μαθηματικά αντικείμενα", "Η ιεραρχία του Παραδείγματος 4 (Σχήμα 11.14). Βάλε κάθε κλάση κάτω από την άμεση υπερκλάση της.", {"Μαθηματικό Αντικείμενο": [""], "Γεωμετρικό Σχήμα": ["Μαθηματικό Αντικείμενο"], "Σημείο": ["Μαθηματικό Αντικείμενο"], "Πίνακας": ["Μαθηματικό Αντικείμενο"], "Δισδιάστατο Σχήμα": ["Γεωμετρικό Σχήμα"], "Τρισδιάστατο Σχήμα": ["Γεωμετρικό Σχήμα"], "Έλλειψη": ["Δισδιάστατο Σχήμα"], "Πολύγωνο": ["Δισδιάστατο Σχήμα"], "Κύλινδρος": ["Τρισδιάστατο Σχήμα"], "Σφαίρα": ["Τρισδιάστατο Σχήμα"], "Κύκλος": ["Έλλειψη"], "Παραλληλόγραμμο": ["Πολύγωνο"], "Τρίγωνο": ["Πολύγωνο"], "Τετράγωνο": ["Παραλληλόγραμμο"]}, "Από το γενικό στο ειδικό: ο Κύκλος είναι μια (ειδική) Έλλειψη και το Τετράγωνο ένα (ειδικό) Παραλληλόγραμμο."], ["11.78", "Μέσα μεταφοράς", "Οργάνωσε τις κλάσεις σε ιεραρχίες κληρονομικότητας: «Όχημα», «Αυτοκίνητο», «Αγωνιστικό αυτοκίνητο», «Αεροπλάνο», «Αμφίβιο όχημα», «Μηχανή», «Μηχανή αεροπλάνου», «Ηλεκτρικός κινητήρας», «Τροχός», «Μεταφορά», «Φορτηγό», «Ποδήλατο».", {"Όχημα": [""], "Αυτοκίνητο": ["Όχημα"], "Αγωνιστικό αυτοκίνητο": ["Αυτοκίνητο"], "Αεροπλάνο": ["Όχημα", ""], "Αμφίβιο όχημα": ["Όχημα", "Αυτοκίνητο"], "Μηχανή": [""], "Μηχανή αεροπλάνου": ["Μηχανή"], "Ηλεκτρικός κινητήρας": ["Μηχανή"], "Τροχός": [""], "Μεταφορά": [""], "Φορτηγό": ["Όχημα", "Αυτοκίνητο"], "Ποδήλατο": ["Όχημα"]}, "Ο «Τροχός» και η «Μηχανή» είναι <b>μέρη</b> ενός οχήματος (το όχημα <i>έχει</i> τροχούς και μηχανή), όχι είδη οχήματος, οπότε δεν μπαίνουν κάτω από το «Όχημα». Η «Μεταφορά» είναι ενέργεια (υπηρεσία που προσφέρει ένα όχημα, π.χ. μέθοδος <code>Μεταφέρει()</code>) και όχι κλάση της ιεραρχίας. Δεκτά και: το Φορτηγό και το Αμφίβιο όχημα ως υποκλάσεις του Αυτοκινήτου· μια νέα υπερκλάση «Αεροσκάφος» για το Αεροπλάνο."], ["11.80", "Ζώα", "Οργάνωσε σε ιεραρχία κληρονομικότητας τις κλάσεις: «Ζώο», «Θηλαστικό», «Πτηνό», «Ψάρι», «Σκύλος», «Γάτα», «Φάλαινα», «Νυχτερίδα», «Αετός», «Πιγκουίνος», «Καρχαρίας», «Σολομός». Πρόσεξε: η φάλαινα ζει στη θάλασσα, η νυχτερίδα πετά και ο πιγκουίνος δεν πετά!", {"Ζώο": [""], "Θηλαστικό": ["Ζώο"], "Πτηνό": ["Ζώο"], "Ψάρι": ["Ζώο"], "Σκύλος": ["Θηλαστικό"], "Γάτα": ["Θηλαστικό"], "Φάλαινα": ["Θηλαστικό"], "Νυχτερίδα": ["Θηλαστικό"], "Αετός": ["Πτηνό"], "Πιγκουίνος": ["Πτηνό"], "Καρχαρίας": ["Ψάρι"], "Σολομός": ["Ψάρι"]}, "Ο κανόνας «είναι ένα» δεν κοιτάζει πού ζει ή αν πετά ένα ζώο: η φάλαινα και η νυχτερίδα <b>είναι</b> θηλαστικά και ο πιγκουίνος <b>είναι</b> πτηνό. Ο Ρεξ (ένας συγκεκριμένος σκύλος) θα ήταν <b>αντικείμενο</b> της κλάσης Σκύλος, όχι υποκλάση."]], "ISA": [["Μέσο μεταφοράς", "Λεωφορείο", 0, "Το λεωφορείο είναι ένα μέσο μεταφοράς."], ["Σκύλος", "Ρεξ", 1, "Ο Ρεξ είναι ένας συγκεκριμένος σκύλος."], ["Τράπεζα", "Λογαριασμός", 2, "Η τράπεζα έχει λογαριασμούς."], ["Λογαριασμός", "Λογαριασμός_23456", 1, "Συγκεκριμένος λογαριασμός: αντικείμενο."], ["Πρόσωπο", "Υπάλληλος", 0, "Ο υπάλληλος είναι ένα πρόσωπο."], ["Ήπειρος", "Χώρα", 2, "Η χώρα είναι μέρος της ηπείρου."], ["Ανθοπώλης", "κ. Τζιοβάνι", 1, "Αντικείμενο της κλάσης Ανθοπώλης."], ["Επαγγελματίας", "Ταχυμεταφορέας", 0, "Ο ταχυμεταφορέας είναι ένας επαγγελματίας."], ["Πελάτης", "Πιστωτική κάρτα", 2, "Ο πελάτης έχει πιστωτική κάρτα."], ["Έλλειψη", "Κύκλος", 0, "Ο κύκλος είναι μια (ειδική) έλλειψη."], ["Αυτοκίνητο", "Τροχός", 2, "Ο τροχός είναι μέρος του αυτοκινήτου."], ["Κύκλος", "ο κύκλος με κέντρο (0, 0) και ακτίνα 2", 1, "Συγκεκριμένος κύκλος: αντικείμενο."], ["Νόμισμα", "Ευρώ", 0, "Το ευρώ είναι ένα νόμισμα (Δραστηριότητα 3)."], ["Οργανωτική μονάδα", "Τμήμα", 0, "Το τμήμα είναι μια οργανωτική μονάδα."], ["Φοιτητής", "Προπτυχιακός φοιτητής", 0, "Ο προπτυχιακός φοιτητής είναι ένας φοιτητής."], ["Άνθρωπος", "Πελάτης", 0, "Ο πελάτης είναι ένας άνθρωπος."], ["Δήμος", "Συνοικία", 2, "Η συνοικία είναι μέρος του δήμου· δεν «είναι ένας» δήμος."], ["Τραπεζικός λογαριασμός", "Λογαριασμός ταμιευτηρίου", 0, "Είναι ένα είδος τραπεζικού λογαριασμού (Δραστηριότητα 2)."], ["Γεωμετρικό Σχήμα", "Τρίγωνο", 0, "Το τρίγωνο είναι ένα γεωμετρικό σχήμα (Σχήμα 11.13)."], ["Τρίγωνο", "το τρίγωνο με βάση 6 και ύψος 4", 1, "Συγκεκριμένο τρίγωνο, με τιμές στις ιδιότητες: αντικείμενο."], ["Ανθοπώλης", "κ. Γιώργος", 1, "Ο κ. Γιώργος είναι αντικείμενο της κλάσης Ανθοπώλης."], ["Ταινία", "«Ο Πόλεμος των Άστρων»", 1, "Συγκεκριμένη ταινία: αντικείμενο (Παράδειγμα 2)."], ["Βιβλίο", "Σελίδα", 2, "Η σελίδα είναι μέρος του βιβλίου."], ["Σχολείο", "Μαθητής", 2, "Το σχολείο έχει μαθητές· ο μαθητής δεν «είναι ένα» σχολείο."], ["Κατοικίδιο Ζώο", "Γάτα", 0, "Η γάτα είναι ένα κατοικίδιο ζώο (Σχήμα 11.17)."], ["Πολύγωνο", "Τετράγωνο", 0, "Το τετράγωνο είναι (έμμεσα, μέσω του Παραλληλογράμμου) ένα πολύγωνο."], ["Θηλαστικό", "Φάλαινα", 0, "Η φάλαινα ζει στη θάλασσα, αλλά είναι θηλαστικό."], ["Πτηνό", "Πιγκουίνος", 0, "Ο πιγκουίνος δεν πετά, αλλά είναι πτηνό."]], "SCEN": [["11.81", "Δανειστική βιβλιοθήκη", [["Η δημοτική βιβλιοθήκη ", null], ["Ερμής", "Α"], [" δανείζει ", null], ["βιβλία", "Κ"], [" στα ", null], ["μέλη", "Κ"], [" της. Για κάθε μέλος τηρούνται το ", null], ["ονοματεπώνυμο", "Ι"], [", ο ", null], ["αριθμός μητρώου", "Ι"], [" και το ", null], ["τηλέφωνο", "Ι"], [". Για κάθε βιβλίο τηρούνται ο ", null], ["κωδικός", "Ι"], [", ο ", null], ["τίτλος", "Ι"], [" και ο ", null], ["συγγραφέας", "Ι"], [". Το μέλος ", null], ["Ελένη Κ.", "Α"], [" ", null], ["ζητά δανεισμό", "Μ"], [" του βιβλίου ", null], ["«Ο μικρός πρίγκιπας»", "Α"], ["· η βιβλιοθήκη ", null], ["ελέγχει τη διαθεσιμότητα", "Μ"], [" του και ", null], ["καταγράφει τον δανεισμό", "Μ"], [". Όταν η Ελένη ", null], ["επιστρέφει το βιβλίο", "Μ"], [", η ", null], ["βιβλιοθήκη", "Κ"], [" ", null], ["ενημερώνει τη διαθεσιμότητα", "Μ"], [".", null]], "Αντικείμενα: η βιβλιοθήκη «Ερμής» (Βιβλιοθήκη), η Ελένη Κ. (Μέλος), «Ο μικρός πρίγκιπας» (Βιβλίο). Συνεργασίες: <i>είναι μέλος</i> (Μέλος – Βιβλιοθήκη), <i>δανείζεται</i> (Μέλος – Βιβλίο), <i>διαθέτει</i> (Βιβλιοθήκη – Βιβλίο). Η Ονομασία της βιβλιοθήκης δεν αναφέρεται ρητά, αλλά είναι απαραίτητη."], ["11.82", "Κινηματογράφος", [["Ο ", null], ["κινηματογράφος", "Κ"], [" ", null], ["Αθηναία", "Α"], [" διαθέτει ", null], ["αίθουσες", "Κ"], [" προβολής· για κάθε αίθουσα τηρούνται ο ", null], ["αριθμός", "Ι"], [" και το πλήθος των ", null], ["θέσεων", "Ι"], [". Κάθε αίθουσα ", null], ["προβάλλει", "Μ"], [" ", null], ["ταινίες", "Κ"], [", για καθεμία από τις οποίες τηρούνται ο ", null], ["τίτλος", "Ι"], [" και η ", null], ["διάρκεια", "Ι"], [". Για την ταινία ", null], ["«Μέρες του ’36»", "Α"], [" ο ", null], ["θεατής", "Κ"], [" μπορεί να ", null], ["εκδώσει", "Μ"], [" ", null], ["εισιτήριο", "Κ"], [", το οποίο μπορεί να είναι ", null], ["κανονικό", "Κ"], [" ή ", null], ["μειωμένο", "Κ"], [". <span class=\"ref\">πρωτ. 11.7</span>", null]], "Σχέσεις: <i>διαθέτει</i> (Κινηματογράφος – Αίθουσα), <i>προβάλλει</i> (Αίθουσα – Ταινία), <i>εκδίδει</i> (Θεατής – Εισιτήριο), <i>αφορά</i> (Εισιτήριο – Ταινία). Το Κανονικό και το Μειωμένο εισιτήριο είναι <b>υποκλάσεις</b> του Εισιτηρίου (σχέση κληρονομικότητας): «το μειωμένο εισιτήριο είναι ένα εισιτήριο». Η πρωτότυπη άσκηση 11.7 ζητά μόνο κλάσεις και σχέσεις, χωρίς ιδιότητες και μεθόδους."], ["11.83", "Ηλεκτρονικό κατάστημα", [["Στο ηλεκτρονικό κατάστημα ", null], ["ΤεχνοShop", "Α"], [" ο ", null], ["πελάτης", "Κ"], [" ", null], ["Κώστας Μ.", "Α"], [" ", null], ["προσθέτει στο καλάθι", "Μ"], [" το ", null], ["προϊόν", "Κ"], [" ", null], ["«Ασύρματο ποντίκι»", "Α"], [". Για κάθε προϊόν τηρούνται ο ", null], ["κωδικός", "Ι"], [", η ", null], ["περιγραφή", "Ι"], [", η ", null], ["τιμή", "Ι"], [" και το ", null], ["απόθεμα", "Ι"], [", ενώ για κάθε πελάτη το ", null], ["email", "Ι"], [" και η ", null], ["διεύθυνση αποστολής", "Ι"], [". Όταν ο πελάτης ", null], ["ολοκληρώνει την παραγγελία", "Μ"], [", το ", null], ["κατάστημα", "Κ"], [" ", null], ["ελέγχει το απόθεμα", "Μ"], [" και ", null], ["εκδίδει απόδειξη", "Μ"], [".", null]], "Αντικείμενα: το ΤεχνοShop (Κατάστημα), ο Κώστας Μ. (Πελάτης), το «Ασύρματο ποντίκι» (Προϊόν). Συνεργασίες: <i>αγοράζει</i> (Πελάτης – Προϊόν), <i>πουλά</i> (Κατάστημα – Προϊόν), <i>εξυπηρετεί</i> (Κατάστημα – Πελάτης)."]], "CWN": "11.84", "CW": {"h": 17, "w": 18, "words": [{"n": 1, "r": 0, "c": 11, "d": "D", "w": "ΘΥΛΑΚΑΣ", "q": "Το αντικείμενο είναι ένας ___, ένα «σακούλι» δεδομένων και λειτουργιών"}, {"n": 2, "r": 1, "c": 0, "d": "D", "w": "ΥΠΟΚΛΑΣΗ", "q": "Η κλάση-απόγονος"}, {"n": 3, "r": 1, "c": 4, "d": "D", "w": "ΠΟΛΥΜΟΡΦΙΣΜΟΣ", "q": "Μια λειτουργία υλοποιείται με πολλούς διαφορετικούς τρόπους"}, {"n": 4, "r": 1, "c": 6, "d": "D", "w": "ΥΠΕΡΚΛΑΣΗ", "q": "Η κλάση-πρόγονος"}, {"n": 5, "r": 1, "c": 8, "d": "A", "w": "ΜΗΝΥΜΑΤΑ", "q": "Με αυτά αλληλεπιδρούν τα αντικείμενα"}, {"n": 5, "r": 1, "c": 8, "d": "D", "w": "ΜΕΘΟΔΟΙ", "q": "Οι ενέργειες που καθορίζουν τη συμπεριφορά ενός αντικειμένου"}, {"n": 6, "r": 2, "c": 2, "d": "D", "w": "ΚΛΗΡΟΝΟΜΙΚΟΤΗΤΑ", "q": "Η δυνατότητα δημιουργίας ιεραρχιών αντικειμένων"}, {"n": 7, "r": 3, "c": 6, "d": "A", "w": "ΕΝΘΥΛΑΚΩΣΗ", "q": "Συνδυασμός δεδομένων και μεθόδων μέσα σε ένα «κέλυφος»"}, {"n": 8, "r": 5, "c": 6, "d": "D", "w": "ΚΛΑΣΗ", "q": "Ο γενικός τύπος ενός αντικειμένου"}, {"n": 9, "r": 7, "c": 0, "d": "A", "w": "ΣΥΝΕΡΓΑΣΙΑ", "q": "Γραμμή σύνδεσης στο διάγραμμα: είδος ___"}, {"n": 10, "r": 7, "c": 9, "d": "D", "w": "ΑΦΑΙΡΕΤΙΚΟ", "q": "Η κλάση είναι ένα ___ (abstract) στοιχείο"}, {"n": 11, "r": 10, "c": 7, "d": "A", "w": "ΙΔΙΟΤΗΤΕΣ", "q": "Τα δεδομένα ενός αντικειμένου (properties)"}, {"n": 12, "r": 12, "c": 1, "d": "A", "w": "ΡΟΛΟΣ", "q": "Από αυτόν συχνά προκύπτει το όνομα της κλάσης"}, {"n": 13, "r": 12, "c": 8, "d": "A", "w": "ΓΕΝΙΚΕΥΣΗΣ", "q": "Το σύμβολο ___ δείχνει την κληρονομικότητα σε ένα διάγραμμα"}, {"n": 14, "r": 15, "c": 5, "d": "A", "w": "ΑΝΤΙΚΕΙΜΕΝΟ", "q": "Αυτόνομη οντότητα με δική της ταυτότητα και συμπεριφορά"}]}, "TH": [["11.85", "Τι είναι ο αντικειμενοστραφής προγραμματισμός; Τι είναι τα αντικείμενα, οι ιδιότητες και οι μέθοδοι;", "11.1", "Μεθοδολογία ανάπτυξης εφαρμογών που στηρίζεται σε αυτόνομες οντότητες με δική τους ταυτότητα και συμπεριφορά, τα αντικείμενα. Αντιστοιχούν σε φυσικές οντότητες ή έννοιες και δομούνται με δεδομένα (ιδιότητες), που προσδιορίζουν την υπόστασή τους, και ενέργειες (μεθόδους), που καθορίζουν τη συμπεριφορά τους και εφαρμόζονται πάνω στα δεδομένα."], ["11.86", "Γιατί η αντικειμενοστραφής προσέγγιση θεωρείται «φυσικός» τρόπος επίλυσης προβλημάτων; Δώσε ένα παράδειγμα.", "11.1", "Γιατί μοιάζει με τον τρόπο που λύνουμε τα καθημερινά προβλήματα: όταν δεν ξέρουμε πώς, ρωτάμε αυτούς που ξέρουν. Η λύση προκύπτει από τη σύνθεση ικανοτήτων ανεξάρτητων οντοτήτων που αλληλεπιδρούν, χωρίς να γνωρίζουμε πώς υλοποιούνται. Π.χ. αποστολή λουλουδιών στη Ρώμη ή παραγγελία πίτσας."], ["11.87", "Πώς αλληλεπιδρούν τα αντικείμενα; Τι σημαίνει ότι οι λεπτομέρειες μιας μεθόδου είναι «κρυμμένες»;", "11.1", "Με μηνύματα: ένα αντικείμενο ζητά από ένα άλλο να εκτελέσει μια υπηρεσία του (μέθοδο). Αυτός που ζητά δεν γνωρίζει και δεν τον ενδιαφέρει πώς εκτελείται η υπηρεσία· γνωρίζει μόνο σε ποιον θα απευθυνθεί και τι θα του δώσει. Η απόκρυψη των λεπτομερειών είναι βασική αρχή του αντικειμενοστραφούς προγραμματισμού."], ["11.88", "Ποια είναι τα βασικά συστατικά στοιχεία της διαδικασίας επίλυσης ενός προβλήματος με την αντικειμενοστραφή μεθοδολογία;", "4.2.1", "1) Τα αντικείμενα που συμμετέχουν, με βάση τον ρόλο τους στο σενάριο· 2) οι ιδιότητες κάθε αντικειμένου, δηλαδή τα σχετικά με το πρόβλημα χαρακτηριστικά του· 3) οι υπηρεσίες ή ενέργειες (μέθοδοι) κάθε αντικειμένου προς αξιοποίηση από άλλα, ώστε να αναπτυχθούν οι απαραίτητες συνεργασίες."], ["11.89", "Πώς γίνεται η διαγραμματική αναπαράσταση των συστατικών επίλυσης και γιατί είναι σημαντική;", "4.2.2", "Με παραλληλόγραμμα για τα αντικείμενα (όνομα και ρόλος, ιδιότητες, μέθοδοι) και γραμμές σύνδεσης για το είδος της συνεργασίας τους. Είναι σημαντική γιατί δίνει την εποπτική εικόνα των συνεργαζόμενων οντοτήτων και ουσιαστικά αποτελεί το σχέδιο επίλυσης του προβλήματος."], ["11.90", "Πώς δομείται ένα αντικειμενοστραφές πρόγραμμα;", "4.2.2", "Ως ένα δίκτυο συνεργαζόμενων οντοτήτων, των αντικειμένων. Κάθε αντικείμενο έχει έναν ρόλο και παρέχει μια υπηρεσία ή εκτελεί μια ενέργεια (μέθοδο), που χρησιμοποιείται από άλλα αντικείμενα για την υλοποίηση της συνεργασίας που θα επιλύσει το πρόβλημα."], ["11.91", "Τι είναι η ενθυλάκωση; Με τι μπορεί να παρομοιαστεί;", "11.3", "Η δυνατότητα ενός αντικειμένου να συνδυάζει εσωτερικά τα δεδομένα (ιδιότητες) και τις μεθόδους χειρισμού του. Το αντικείμενο είναι ένας «θύλακας» που κρύβει τις λεπτομέρειες υλοποίησης από τον υπόλοιπο κόσμο. Παρομοιάζεται με ένα κέλυφος γύρω από κάθε αντικείμενο, που διαχωρίζει το εσωτερικό του από τον εξωτερικό κόσμο."], ["11.92", "Τι είναι η κλάση; Ποια είναι η σχέση κλάσης και αντικειμένου; Δώσε ένα παράδειγμα από τον πραγματικό κόσμο.", "11.3", "Ο γενικός τύπος ενός αντικειμένου, που καθορίζει τις αρχικές ιδιότητες και τη συμπεριφορά κάθε αντικειμένου που προέρχεται από αυτή· είναι αφαιρετικό στοιχείο και παράγει απεριόριστο πλήθος δομικά ίδιων αντικειμένων. Π.χ. το σχέδιο ενός μοντέλου αυτοκινήτου είναι η κλάση και κάθε όχημα που κατασκευάζεται με βάση αυτό είναι αντικείμενο· ακόμη και με τις ίδιες τιμές ιδιοτήτων, τα οχήματα είναι διαφορετικές οντότητες."], ["11.93", "Γιατί ομαδοποιούμε τα αντικείμενα σε κλάσεις; Από πού μπορούν να προκύψουν τα ονόματα των κλάσεων;", "11.3", "Για οικονομία στην ανάπτυξη των προγραμμάτων: το πρόγραμμα γίνεται απλούστερο και κομψότερο και μπορεί να εκφράσει οποιαδήποτε ανάλογη ιστορία. Τα ονόματα των κλάσεων προκύπτουν συχνά από τους ρόλους των αντικειμένων (Πελάτης, Ανθοπώλης κ.λπ.)."], ["11.94", "Τι είναι η κληρονομικότητα; Τι περιλαμβάνει η κλάση-πρόγονος και τι οι κλάσεις-απόγονοι;", "11.4", "Η δυνατότητα δημιουργίας ιεραρχιών αντικειμένων: μια κλάση περιγράφει κάτι γενικά και μέσω αυτής ορίζονται υποκλάσεις, οι οποίες κληρονομούν και μπορούν να χρησιμοποιήσουν όλες τις ιδιότητες και μεθόδους της υπερκλάσης. Η κλάση-πρόγονος περιλαμβάνει τις κοινές ιδιότητες και μεθόδους, ενώ οι κλάσεις-απόγονοι εμφανίζουν μόνο τις διαφορετικές τους. Στο διάγραμμα αποτυπώνεται με το σύμβολο γενίκευσης."], ["11.95", "Ποιος κανόνας μάς βοηθά να ελέγξουμε αν μια κλάση είναι έγκυρη υποκλάση μιας άλλης; Δώσε ένα έγκυρο και ένα μη έγκυρο ζεύγος.", "11.4", "Ο κανόνας «είναι ένα» (is_a): μια κλάση Α μπορεί να είναι έγκυρη υποκλάση της Β, αν έχει νόημα να πούμε «ένα Α είναι ένα Β». Έγκυρο: Νόμισμα – Ευρώ. Μη έγκυρο: Τράπεζα – Λογαριασμός (η τράπεζα έχει λογαριασμούς)."], ["11.96", "Τι είναι ο πολυμορφισμός; Πώς αποφασίζεται ποια μέθοδος θα εκτελεστεί όταν καλείται μια πολυμορφική λειτουργία; Δώσε δύο παραδείγματα.", "11.5", "Η ιδιότητα με την οποία μια λειτουργία υλοποιείται με πολλούς διαφορετικούς τρόπους: μέθοδοι με κοινό όνομα και τον ίδιο βασικό σκοπό, αλλά διαφορετική υλοποίηση. Το πρόγραμμα αποφασίζει ποια μέθοδος θα ενεργοποιηθεί με βάση την κλάση του αντικειμένου στο οποίο απευθύνεται. Π.χ. ΥπολογισμόςΕμβαδού() στα γεωμετρικά σχήματα, ΉχοςΖώου() στη φάρμα, ο τελεστής «+»."]], "DEVN": "11.97"};</script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/ς/g,'σ').replace(/[^a-zα-ω0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const score={};const mk=(k,n)=>score[k]={n,a:{}};
+const upd=k=>{const s=score[k];const done=Object.keys(s.a).length,ok=Object.values(s.a).filter(Boolean).length;$('#sc-'+k).textContent=done?`${ok} σωστές από ${done} / ${s.n}`:''};
+const fb=(el,ok,html)=>{el.className='fb show '+(ok?'ok':'bad');el.innerHTML=`<strong>${ok?'Σωστά!':'Όχι ακριβώς.'}</strong> ${html}`};
+const L='ΑΒΓΔΕΣΖ';
+
+// Σ/Λ
+mk('sl',D.SL.length);
+const drawSL=()=>{score.sl.a={};upd('sl');$('#slList').innerHTML=D.SL.map((q,i)=>`<div class="card" data-i="${i}"><div class="num">${q[0]}</div><p class="q">${q[1]}</p><div class="row"><button data-v="1" aria-label="Σωστό">Σ</button><button data-v="0" aria-label="Λάθος">Λ</button></div><div class="fb" aria-live="polite"></div></div>`).join('')};
+drawSL();$('#slReset').onclick=drawSL;
+$('#slList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const c=b.closest('.card'),i=+c.dataset.i,q=D.SL[i],ok=+b.dataset.v===q[2];
+c.querySelectorAll('.row button').forEach(x=>{x.disabled=true;if(+x.dataset.v===q[2])x.classList.add('ok')});if(!ok)b.classList.add('bad');
+fb(c.querySelector('.fb'),ok,`Η πρόταση είναι ${q[2]?'Σωστή':'Λάθος'}. ${q[3]}`);score.sl.a[i]=ok;upd('sl')});
+
+// ΠΕ
+mk('pe',D.PE.length+2);
+$('#peList').innerHTML=D.PE.map((q,i)=>`<div class="card" data-i="${i}"><div class="num">${q[0]}</div><div><p class="q">${q[1]}</p>${q[5]?`<ol class="steps">${q[5].map(s=>`<li>${s}</li>`).join('')}</ol>`:''}</div><div class="opts">${q[2].map((o,j)=>`<button data-j="${j}">${L[j]}. ${o}</button>`).join('')}</div><div class="fb" aria-live="polite"></div></div>`).join('');
+$('#peList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const c=b.closest('.card'),i=+c.dataset.i,q=D.PE[i],ok=+b.dataset.j===q[3];
+c.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(+x.dataset.j===q[3])x.classList.add('ok')});if(!ok)b.classList.add('bad');
+fb(c.querySelector('.fb'),ok,`Σωστό είναι το ${L[q[3]]}. ${q[4]}`);score.pe.a[i]=ok;upd('pe')});
+$('#ordN').textContent=D.ORDN;
+const shufN=a=>{let b;do{b=shuffle(a)}while(b.join()===a.join());return b};
+const drawOne=(box,k)=>{box.querySelector('.order').innerHTML=shufN(D.ORD[k][1]).map(w=>`<button data-w="${w}">${w}</button>`).join('');box.querySelector('.picked').innerHTML='';box.querySelector('.fb').className='fb'};
+$('#ordList').innerHTML=D.ORD.map((o,k)=>`<div data-k="${k}" style="margin-top:10px"><div class="ui" style="font-weight:600">${o[0]}</div><div class="order" style="margin-left:0"></div><div class="order picked" style="margin-left:0"></div><div class="fb" style="margin-left:0"></div></div>`).join('');
+$$('#ordList [data-k]').forEach((b,k)=>drawOne(b,k));
+$('#ordList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const box=b.closest('[data-k]'),k=+box.dataset.k,p=box.querySelector('.picked');
+if(b.dataset.again){drawOne(box,k);return}
+b.disabled=true;b.style.opacity=.35;p.insertAdjacentHTML('beforeend',(p.children.length?'<span class="arrow">→</span>':'')+`<span class="slot">${b.dataset.w}</span>`);
+const got=[...p.querySelectorAll('.slot')].map(s=>s.textContent);if(got.length===D.ORD[k][1].length){const ok=got.join()===D.ORD[k][1].join();
+fb(box.querySelector('.fb'),ok,`Σωστή σειρά: ${D.ORD[k][1].join(' → ')}. <button data-again="1" style="margin-top:6px;display:block">Ξανά</button>`);score.pe.a['o'+k]=ok;upd('pe')}});
+
+// Αντιστοίχιση
+mk('match',D.MATCH.length);
+$('#mList').innerHTML=D.MATCH.map((m,i)=>`<div class="card" data-i="${i}"><div class="num">${m[0]}</div><p class="q">${m[1]}</p>${m[2].map((a,j)=>`<div class="match-row"><b>${j+1}. ${a}</b><select aria-label="Ταίρι για ${a}"><option value="">— διάλεξε —</option>${m[3].map((b,t)=>`<option value="${t}">${L[t]}. ${b}</option>`).join('')}</select></div>`).join('')}<div class="row" style="grid-column:1/-1"><button class="chk">Έλεγχος</button><button class="show">Δείξε τη λύση</button></div><div class="fb" style="grid-column:1/-1"></div></div>`).join('');
+$('#mList').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const i=+c.dataset.i,m=D.MATCH[i],sels=[...c.querySelectorAll('select')];
+if(e.target.closest('.show')){sels.forEach((s,j)=>{s.value=m[4][j];s.className='ok'});c.querySelector('.fb').className='fb';return}
+if(!e.target.closest('.chk'))return;
+if(sels.some(s=>s.value==='')){const f=c.querySelector('.fb');f.className='fb show bad';f.innerHTML='<strong>Συμπλήρωσε πρώτα όλες τις αντιστοιχίσεις.</strong>';return}
+let ok=0;sels.forEach((s,j)=>{const g=+s.value===m[4][j];s.className=g?'ok':'bad';ok+=g});const all=ok===sels.length;
+fb(c.querySelector('.fb'),all,all?'Όλες οι αντιστοιχίσεις είναι σωστές.':`${ok} από ${sels.length} σωστές. Διόρθωσε τις κόκκινες.`);score.match.a[i]=all;upd('match')});
+$('#mList').addEventListener('change',e=>{if(e.target.matches('select'))e.target.className=''});
+
+// Κενά
+mk('kena',D.K.length);
+$('#kList').innerHTML=D.K.map((q,i)=>{let n=0;const t=q[1].replace(/___/g,()=>`<input type="text" aria-label="Κενό ${++n}" data-n="${n-1}" autocomplete="off" spellcheck="false">`);return `<div class="card" data-i="${i}"><div class="num">${q[0]}</div><p class="q">${t}</p><div class="row"><button class="chk">Έλεγχος</button><button class="show">Δείξε την απάντηση</button></div><div class="fb" aria-live="polite"></div></div>`}).join('');
+const kCheck=(c,reveal)=>{const i=+c.dataset.i,q=D.K[i],ins=[...c.querySelectorAll('input')];const f=c.querySelector('.fb');
+if(!reveal&&ins.some(x=>!x.value.trim())){f.className='fb show bad';f.innerHTML='<strong>Γράψε πρώτα μια απάντηση σε κάθε κενό.</strong>';return}
+let all=true;ins.forEach(inp=>{const ok=q[2][+inp.dataset.n].includes(norm(inp.value));all=all&&ok;inp.className=ok?'ok':'bad'});
+const ans=q[2].map(a=>D.PRETTY[a[0]]||a[0]).join(' · ');
+if(reveal){f.className='fb show ok';f.innerHTML=`<strong>Απάντηση:</strong> ${ans}`;return}
+fb(f,all,all?'':'Ξαναδοκίμασε ή πάτησε «Δείξε την απάντηση».');score.kena.a[i]=all;upd('kena')};
+$('#kList').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;if(e.target.closest('.chk'))kCheck(c,false);if(e.target.closest('.show'))kCheck(c,true)});
+$('#kList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))kCheck(e.target.closest('.card'),false)});
+$('#kList').addEventListener('input',e=>{if(e.target.matches('input'))e.target.className=''});
+
+// Σταυρόλεξο
+mk('cw',1);
+{const C=D.CW,sol={},num={},wordsAt={};let dir='A',cur=null;
+C.words.forEach((w,wi)=>{num[w.r+','+w.c]=w.n;[...w.w].forEach((ch,i)=>{const k=(w.d=='D'?w.r+i:w.r)+','+(w.d=='A'?w.c+i:w.c);sol[k]=ch;(wordsAt[k]=wordsAt[k]||[]).push(wi)})});
+const g=$('#cwGrid');g.style.gridTemplateColumns=`repeat(${C.w},var(--cs))`;
+let h='';for(let r=0;r<C.h;r++)for(let c=0;c<C.w;c++){const k=r+','+c;h+=sol[k]?`<div class="f" data-k="${k}">${num[k]?`<i>${num[k]}</i>`:''}<input maxlength="2" aria-label="Γραμμή ${r+1}, στήλη ${c+1}"></div>`:'<div></div>'}
+g.innerHTML=h;
+const cl=d=>C.words.map((w,wi)=>w.d==d?`<p data-wi="${wi}"><b>${w.n}.</b> ${w.q} (${w.w.length})</p>`:'').join('');
+$('#cwClues').innerHTML=`<h3>Οριζόντια</h3>${cl('A')}<h3 style="margin-top:12px">Κάθετα</h3>${cl('D')}`;
+const cell=(r,c)=>g.querySelector(`[data-k="${r},${c}"] input`);
+const up=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace('Σ','Σ');
+const hl=k=>{$$('#cwClues p').forEach(p=>p.classList.remove('on'));const ws=wordsAt[k]||[];const w=ws.find(x=>C.words[x].d==dir)??ws[0];if(w!==undefined){$(`#cwClues p[data-wi="${w}"]`).classList.add('on');if(C.words[w].d!=dir&&ws.length==1)dir=C.words[w].d}};
+g.addEventListener('focusin',e=>{const f=e.target.closest('.f');if(f){cur=f.dataset.k;hl(cur)}});
+g.addEventListener('input',e=>{const t=e.target;t.value=up(t.value).slice(-1);t.parentNode.classList.remove('ok','bad');if(!t.value)return;
+const[r,c]=t.parentNode.dataset.k.split(',').map(Number);let nx=dir=='A'?cell(r,c+1):cell(r+1,c);if(!nx){const od=dir=='A'?'D':'A';const n2=od=='A'?cell(r,c+1):cell(r+1,c);if(n2){dir=od;nx=n2}}if(nx)nx.focus()});
+g.addEventListener('keydown',e=>{const t=e.target;if(!t.closest('.f'))return;const[r,c]=t.parentNode.dataset.k.split(',').map(Number);
+const m={ArrowRight:[0,1,'A'],ArrowLeft:[0,-1,'A'],ArrowDown:[1,0,'D'],ArrowUp:[-1,0,'D']}[e.key];
+if(m){e.preventDefault();dir=m[2];const x=cell(r+m[0],c+m[1]);if(x)x.focus();else hl(t.parentNode.dataset.k)}
+if(e.key=='Backspace'&&!t.value){const x=dir=='A'?cell(r,c-1):cell(r-1,c);if(x){e.preventDefault();x.value='';x.focus()}}});
+$('#cwClues').addEventListener('click',e=>{const p=e.target.closest('p[data-wi]');if(!p)return;const w=C.words[+p.dataset.wi];dir=w.d;cell(w.r,w.c).focus()});
+const each=f=>$$('#cwGrid .f').forEach(x=>f(x,x.querySelector('input'),sol[x.dataset.k]));
+$('#cwCheck').onclick=()=>{let ok=0,tot=0,empty=0;each((x,i,s)=>{tot++;x.classList.remove('ok','bad');if(!i.value){empty++;return}if(i.value==s){ok++;x.classList.add('ok')}else x.classList.add('bad')});
+$('#cwMsg').textContent=empty==tot?'Συμπλήρωσε πρώτα κάποια γράμματα.':ok==tot?'Μπράβο! Το σταυρόλεξο είναι σωστό.':`${ok} από ${tot} γράμματα σωστά.`;if(empty<tot){score.cw.a[0]=ok==tot;upd('cw')}};
+$('#cwShow').onclick=()=>{each((x,i,s)=>{i.value=s;x.classList.remove('bad');x.classList.add('ok')});$('#cwMsg').textContent=''};
+$('#cwClear').onclick=()=>{each((x,i)=>{i.value='';x.classList.remove('ok','bad')});$('#cwMsg').textContent=''};
+}
+
+// Θεωρία
+$('#thList').innerHTML=D.TH.map(t=>`<details class="th"><summary><span class="num">${t[0]}</span><span>${t[1]}</span><span class="ref">§ ${t[2]}</span></summary><p>${t[3]}</p></details>`).join('');
+
+// ---------- Κατηγορίες
+{
+const KI=D.KAT.flatMap((s,i)=>s[4].map((it,j)=>[i,j]));mk('kat',KI.length);
+$('#katList').innerHTML=D.KAT.map((s,i)=>`<div class="card"><div class="num">${s[0]}</div><p class="scen" style="font-style:normal;color:var(--ink)">${s[1]}</p>${s[4].map((it,j)=>`<div class="kat-row" data-k="${i}-${j}"><span>${it[0]}</span><div style="display:flex;gap:8px">${s[3].map((lab,v)=>`<button data-v="${v}">${lab}</button>`).join('')}</div><div class="why"></div></div>`).join('')}</div>`).join('');
+$('#katList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const r=b.closest('.kat-row'),[i,j]=r.dataset.k.split('-').map(Number),it=D.KAT[i][4][j],ok=+b.dataset.v===it[1];
+r.querySelectorAll('button').forEach(x=>{x.disabled=true;if(+x.dataset.v===it[1])x.classList.add('ok')});if(!ok)b.classList.add('bad');
+const w=r.querySelector('.why');w.className='why show';w.innerHTML=`<strong style="color:var(--${ok?'ok':'bad'})">${ok?'Σωστά.':'Όχι.'}</strong> ${D.KAT[i][3][it[1]]}: ${it[2]}`;score.kat.a[r.dataset.k]=ok;upd('kat')});
+}
+
+
+const KWR=/\b(ΠΡΟΓΡΑΜΜΑ|ΜΕΤΑΒΛΗΤΕΣ|ΣΤΑΘΕΡΕΣ|ΑΚΕΡΑΙΕΣ|ΠΡΑΓΜΑΤΙΚΕΣ|ΑΡΧΗ|ΓΡΑΨΕ|ΔΙΑΒΑΣΕ|ΑΝ|ΤΟΤΕ|ΑΛΛΙΩΣ_ΑΝ|ΑΛΛΙΩΣ|ΤΕΛΟΣ_ΑΝ|ΟΣΟ|ΕΠΑΝΑΛΑΒΕ|ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ|ΓΙΑ|ΑΠΟ|ΜΕΧΡΙ|ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ|ΜΕΧΡΙΣ_ΟΤΟΥ|ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ|ΣΥΝΑΡΤΗΣΗ|ΤΕΛΟΣ_ΣΥΝΑΡΤΗΣΗΣ|ΑΚΕΡΑΙΑ|ΠΡΑΓΜΑΤΙΚΗ|ΚΑΙ|Ή|DIV|MOD)(?![\wΑ-Ωα-ωά-ώ])/g;
+const hl=l=>{const m=l.match(/^(\s*)(.*)$/);const parts=m[2].split(/('[^']*')/);return m[1]+parts.map(p=>p.startsWith("'")?`<span style="color:var(--bad)">${p}</span>`:p.startsWith('!')?`<span style="color:var(--mute);font-style:italic">${p}</span>`:p.replace(KWR,'<span class="kw">$1</span>')).join('')};
+const lines=src=>src.split('\n');
+const num=s=>{s=String(s).trim().replace(/−/g,'-').replace(',','.');return s===''||isNaN(+s)?NaN:+s};
+
+// ---------- Δοκιμαστική εκτέλεση
+{
+mk('calc',D.CALC.length);
+$('#calcList').innerHTML=D.CALC.map((c,i)=>`<div class="card" data-i="${i}"><div class="num">${c[0]}</div><p class="q">${c[1]}</p>${c[4]?`<div class="code" style="grid-column:1/-1">${lines(c[4]).map((l,k)=>`<div><i>${k+1}</i>${hl(l)}</div>`).join('')}</div>`:''}<div class="calc">${c[2].map((r,j)=>`<div class="calc-row"><span>${r[0]}</span><input type="text" inputmode="decimal" data-j="${j}" autocomplete="off" aria-label="${r[0]}"></div>`).join('')}</div><div class="row"><button class="chk">Έλεγχος</button><button class="show">Δείξε τη λύση</button></div><div class="fb" aria-live="polite"></div></div>`).join('');
+$('#calcList').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const it=D.CALC[+c.dataset.i],ins=[...c.querySelectorAll('input')],f=c.querySelector('.fb');
+ if(e.target.closest('.show')){ins.forEach((x,j)=>{x.value=String(it[2][j][1]).replace('-','−');x.className='ok'});f.className='fb show ok';f.innerHTML='<strong>Λύση:</strong> '+it[3];return}
+ if(!e.target.closest('.chk'))return;
+ if(ins.some(x=>!x.value.trim())){f.className='fb show bad';f.innerHTML='<strong>Συμπλήρωσε πρώτα όλα τα κουτάκια.</strong>';return}
+ let all=true;ins.forEach((x,j)=>{const ok=Math.abs(num(x.value)-it[2][j][1])<1e-9;all=all&&ok;x.className=ok?'ok':'bad'});
+ fb(f,all,all?it[3]:'Διόρθωσε τα κόκκινα κουτάκια ή πάτησε «Δείξε τη λύση».');score.calc.a[c.dataset.i]=all;upd('calc')});
+$('#calcList').addEventListener('input',e=>{if(e.target.matches('input'))e.target.className=''});
+}
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// ---------- Εργαστήριο αντικειμένων (φάρμα)
+{
+const PROPS=['Όνομα','Ράτσα','Μέγεθος','Ηλικία','Χρώμα'];
+const CL={'Σκύλος':{e:'🐕',s:'Γαβ!',f:'γαβ.mp4',d:['Ρεξ','Λαμπραντόρ','Μεγάλο','3','Μαύρο']},'Γάτα':{e:'🐈',s:'Νιάου!',f:'νιάου.mp4',d:['Ζιζή','Περσική','Μικρό','2','Γκρι']}};
+const EXTRA=[['Αγελάδα',{e:'🐄',s:'Μουουού!',f:'μου.mp4',d:['Μαργαρίτα','Χολστάιν','Πολύ μεγάλο','5','Ασπρόμαυρο']}],['Πάπια',{e:'🦆',s:'Πα-πα-πα!',f:'πα.mp4',d:['Ντόναλντ','Πεκίνου','Μικρό','1','Άσπρο']}]];
+const SIZES=['Πολύ μικρό','Μικρό','Μεσαίο','Μεγάλο','Πολύ μεγάλο'];
+let cur='Σκύλος',objs=[],id=0;
+const diag=()=>{$('#lDiag').innerHTML=`<div class="uml"><b>Κατοικίδιο Ζώο</b><div>${PROPS.join(':<br>')}:</div><div>ΉχοςΖώου()</div></div><div class="tri"></div><div class="kids">${Object.keys(CL).map(k=>`<div class="uml ${k===cur?'on':''}"><b>${CL[k].e} ${k}</b><div>ΉχοςΖώου()</div></div>`).join('')}</div>`};
+const form=()=>{const d=CL[cur].d;$('#lForm').innerHTML=`<div class="inh">Ιδιότητες που κληρονομεί από την κλάση «Κατοικίδιο Ζώο»</div>`+PROPS.map((p,i)=>`<label for="lp${i}">${p}</label>`+(p==='Μέγεθος'?`<select id="lp${i}">${SIZES.map(s=>`<option ${s===d[i]?'selected':''}>${s}</option>`).join('')}</select>`:`<input type="${p==='Ηλικία'?'number':'text'}" id="lp${i}" value="${d[i]}" autocomplete="off" ${p==='Ηλικία'?'min="0" max="40"':''}>`)).join('')};
+const tabs=()=>{$('#lCls').innerHTML=Object.keys(CL).map(k=>`<button data-c="${k}" aria-pressed="${k===cur}">${CL[k].e} ${k}</button>`).join('')};
+const draw=()=>{$('#lObjs').innerHTML=objs.map(o=>`<div class="obj" data-id="${o.id}"><div class="bubble">${CL[o.c].s}</div><div class="h"><span class="e">${CL[o.c].e}</span><b>${esc(o.v.Όνομα)}</b> : ${o.c}<small>#${o.id}</small></div><div class="p">${PROPS.map(p=>`<span>${p}:</span> ${esc(o.v[p])}`).join('<br>')}<i>κληρονομημένες από «Κατοικίδιο Ζώο»</i></div><div class="m"><button class="snd">ΉχοςΖώου()</button><button class="del" aria-label="Διαγραφή">✕</button></div></div>`).join('')};
+const log=(h)=>{const L=$('#lLog');L.insertAdjacentHTML('beforeend',`<div>${h}</div>`);L.scrollTop=L.scrollHeight};
+const sound=o=>{const el=$(`#lObjs [data-id="${o.id}"] .bubble`);if(!el)return;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1300);
+ log(`${esc(o.v.Όνομα)} <i>(${o.c})</i>.ΉχοςΖώου() → <b>ΚΑΛΕΣΕ ΑναπαραγωγήΉχου("${CL[o.c].f}")</b>`)};
+$('#lCls').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.c;tabs();form();diag()};
+$('#lNew').onclick=()=>{const v={};PROPS.forEach((p,i)=>v[p]=$('#lp'+i).value.trim());
+ if(!v.Όνομα){$('#lMsg').textContent='Δώσε πρώτα τιμή στην ιδιότητα «Όνομα».';return}
+ const o={id:++id,c:cur,v};const twin=objs.find(x=>x.c===o.c&&PROPS.every(p=>x.v[p]===v[p]));objs.push(o);draw();
+ $('#lMsg').innerHTML=twin?`Τα αντικείμενα <b>#${twin.id}</b> και <b>#${o.id}</b> έχουν <b>ίδιες τιμές</b> σε όλες τις ιδιότητες, αλλά είναι <b>διαφορετικά αντικείμενα</b>, με δική τους ταυτότητα, όπως δύο ίδια αυτοκίνητα που βγήκαν από το ίδιο εργοστάσιο.`:`Δημιουργήθηκε το αντικείμενο <b>${esc(v.Όνομα)}</b> της κλάσης <b>${cur}</b>. Από την ίδια κλάση μπορείς να φτιάξεις όσα αντικείμενα θέλεις.`;
+ log(`νέο αντικείμενο #${o.id}: ${esc(v.Όνομα)} : <i>${cur}</i>`)};
+$('#lAdd').onclick=()=>{const x=EXTRA.shift();if(!x){$('#lMsg').textContent='Δεν υπάρχουν άλλες έτοιμες υποκλάσεις.';$('#lAdd').disabled=true;return}
+ CL[x[0]]=x[1];cur=x[0];tabs();form();diag();if(!EXTRA.length)$('#lAdd').disabled=true;
+ $('#lMsg').innerHTML=`Πρόσθεσες την υποκλάση <b>${x[0]}</b>. Κληρονομεί όλες τις ιδιότητες του «Κατοικίδιου Ζώου»· γράψαμε μόνο τη δική της υλοποίηση της <code>ΉχοςΖώου()</code>. Τα υπόλοιπα αντικείμενα δεν άλλαξαν καθόλου!`};
+$('#lAll').onclick=()=>{if(!objs.length){$('#lMsg').textContent='Φτιάξε πρώτα μερικά αντικείμενα.';return}
+ log('— μήνυμα ΉχοςΖώου() σε όλα τα αντικείμενα —');objs.forEach((o,k)=>setTimeout(()=>sound(o),k*280));
+ const n=new Set(objs.map(o=>o.c)).size;$('#lMsg').innerHTML=`Ίδιο μήνυμα σε ${objs.length} αντικείμενα· εκτελέστηκαν <b>${n}</b> διαφορετικές υλοποιήσεις, μία για κάθε κλάση. Αυτός είναι ο <b>πολυμορφισμός</b>: η μέθοδος που τρέχει εξαρτάται από την κλάση του αντικειμένου.`};
+$('#lClear').onclick=()=>{objs=[];draw();$('#lLog').innerHTML='';$('#lMsg').textContent=''};
+$('#lObjs').onclick=e=>{const c=e.target.closest('.obj');if(!c)return;const o=objs.find(x=>x.id===+c.dataset.id);
+ if(e.target.closest('.snd'))sound(o);if(e.target.closest('.del')){objs=objs.filter(x=>x!==o);draw();log(`το αντικείμενο #${o.id} διαγράφηκε`)}};
+tabs();form();diag();
+}
+// ---------- Γεωμετρικά σχήματα (πολυμορφισμός)
+{
+const SH={'Τρίγωνο':{p:[['Βάση',6],['Ύψος',4]],f:'Εμ ← Βάση * Ύψος / 2',a:v=>v.Βάση*v.Ύψος/2,x:v=>`${v.Βάση} * ${v.Ύψος} / 2`},
+ 'Παραλληλόγραμμο':{p:[['Ύψος',3],['Πλάτος',5]],f:'Εμ ← Ύψος * Πλάτος',a:v=>v.Ύψος*v.Πλάτος,x:v=>`${v.Ύψος} * ${v.Πλάτος}`},
+ 'Κύκλος':{p:[['Ακτίνα',2]],f:'Εμ ← π * Ακτίνα * Ακτίνα',a:v=>3.14*v.Ακτίνα*v.Ακτίνα,x:v=>`3.14 * ${v.Ακτίνα} * ${v.Ακτίνα}`}};
+const COL={'πράσινο':'#6cc04a','κίτρινο':'#f5d34f','μπλε':'#5b8def','ροζ':'#f472b6','γκρι':'#a3a9b6'};
+let cur='Τρίγωνο',objs=[],id=0;
+const r2=x=>Math.round(x*100)/100;
+const nextX=()=>{const r=objs.reduce((m,o)=>Math.max(m,o.v.X+(o.c==='Τρίγωνο'?o.v.Βάση:o.c==='Παραλληλόγραμμο'?o.v.Πλάτος:o.v.Ακτίνα)),0);let x=r?r+1:1;if(cur==='Κύκλος')x+=2;return x>21?1+(objs.length%4)*5:x};
+const tabs=()=>{$('#sCls').innerHTML=Object.keys(SH).map(k=>`<button data-c="${k}" aria-pressed="${k===cur}">${k}</button>`).join('')};
+const form=()=>{const s=SH[cur];$('#sForm').innerHTML=s.p.map(([p,d])=>`<label for="sp_${p}">${p}</label><input type="number" id="sp_${p}" value="${d}" min="0.5" max="12" step="0.5">`).join('')
+ +`<div class="inh">Κληρονομούνται από την κλάση «Γεωμετρικό Σχήμα»</div><label for="sX">Σημείο Χ</label><input type="number" id="sX" value="${nextX()}" min="0" max="23" step="0.5"><label for="sY">Σημείο Υ</label><input type="number" id="sY" value="${cur==='Κύκλος'?3:1}" min="0" max="13" step="0.5"><label for="sC">Χρώμα</label><select id="sC">${Object.keys(COL).map((c,i)=>`<option ${i===objs.length%5?'selected':''}>${c}</option>`).join('')}</select>`;
+ $('#sUml').innerHTML=`<b>${cur} <small style="font-weight:600;color:var(--mute)">υποκλάση του Γεωμετρικού Σχήματος</small></b><div>${s.p.map(x=>x[0]).join(':<br>')}:<br><span style="color:var(--mute)">+ Σημείο Χ, Σημείο Υ, Χρώμα (κληρονομούνται)</span></div><div>ΥπολογισμόςΕμβαδού()<br><span style="font:13px 'JetBrains Mono',monospace">${s.f}</span><br><span style="color:var(--mute);font-weight:600">+ ΑλλαγήΧρώματος() (κληρονομείται)</span></div>`};
+const draw=()=>{const H=14;$('#sCan').innerHTML=Array.from({length:25},(_,i)=>`<path d="M${i} 0V14" stroke="currentColor" stroke-opacity=".08" stroke-width=".04"/>`).join('')+Array.from({length:15},(_,i)=>`<path d="M0 ${i}H24" stroke="currentColor" stroke-opacity=".08" stroke-width=".04"/>`).join('')
+ +objs.map(o=>{const v=o.v,c=COL[o.col],x=v.X,y=H-v.Y;let s='';
+  if(o.c==='Τρίγωνο')s=`<path d="M${x} ${y}h${v.Βάση}l${-v.Βάση/2} ${-v.Ύψος}z"`;else if(o.c==='Παραλληλόγραμμο')s=`<rect x="${x}" y="${y-v.Ύψος}" width="${v.Πλάτος}" height="${v.Ύψος}"`;else s=`<circle cx="${x}" cy="${y}" r="${v.Ακτίνα}"`;
+  return s+` fill="${c}" fill-opacity=".85" stroke="#1b2333" stroke-width=".08"/><text x="${o.c==='Κύκλος'?x:x+.2}" y="${o.c==='Κύκλος'?y+.25:y-.25}" font-size=".7" font-family="Commissioner" font-weight="800" fill="#1b2333" ${o.c==='Κύκλος'?'text-anchor="middle"':''}>#${o.id}</text>`}).join('')};
+const res=(show)=>{if(!objs.length){$('#sRes').innerHTML='';return}const ar=objs.map(o=>r2(SH[o.c].a(o.v))),mx=Math.max(...ar);
+ $('#sRes').innerHTML=objs.map((o,k)=>`<div class="${show&&ar[k]===mx?'max':''}" data-id="${o.id}"><span><b style="font-size:15px">#${o.id}</b> ${o.c} · ${o.col}</span><span>${show?`<code>${SH[o.c].f}</code> = ${SH[o.c].x(o.v)}`:'<span style="color:var(--mute)">—</span>'}</span><span>${show?`<b>${ar[k]}</b>`:''} <button class="col" style="min-height:34px;padding:2px 8px;font:600 12.5px 'JetBrains Mono',monospace">ΑλλαγήΧρώματος()</button></span></div>`).join('')};
+$('#sCls').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.c;tabs();form()};
+let shown=false;
+$('#sNew').onclick=()=>{const v={};for(const [p] of SH[cur].p){v[p]=+$('#sp_'+p).value;if(!(v[p]>0)){$('#sMsg').textContent=`Η ιδιότητα «${p}» πρέπει να είναι θετικός αριθμός.`;return}}
+ v.X=+$('#sX').value;v.Y=+$('#sY').value;objs.push({id:++id,c:cur,v,col:$('#sC').value});draw();res(shown);form();
+ $('#sMsg').innerHTML=`Νέο αντικείμενο <b>#${id}</b> της κλάσης <b>${cur}</b>.`};
+$('#sArea').onclick=()=>{if(!objs.length){$('#sMsg').textContent='Σχεδίασε πρώτα μερικά σχήματα.';return}shown=true;res(true);
+ const n=new Set(objs.map(o=>o.c)).size;$('#sMsg').innerHTML=`Ένα μήνυμα, <b>${n}</b> ${n===1?'υλοποίηση':'διαφορετικές υλοποιήσεις'}: κάθε σχήμα εκτέλεσε τον δικό του τύπο. Με ★ το μεγαλύτερο εμβαδόν.`};
+$('#sRes').onclick=e=>{const b=e.target.closest('.col');if(!b)return;const o=objs.find(x=>x.id===+b.closest('[data-id]').dataset.id);const ks=Object.keys(COL);o.col=ks[(ks.indexOf(o.col)+1)%ks.length];draw();res(shown);
+ $('#sMsg').innerHTML=`Το #${o.id} έγινε ${o.col}. Η <code>ΑλλαγήΧρώματος()</code> έχει <b>μία</b> υλοποίηση στην υπερκλάση «Γεωμετρικό Σχήμα», κοινή για όλα τα σχήματα: κληρονομείται.`};
+$('#sClear').onclick=()=>{objs=[];shown=false;draw();res(false);form();$('#sMsg').textContent=''};
+tabs();form();draw();
+}
+// ---------- Είναι ένα;
+{
+const C=['Υπερκλάση → υποκλάση<br><small>«είναι ένα»</small>','Κλάση → αντικείμενο<br><small>συγκεκριμένο στιγμιότυπο</small>','Άλλη σχέση<br><small>«έχει» / «μέρος του»</small>'];
+let Q=[],i=0,ok=0,ans=false;
+const go=()=>{Q=shuffle(D.ISA);i=0;ok=0;show()};
+const show=()=>{ans=false;$('#iFb').className='fb';$('#iProg').style.width=(i/Q.length*100)+'%';$('#sc-isa').textContent=i?`${ok} σωστές από ${i} / ${Q.length}`:'';
+ if(i>=Q.length){$('#iPair').innerHTML=`<span>${ok} / ${Q.length}</span>`;$('#iCh').innerHTML='';fb($('#iFb'),ok>=Q.length*.8,ok===Q.length?'Τέλεια! Ο κανόνας «είναι ένα» δεν έχει μυστικά για σένα.':'Ξαναπαίξε για να τα πετύχεις όλα.');$('#iNext').textContent='Ξανά από την αρχή';return}
+ const q=Q[i];$('#iPair').innerHTML=`<span>${q[0]}</span><i>→</i><span>${q[1]}</span>`;$('#iCh').innerHTML=C.map((c,k)=>`<button data-k="${k}">${c}</button>`).join('');$('#iNext').textContent='Επόμενο ▸';$('#iNext').disabled=true};
+$('#iCh').onclick=e=>{const b=e.target.closest('button');if(!b||ans)return;ans=true;const q=Q[i],k=+b.dataset.k,good=k===q[2];if(good)ok++;
+ $$('#iCh button').forEach(x=>{if(+x.dataset.k===q[2])x.className='ok';else if(x===b)x.className='bad'});fb($('#iFb'),good,q[3]);$('#iNext').disabled=false;i++;$('#sc-isa').textContent=`${ok} σωστές από ${i} / ${Q.length}`};
+$('#iNext').onclick=()=>{if(i>=Q.length&&!ans){go();return}show()};
+go();
+}
+// ---------- Χτίσε την ιεραρχία
+{
+let ti=0,sel={};const done={};
+const T=()=>D.HIER[ti],names=()=>Object.keys(T()[3]).sort((a,b)=>a.localeCompare(b,'el'));
+const tabs=()=>{$('#tTabs').innerHTML=D.HIER.map((t,k)=>`<button data-t="${k}" aria-pressed="${k===ti}">${t[0]} · ${t[1]}</button>`).join('')};
+const view=()=>{const N=names(),kids={};N.forEach(n=>{const p=sel[n]||'';(kids[p]=kids[p]||[]).push(n)});const seen=new Set();
+ const li=n=>{if(seen.has(n))return '';seen.add(n);return `<li><span>${n}</span>${kids[n]?`<ul>${kids[n].map(li).join('')}</ul>`:''}</li>`};
+ let h=`<ul>${(kids['']||[]).map(li).join('')}</ul>`;const lost=N.filter(n=>!seen.has(n));
+ if(lost.length)h+=`<p class="cyc">⚠ Κύκλος: ${lost.join(', ')}. Μια κλάση δεν μπορεί να είναι (έμμεσα) υπερκλάση του εαυτού της.</p>`;$('#tView').innerHTML=h};
+const rows=()=>{const N=names();$('#tSpec').innerHTML=T()[2];
+ $('#tRows').innerHTML=N.map(n=>`<div class="trow"><span>${n}</span><select data-n="${n}" aria-label="Υπερκλάση της κλάσης ${n}"><option value="">— κορυφή —</option>${N.filter(m=>m!==n).map(m=>`<option ${sel[n]===m?'selected':''}>${m}</option>`).join('')}</select></div>`).join('');view();$('#tFb').className='fb'};
+$('#tTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;ti=+b.dataset.t;sel={};tabs();rows()};
+$('#tRows').onchange=e=>{const s=e.target.closest('select');if(!s)return;sel[s.dataset.n]=s.value;s.className='';view()};
+$('#tChk').onclick=()=>{const A=T()[3];let bad=0;$$('#tRows select').forEach(s=>{const g=A[s.dataset.n].includes(s.value);s.className=g?'ok':'bad';if(!g)bad++});
+ fb($('#tFb'),!bad,bad?`${bad} ${bad===1?'κλάση δεν είναι':'κλάσεις δεν είναι'} στη σωστή θέση. Ρώτα: «ένα … είναι ένα …;»`:T()[4]);
+ done[ti]=!bad;const v=Object.values(done);$('#sc-tree').textContent=`${v.filter(Boolean).length} σωστές από ${v.length} / ${D.HIER.length}`};
+$('#tSol').onclick=()=>{const A=T()[3];names().forEach(n=>sel[n]=A[n][0]);rows();$$('#tRows select').forEach(s=>s.className='ok');$('#tFb').className='fb show ok';$('#tFb').innerHTML='<strong>Λύση.</strong> '+T()[4]};
+$('#tReset').onclick=()=>{sel={};rows()};
+tabs();rows();
+}
+// ---------- Ανάλυσε το σενάριο
+{
+const CN={'Α':'Αντικείμενο','Κ':'Κλάση','Ι':'Ιδιότητα','Μ':'Μέθοδος'};
+let si=0,brush='Α',M={};const done={};
+const tabs=()=>{$('#cTabs').innerHTML=D.SCEN.map((s,k)=>`<button data-s="${k}" aria-pressed="${k===si}">${s[0]} · ${s[1]}</button>`).join('')};
+const brushes=()=>{$('#cBr').innerHTML=Object.keys(CN).map(k=>`<button class="b b-${k}" data-b="${k}" aria-pressed="${k===brush}">${CN[k]}</button>`).join('')};
+const text=()=>{$('#cText').innerHTML=D.SCEN[si][2].map((t,k)=>t[1]?`<button class="tok ${M[k]?'b-'+M[k]:''}" data-k="${k}" ${M[k]?`data-m="${M[k]}"`:''}>${t[0]}</button>`:t[0]).join('');$('#cFb').className='fb'};
+$('#cTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;si=+b.dataset.s;M={};tabs();text()};
+$('#cBr').onclick=e=>{const b=e.target.closest('button');if(!b)return;brush=b.dataset.b;brushes()};
+$('#cText').onclick=e=>{const b=e.target.closest('.tok');if(!b)return;const k=+b.dataset.k;M[k]=M[k]===brush?undefined:brush;
+ b.className='tok'+(M[k]?' b-'+M[k]:'');if(M[k])b.dataset.m=M[k];else delete b.dataset.m};
+$('#cChk').onclick=()=>{const T=D.SCEN[si][2];let ok=0,n=0,miss=0;
+ $$('#cText .tok').forEach(b=>{const k=+b.dataset.k,g=M[k]===T[k][1];n++;if(g)ok++;if(!M[k])miss++;b.classList.toggle('ok',g);b.classList.toggle('bad',!g)});
+ fb($('#cFb'),ok===n,ok===n?D.SCEN[si][3]:`${ok} από ${n} σωστά${miss?` · ${miss} δεν έχουν χαρακτηριστεί ακόμη`:''}. Θυμήσου: συγκεκριμένο όνομα → αντικείμενο· γενική έννοια → κλάση· χαρακτηριστικό → ιδιότητα· ενέργεια → μέθοδος.`);
+ done[si]=ok===n;const v=Object.values(done);$('#sc-scen').textContent=`${v.filter(Boolean).length} σωστά από ${v.length} / ${D.SCEN.length}`};
+$('#cSol').onclick=()=>{D.SCEN[si][2].forEach((t,k)=>{if(t[1])M[k]=t[1]});text();$$('#cText .tok').forEach(b=>b.classList.add('ok'));$('#cFb').className='fb show ok';$('#cFb').innerHTML='<strong>Λύση.</strong> '+D.SCEN[si][3]};
+$('#cReset').onclick=()=>{M={};text()};
+tabs();brushes();text();
+}
+
+if(location.hash){const t=document.querySelector(location.hash);if(t)setTimeout(()=>t.scrollIntoView(),50)}
+}
+</script>
+</body>
+</html>
