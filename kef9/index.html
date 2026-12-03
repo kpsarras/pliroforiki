@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Κεφ. 9 · Πίνακες · Εξάσκηση</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700;800&family=Literata:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, encouraging study companion for 17-year-olds before Πανελλαδικές
+   IDEA: the printed workbook page come alive — numbered exercises you can answer and check
+   PICTURE: the problem-decomposition tree the student builds by placing cards
+   COLOUR/TYPE: paper white + ink navy + the book's crimson; Commissioner headings, Literata text
+   LAYOUT: sticky chapter strip, one column of exercise cards, results counter per section */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf7,#13161c);--paper:light-dark(#ffffff,#1b1f27);--ink:light-dark(#1b2333,#e8eaf0);
+--mute:light-dark(#5b6475,#9aa3b5);--line:light-dark(#e3e1da,#2c323d);--red:light-dark(#b3122e,#ff5a6e);
+--redbg:light-dark(#fbe9ec,#3a1820);--ok:light-dark(#11734b,#47d394);--okbg:light-dark(#e4f5ec,#123527);
+--bad:light-dark(#b3122e,#ff7a88);--badbg:light-dark(#fdecee,#3b1a1f);--navy:light-dark(#1f3a68,#9cb8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,serif;overflow-x:clip}
+h1,h2,h3,.ui{font-family:Commissioner,system-ui,sans-serif}
+.strip{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;font:600 14px Commissioner,sans-serif}
+.strip .in{max-width:880px;margin:auto;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;align-items:center}
+.strip a{color:#fff;text-decoration:none;white-space:nowrap;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.14);flex:none}
+.strip a:hover,.strip a:focus-visible{background:rgba(255,255,255,.3);outline:none}
+.strip b{white-space:nowrap;margin-right:6px;flex:none}
+main{max-width:880px;margin:auto;padding:0 16px 80px}
+header{padding:40px 0 16px}
+.kicker{font:600 15px Commissioner,sans-serif;color:var(--red)}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:.2em 0 .3em;text-wrap:balance;font-weight:800}
+.lead{color:var(--mute);max-width:62ch;margin:0}
+section{margin-top:44px}
+h2{font-size:26px;line-height:1.15;margin:0 0 6px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+h2 .score{font:600 15px Commissioner,sans-serif;color:var(--mute);margin-left:auto}
+.hint{color:var(--mute);margin:0 0 16px;font-size:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0;display:grid;grid-template-columns:3.4em 1fr;gap:4px 12px}
+.num{font:700 15px 'JetBrains Mono',monospace;color:var(--red);padding-top:3px}
+.q{margin:0}
+.row{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+button,.ui-btn{font:600 16px Commissioner,sans-serif;min-height:44px;padding:8px 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--navy)}button:focus-visible,input:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+button[disabled]{cursor:default}
+button.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+button.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.fb{grid-column:2;font-size:15.5px;margin-top:8px;padding:10px 12px;border-radius:10px;display:none}
+.fb.show{display:block}.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}
+.fb strong{font-family:Commissioner,sans-serif}
+.opts{grid-column:2;display:grid;gap:8px;margin-top:8px}
+.opts button{text-align:left;font-weight:500}
+.steps{margin:6px 0 0;padding-left:1.3em}
+input[type=text]{font:16px Literata,serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:min(100%,260px)}
+input.ok{border-color:var(--ok);background:var(--okbg)}input.bad{border-color:var(--bad);background:var(--badbg)}
+.order{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.order .slot{font:600 15px Commissioner,sans-serif;padding:8px 12px;border-radius:10px;background:var(--redbg);color:var(--red);min-height:40px;display:flex;align-items:center}
+.order .arrow{color:var(--mute)}
+/* tree */
+.tree-wrap{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.tree{overflow-x:auto;padding-bottom:6px}
+.lvl{display:flex;gap:10px;justify-content:center;margin:0 auto}
+.root{font:800 16px Commissioner,sans-serif;background:var(--red);color:#fff;padding:12px 18px;border-radius:10px;text-align:center;width:max-content;margin:0 auto}
+.branches{display:grid;grid-template-columns:repeat(3,minmax(190px,1fr));gap:14px;margin-top:22px;position:relative;min-width:620px}
+.branch{border-top:3px solid var(--red);padding-top:14px;position:relative}
+.branch::before{content:"";position:absolute;top:-25px;left:50%;height:22px;border-left:2px solid var(--line)}
+.bhead{font:700 15px Commissioner,sans-serif;text-align:center;background:var(--redbg);color:var(--red);border-radius:10px;padding:8px}
+.drop{margin-top:10px;min-height:120px;border:2px dashed var(--line);border-radius:10px;padding:8px;display:grid;gap:6px;align-content:start;cursor:pointer}
+.drop.armed{border-color:var(--navy);background:light-dark(#eef3fc,#1a2335)}
+.chip{font:500 14px/1.35 Commissioner,sans-serif;text-align:left;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);min-height:44px}
+.chip.sel{border-color:var(--navy);box-shadow:0 0 0 3px light-dark(#cfdcf5,#2a3c66)}
+.chip.ok{border-color:var(--ok);background:var(--okbg)}.chip.bad{border-color:var(--bad);background:var(--badbg)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pool .chip{max-width:280px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.msg{font:600 15px Commissioner,sans-serif;color:var(--mute)}
+/* stages */
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stage{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;text-align:left;font:inherit;color:inherit;min-height:44px}
+.stage h3{margin:0 0 4px;font-size:19px;color:var(--red)}
+.stage p{margin:0;font-size:15.5px;color:var(--mute)}
+.stage[aria-expanded=true]{border-color:var(--red)}
+.gp{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:var(--navy);color:light-dark(#fff,#0f1420);border-radius:16px;padding:22px}
+.gp a{display:inline-block;margin-top:10px;font:700 16px Commissioner,sans-serif;background:light-dark(#fff,#0f1420);color:var(--navy);padding:12px 18px;border-radius:10px;text-decoration:none}
+.gp .logo{font:700 30px 'JetBrains Mono',monospace;width:72px;height:72px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.15)}
+footer{margin-top:56px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:600px){.card{grid-template-columns:1fr}.row,.fb,.opts,.order{grid-column:1}.stages{grid-template-columns:1fr}.gp{grid-template-columns:1fr}}
+
+.match-row{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.match-row:first-of-type{border-top:none}
+.match-row b{font-family:Commissioner,sans-serif;font-weight:600}
+select{font:15px Literata,serif;min-height:44px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+select.ok{border-color:var(--ok);background:var(--okbg)}select.bad{border-color:var(--bad);background:var(--badbg)}
+.dp-row{grid-column:1/-1;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.dp-row span{flex:1 1 220px}
+.dp-row .why{flex-basis:100%;font-size:15px;color:var(--mute);display:none}
+.dp-row .why.show{display:block}
+.scen{grid-column:1/-1;margin:0 0 4px;color:var(--mute);font-style:italic}
+/* crossword */
+.cw-wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:start}
+.cw{display:grid;gap:0;width:max-content;--cs:30px}
+.cw>*{width:var(--cs);height:var(--cs)}
+.cw .f{position:relative;border:1px solid var(--ink);margin:-.5px;background:var(--paper)}
+.cw .f input{width:100%;height:100%;border:none;background:transparent;text-align:center;font:700 16px Commissioner,sans-serif;color:var(--ink);padding:0;text-transform:uppercase}
+.cw .f input:focus{outline:none;background:light-dark(#dfe8f8,#24345a)}
+.cw .f i{position:absolute;top:1px;left:2px;font:600 10px/1 Commissioner,sans-serif;font-style:normal;color:var(--mute);pointer-events:none}
+.cw .f.ok input{color:var(--ok)}.cw .f.bad input{color:var(--bad)}
+.clues h3{margin:0 0 6px;font-size:17px;color:var(--red)}
+.clues p{margin:0 0 6px;font-size:15.5px}
+.clues p.on{background:light-dark(#eef3fc,#1a2335);border-radius:6px}
+@media(max-width:700px){.cw-wrap{grid-template-columns:1fr}.cw{--cs:min(22px,calc((100vw - 40px)/15))}.cw .f input{font-size:12px}.cw .f i{font-size:7px}}
+details.th{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0}
+details.th summary{cursor:pointer;font-family:Commissioner,sans-serif;font-weight:600;list-style:none;display:flex;gap:10px}
+details.th summary::before{content:"+";color:var(--red);font-weight:800;width:1em}
+details.th[open] summary::before{content:"–"}
+details.th summary .num{flex:none}
+details.th p{margin:10px 0 0;color:var(--ink)}
+.ref{font:600 13px Commissioner,sans-serif;color:var(--navy);margin-left:auto;white-space:nowrap}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.branches.b4{grid-template-columns:repeat(4,minmax(150px,1fr));min-width:640px}
+@media(max-width:600px){.match-row{grid-template-columns:1fr;gap:6px}}
+.home{display:inline-block;margin-top:8px;font:600 15px Commissioner,sans-serif;color:var(--navy)}
+
+:root{--in:light-dark(#475569,#ffb08a);--inbg:light-dark(#eef1f5,#2c1408)}
+.strip{background:#475569}.kicker{color:var(--in)}
+.num{color:var(--in)}
+.act{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.tabs button[aria-pressed=true]{background:#475569;border-color:#475569;color:#fff}
+.root{background:#b3122e}.bhead{background:var(--inbg);color:var(--in)}.branch{border-top-color:var(--in)}
+.sim{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+.code{font:14.5px/1.65 'JetBrains Mono',monospace;background:light-dark(#f6f7fb,#161a24);border:1px solid var(--line);border-left:4px solid var(--in);border-radius:10px;padding:8px 0;overflow-x:auto;font-variant-ligatures:none}
+.code div{padding:0 12px;white-space:pre;border-left:4px solid transparent;margin-left:-4px;transition:background .2s}
+.code div i{display:inline-block;width:2em;color:var(--mute);font-style:normal;user-select:none}
+.code div.cur{background:light-dark(#fbd9c6,#4a2008);border-left-color:var(--in)}
+.code div.err{background:var(--badbg);border-left-color:var(--bad)}
+.code div.done{background:light-dark(#f0f9f4,#122a20)}
+.code div.skip{opacity:.4}
+.code .kw{color:var(--in);font-weight:700}
+.screen{font:14.5px/1.6 'JetBrains Mono',monospace;background:#16212f;color:#dce8f5;border-radius:10px;min-height:150px;padding:0 0 10px;overflow:hidden}
+.screen .bar2{font:600 12px Commissioner,sans-serif;color:#7f8ea3;background:#223146;padding:6px 12px;margin-bottom:8px}
+.screen div.l{padding:0 12px;white-space:pre-wrap}
+.screen .in{color:#7ee2b8}.screen .er{color:#ff8a98}.screen .ok{color:#7ee2b8}.screen .info{color:#9fb0c6;font-family:Commissioner,sans-serif;font-size:14px}
+.stage-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.stage-row span{font:600 13px Commissioner,sans-serif;padding:6px 10px;border-radius:8px;background:var(--inbg);color:var(--mute)}
+.stage-row span.on{background:var(--in);color:#fff}.stage-row span.bad{background:var(--bad);color:#fff}.stage-row span.okk{background:var(--ok);color:#fff}
+.vars{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.vars span{font:700 15px 'JetBrains Mono',monospace;background:var(--inbg);color:var(--in);padding:6px 12px;border-radius:8px;min-width:70px;text-align:center}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g2 h3{font-size:16px;margin:0 0 6px}
+.out{font:700 16px Commissioner,sans-serif;margin-top:8px;min-height:24px}
+.kat-row{grid-column:1/-1;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.kat-row span{flex:1 1 220px}.kat-row code{font:14px 'JetBrains Mono',monospace;background:var(--inbg);padding:1px 5px;border-radius:5px}
+.kat-row .why{flex-basis:100%;font-size:15px;color:var(--mute);display:none}.kat-row .why.show{display:block}
+.calc-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)}
+.calc-row:first-child{border-top:none}.calc-row span{flex:1 1 200px}.calc-row input{width:110px!important}.calc{grid-column:1/-1}
+details.gx{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0}
+details.gx summary{cursor:pointer;font-family:Commissioner,sans-serif;font-weight:600;display:flex;gap:10px;list-style:none}
+details.gx summary::before{content:"+";color:var(--in);font-weight:800;width:1em}details.gx[open] summary::before{content:"–"}
+details.gx .why{margin:10px 0;font-size:15.5px}
+@media(max-width:700px){.sim,.g2{grid-template-columns:1fr}.code,.screen{font-size:13px}}
+
+.code div.bp i{color:#fff;background:var(--bad);border-radius:50%;font-weight:700;text-align:center;width:1.5em;margin-right:.5em}
+.code.dbg div i{cursor:pointer}
+.code.pick div{cursor:pointer}.code.pick div:hover{background:light-dark(#f1f6e8,#1f2a14)}
+.code.pick div.hit{background:var(--okbg);border-left-color:var(--ok)}.code.pick div.miss{background:var(--badbg);border-left-color:var(--bad)}
+.code mark{background:#fde68a;color:inherit;border-radius:3px;padding:0 2px}
+.vars span.ch{background:#fde68a;color:#3f3a00}
+.expect{font:600 14px Commissioner,sans-serif;color:var(--mute);margin-top:8px}
+.expect b{color:var(--ink)}
+.bbgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.bbox{background:#1b2333;color:#fff;border-radius:12px;padding:12px;min-height:110px;font-family:Commissioner,sans-serif;position:relative;transition:background .3s}
+.bbox h3{margin:0 0 6px;font-size:16px;color:#fff}.bbox .o{font-size:14.5px;min-height:40px;color:#d6dde8}
+.bbox.found{background:var(--bad)}.bbox.found::after{content:"🐞 bug!";position:absolute;top:10px;right:12px;font-weight:800}
+.bbox .why{font-size:13.5px;margin-top:6px;color:#ffe0e5}
+.bbox.ok .o{color:#a7f3c9}
+.bbin{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}.bbin input{width:110px!important}
+.nline{position:relative;height:64px;margin:16px 6px 4px}
+.nline .ax{position:absolute;left:0;right:0;top:26px;height:3px;background:var(--line)}
+.nline .seg{position:absolute;top:22px;height:11px;border-radius:6px;opacity:.55}
+.nline .pt{position:absolute;top:18px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:3px solid var(--in);background:var(--paper)}
+.nline .pt.bad{border-color:var(--bad);background:var(--bad)}
+.nline .lab{position:absolute;top:40px;transform:translateX(-50%);font:700 12px 'JetBrains Mono',monospace;color:var(--mute)}
+.spec{background:var(--inbg);border-radius:12px;padding:12px 16px;font-size:15.5px}
+.sen table{border-collapse:collapse;width:100%;font-size:14.5px;margin-top:10px}
+.sen th{background:var(--in);color:#fff;font:600 13px Commissioner,sans-serif;padding:6px 8px;text-align:left}
+.sen td{border-bottom:1px solid var(--line);padding:6px 8px}
+.sen td.m{color:var(--bad);font-weight:700}
+@media(max-width:700px){.bbgrid{grid-template-columns:1fr 1fr}#cwGrid{--cs:min(22px,calc((100vw - 80px)/17))}}
+
+.frames{display:grid;gap:10px}
+.frame{border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--paper);transition:opacity .2s}
+.frame h3{margin:0 0 6px;font:700 14px Commissioner,sans-serif;color:var(--mute)}
+.frame.top{border-color:var(--in)}.frame.top h3{color:var(--in)}
+.frame.idle{opacity:.45}
+.frame .vars{margin-top:0}
+.stk{display:flex;flex-direction:column-reverse;gap:4px;border:3px solid var(--mute);border-top:none;border-radius:0 0 8px 8px;min-height:90px;width:120px;padding:6px;justify-content:flex-start}
+.stk span{font:700 13px 'JetBrains Mono',monospace;background:var(--in);color:#fff;border-radius:6px;padding:4px 6px;text-align:center}
+.stkw{display:flex;gap:14px;align-items:flex-end;margin-top:10px}.stkw small{font:600 13px Commissioner,sans-serif;color:var(--mute);max-width:200px}
+.fd{display:grid;gap:12px;justify-items:center;text-align:center}
+.fd .task{font:700 21px Commissioner,sans-serif;min-height:64px;display:flex;align-items:center;justify-content:center;max-width:620px}
+.fd .btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.fd .btns button{font-size:17px;padding:12px 26px}
+.fd .stat{font:600 14px Commissioner,sans-serif;color:var(--mute)}
+.sol pre,.given pre{font:13.5px/1.55 'JetBrains Mono',monospace;background:light-dark(#f6f7fb,#161a24);border:1px solid var(--line);border-left:4px solid var(--in);border-radius:10px;padding:10px 12px;white-space:pre;overflow:auto;margin:8px 0}
+.sol{display:none}.sol.show{display:block}
+.sol .note{font-size:15px;margin:6px 0 0}
+.outl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.outl span{font:700 13px 'JetBrains Mono',monospace;background:#16212f;color:#dce8f5;border-radius:6px;padding:3px 8px}
+@media(max-width:700px){.fd .task{font-size:18px}}
+
+.wfig svg{max-width:100%;height:auto;display:block;margin:10px auto}.wfig .figrow{display:grid;gap:8px}.wfig figcaption{text-align:center}
+:root{--c:light-dark(#475569,#a9b6c8);--cbg:light-dark(#eef1f5,#1f2630);--hl:light-dark(#fff1c2,#4a3d12)}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px}
+button.primary{background:var(--c);border-color:var(--c);color:light-dark(#fff,#1b0d05)}
+.ck input{width:9em;padding:4px 8px;font:14px 'JetBrains Mono',monospace;min-height:36px}
+.ck .blank{display:inline-flex;gap:4px;align-items:center}
+.ck .blank i{font:700 12px Commissioner,sans-serif;color:var(--c);font-style:normal}
+.ck input.ok{border-color:var(--ok);background:var(--okbg)}.ck input.bad{border-color:var(--bad);background:var(--badbg)}
+.figsol svg{max-width:100%;height:auto;display:block;margin:8px auto;max-height:560px}
+.q svg{display:block;max-width:100%;height:auto;margin:10px auto}
+.secsub{font:700 18px Commissioner,sans-serif;color:var(--c);margin:26px 0 4px}
+.dif{color:#d08a00;font-size:11px;letter-spacing:1px;display:block;font-family:system-ui,sans-serif;font-weight:400}
+.ds{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:10px}
+.ctl input{width:120px;padding:6px 10px;font:18px 'JetBrains Mono',monospace}
+.stackbox{display:grid;grid-template-columns:2.2em 70px auto;gap:0;align-items:center;justify-content:center}
+.stackbox .ix{font:600 13px Commissioner;color:var(--mute);text-align:right;padding-right:8px}
+.stackbox .cell{height:34px;border:1.5px solid var(--line);border-top:0;display:grid;place-items:center;font:700 18px 'JetBrains Mono';background:var(--bg)}
+.stackbox .cell.first{border-top:1.5px solid var(--line)}
+.stackbox .cell.on{background:var(--cbg);border-color:var(--c)}
+.stackbox .ptr{font:700 14px Commissioner;color:var(--c);padding-left:10px;white-space:nowrap}
+.qrow{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:0;margin-top:22px}
+.qrow div{height:44px;border:1.5px solid var(--line);border-left:0;display:grid;place-items:center;font:700 17px 'JetBrains Mono';background:var(--bg);position:relative}
+.qrow div:first-child{border-left:1.5px solid var(--line)}
+.qrow div.on{background:var(--cbg)}
+.qrow div i{position:absolute;top:-20px;font:600 12px Commissioner;color:var(--mute);font-style:normal}
+.qptr{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));font:700 13px Commissioner;color:var(--c);text-align:center;min-height:40px}
+.log{font:15px/1.5 'JetBrains Mono',monospace;background:#16212f;color:#dce8f5;border-radius:12px;padding:10px 14px;min-height:110px;max-height:180px;overflow:auto}
+.log .w{color:#ff9d9d}.log .ok{color:#7ee2b8}
+.bars{display:flex;gap:6px;align-items:flex-end;height:200px;margin:12px 0 4px}
+.bars div{flex:1;background:var(--cbg);border:1.5px solid var(--c);border-radius:6px 6px 0 0;display:flex;align-items:flex-start;justify-content:center;font:700 15px 'JetBrains Mono';padding-top:4px;transition:height .25s,background .2s}
+.bars div.cmp{background:#ffe9a8;border-color:#b45309}.bars div.sw{background:#f8c9cf;border-color:var(--red)}.bars div.done{background:var(--okbg);border-color:var(--ok)}
+.idx{display:flex;gap:6px}.idx span{flex:1;text-align:center;font:600 12px Commissioner;color:var(--mute)}
+.stat{display:flex;gap:16px;flex-wrap:wrap;font:600 15px Commissioner;margin-top:8px}.stat b{color:var(--c)}
+.arr{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px;margin-top:20px}
+.arr div{height:42px;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:6px;font:700 15px 'JetBrains Mono';position:relative;background:var(--bg)}
+.arr div i{position:absolute;top:-18px;font:600 11px Commissioner;color:var(--mute);font-style:normal}
+.arr div.out{opacity:.3}.arr div.m{background:#ffe9a8;border-color:#b45309}.arr div.f{background:var(--okbg);border-color:var(--ok)}
+.lmr{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px;font:700 12px Commissioner;color:var(--c);text-align:center;min-height:18px}
+.treefig{position:relative;min-height:300px}.treefig svg{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:760px){.ds{grid-template-columns:1fr}.arr div,.qrow div{font-size:13px}}
+.q pre.pc{font:13px/1.45 'JetBrains Mono',monospace;background:var(--cbg);padding:8px 10px;border-radius:8px;overflow:auto}</style>
+</head>
+<body>
+<nav class="strip" aria-label="Ενότητες"><div class="in"><b>Κεφ. 9</b><a href="#sl">Σωστό–Λάθος</a><a href="#pe">Πολλαπλής</a><a href="#match">Αντιστοίχιση</a><a href="#kat">Κατηγορίες</a><a href="#kena">Κενά</a><a href="#trace">Πίνακες τιμών</a><a href="#prog">Προγράμματα</a><a href="#cw">Σταυρόλεξο</a><a href="#theory">Θεωρία</a><a href="#dev">Ανάπτυξης</a></div></nav>
+<main>
+<header>
+<div class="kicker">Πληροφορική Γ΄ Λυκείου · Κεφάλαιο 9</div>
+<h1>Πίνακες · εξάσκηση</h1>
+<p class="lead">Μονοδιάστατοι και δισδιάστατοι πίνακες, πότε χρειάζονται, και οι τυπικές επεξεργασίες τους. Όλες οι ασκήσεις του βιβλίου, με αυτόματη διόρθωση ή ενδεικτικές λύσεις. Οι αριθμοί και τα αστέρια δυσκολίας είναι ίδια με του βιβλίου.</p>
+<a class="home" href="../">← Όλα τα κεφάλαια</a>
+</header>
+<section id="sl"><h2>Σωστό – Λάθος <span class="score" id="sc-sl"></span></h2><p class="hint">Διάλεξε Σ ή Λ για κάθε πρόταση.</p><div id="slList"></div><div class="bar"><button id="slReset">Ξεκίνα από την αρχή</button></div></section>
+<section id="pe"><h2>Πολλαπλής επιλογής <span class="score" id="sc-pe"></span></h2><div id="peList"></div>
+<div class="card"><div class="num" id="ordN"></div><div><p class="q">Βάλε στη σωστή σειρά, πατώντας τα κουτάκια ένα-ένα.</p></div><div id="ordList" style="grid-column:1/-1"></div></div></section>
+<section id="match"><h2>Αντιστοίχιση <span class="score" id="sc-match"></span></h2><p class="hint">Για κάθε στοιχείο της στήλης Α διάλεξε το ταίρι του και πάτησε «Έλεγχος».</p><div id="mList"></div></section>
+<section id="kat"><h2>Κατηγορίες <span class="score" id="sc-kat"></span></h2><p class="hint">Διάλεξε την κατηγορία κάθε περίπτωσης.</p><div id="katList"></div></section>
+<section id="kena"><h2>Συμπλήρωση κενών <span class="score" id="sc-kena"></span></h2><p class="hint">Γράψε τη λέξη που λείπει και πάτησε «Έλεγχος». Οι τόνοι και τα κεφαλαία δεν μετράνε.</p><div id="kList"></div></section>
+<section id="trace"><h2>Πίνακες τιμών · Τι θα εμφανιστεί;</h2><p class="hint">Εκτέλεσε το πρόγραμμα στο τετράδιο, με πίνακα τιμών, και μετά δες την οθόνη και την εξήγηση. Οι οθόνες προέκυψαν από εκτέλεση σε διερμηνευτή της ΓΛΩΣΣΑΣ.</p><div id="trList"></div></section>
+<section id="prog"><h2>Προγράμματα</h2><p class="hint">Γράψε πρώτα τη λύση σου στο τετράδιο (ή στο GlossaPlus) και μετά άνοιξε την ενδεικτική λύση. Όλες οι λύσεις έχουν δοκιμαστεί σε διερμηνευτή της ΓΛΩΣΣΑΣ.</p><div id="progList"></div></section>
+<section id="cw"><h2>Σταυρόλεξο <span class="score" id="sc-cw"></span></h2><p class="hint">Πάτησε σε ένα κουτάκι και γράψε. Με τα βελάκια αλλάζεις κατεύθυνση· με ένα πάτημα σε έναν ορισμό πηγαίνεις στη λέξη του.</p>
+<div class="tree-wrap"><div class="cw-wrap"><div class="cw" id="cwGrid"></div><div class="clues" id="cwClues"></div></div>
+<div class="bar"><button id="cwCheck">Έλεγχος</button><button id="cwShow">Λύση</button><button id="cwClear">Καθάρισμα</button><span class="msg" id="cwMsg" aria-live="polite"></span></div></div></section>
+<section id="theory"><h2>Ερωτήσεις θεωρίας</h2><p class="hint">Απάντησε πρώτα μόνος σου (προφορικά ή στο τετράδιο) και μετά άνοιξε την ενδεικτική απάντηση.</p><div id="thList"></div></section>
+<section id="dev"><h2>Ερωτήσεις ανάπτυξης</h2><div id="devList"></div></section>
+<section id="glossaplus"><div class="gp"><div class="logo">Γ+</div><div><strong class="ui" style="font-size:19px">GlossaPlus</strong><br>Ένα σύγχρονο προγραμματιστικό περιβάλλον για τη ΓΛΩΣΣΑ: συντάκτης, έλεγχος λαθών και εκτέλεση, απευθείας στον browser. Δοκίμασε εκεί τα προγράμματα του κεφαλαίου.<br><a href="https://kpsarras.github.io/glossaplus/">Άνοιξε το GlossaPlus</a></div></div></section>
+<footer>Δημιουργός: Κωνσταντίνος Ψαρράς · Πληροφορική Γ΄ Λυκείου 2026–2027</footer>
+</main>
+
+<script>const D={"SL": [["9.1", "Η δήλωση των πινάκων που χρησιμοποιούνται σε ένα πρόγραμμα είναι υποχρεωτική.", 1, "Όπως όλων των μεταβλητών."], ["9.2", "Η χρήση πινάκων απαιτεί τη δέσμευση περισσότερων θέσεων μνήμης από ό,τι το ίδιο πρόγραμμα χωρίς πίνακες.", 1, "Κάθε πίνακας δεσμεύει πολλές θέσεις από την αρχή."], ["9.3", "Σε ένα μεγάλο και σύνθετο πρόγραμμα, η άσκοπη χρήση μεγάλων πινάκων μπορεί να οδηγήσει σε αδυναμία εκτέλεσής του.", 1, "Λόγω της μνήμης που δεσμεύουν."], ["9.4", "Τα στοιχεία ενός πίνακα μπορούν να είναι διαφορετικού τύπου.", 0, "Είναι υποχρεωτικά του ίδιου τύπου."], ["9.5", "Σκοπός της συγχώνευσης δύο ταξινομημένων πινάκων είναι η δημιουργία τρίτου πίνακα με τα στοιχεία τους αταξινόμητα.", 0, "Ο νέος πίνακας είναι κι αυτός ταξινομημένος."], ["9.6", "Πίνακας είναι ένα σύνολο αντικειμένων ίδιου τύπου που αναφέρονται με κοινό όνομα.", 1, "Ορισμός."], ["9.7", "Η αναφορά σε ένα στοιχείο πίνακα γίνεται με το όνομα του πίνακα και έναν δείκτη.", 1, "Π.χ. Α[3]."], ["9.8", "Ο δείκτης ενός πίνακα πρέπει να ονομάζεται i.", 0, "Μπορεί να έχει οποιοδήποτε έγκυρο όνομα."], ["9.9", "Το όνομα ενός πίνακα καθορίζει μια ομάδα διαδοχικών θέσεων μνήμης.", 1, ""], ["9.10", "Η επεξεργασία των στοιχείων ενός πίνακα γίνεται συνήθως με τη δομή ΓΙΑ.", 1, "Το πλήθος των στοιχείων είναι γνωστό."], ["9.11", "Οι πίνακες είναι δυναμικές δομές δεδομένων.", 0, "Είναι στατικές: το μέγεθός τους δεν αλλάζει."], ["9.12", "Το μέγεθος ενός πίνακα μπορεί να αυξηθεί κατά την εκτέλεση του προγράμματος.", 0, "Παραμένει σταθερό."], ["9.13", "Πρέπει να χρησιμοποιούμε πίνακα όταν τα δεδομένα πρέπει να διατηρούνται στη μνήμη μέχρι το τέλος της εκτέλεσης.", 1, "Π.χ. για δεύτερη επεξεργασία."], ["9.14", "Για τον υπολογισμό του αθροίσματος 100 αριθμών που διαβάζονται είναι απαραίτητος ένας πίνακας.", 0, "Αρκεί μία μεταβλητή-αθροιστής."], ["9.15", "Ένας δισδιάστατος πίνακας 5 × 8 έχει 13 στοιχεία.", 0, "Έχει 5 · 8 = 40."], ["9.16", "Στον δισδιάστατο πίνακα Β[i, j] ο πρώτος δείκτης δείχνει τη γραμμή.", 1, "Και ο δεύτερος τη στήλη."], ["9.17", "Τα περισσότερα προβλήματα αντιμετωπίζονται με μονοδιάστατους ή δισδιάστατους πίνακες.", 1, ""], ["9.18", "Αν ένας πίνακας είναι ταξινομημένος, το μέγιστο στοιχείο του βρίσκεται σε ένα από τα δύο άκρα.", 1, "Στο τελευταίο (αύξουσα) ή στο πρώτο (φθίνουσα)."], ["9.19", "Η φυσαλίδα είναι η πιο αποδοτική μέθοδος ταξινόμησης.", 0, "Είναι από τις απλούστερες, όχι η πιο αποδοτική."], ["9.20", "Η επιλογή της κατάλληλης μεθόδου ταξινόμησης εξαρτάται από το πλήθος των στοιχείων και την αρχική τους διάταξη.", 1, ""], ["9.21", "Η σειριακή αναζήτηση χρησιμοποιείται υποχρεωτικά σε πίνακες που δεν είναι ταξινομημένοι.", 1, ""], ["9.22", "Η δυαδική αναζήτηση μπορεί να εφαρμοστεί σε οποιονδήποτε πίνακα.", 0, "Μόνο σε ταξινομημένους."], ["9.23", "Η σειριακή αναζήτηση είναι πιο αποδοτική από τη δυαδική.", 0, "Η δυαδική είναι σαφώς αποδοτικότερη."], ["9.24", "Η αναφορά στο στοιχείο Α[11] ενός πίνακα που δηλώθηκε ως Α[10] προκαλεί λάθος.", 1, "Υπέρβαση των ορίων."], ["9.25", "Πίνακες που έχουν τα στοιχεία τους σε μία στήλη ή μία γραμμή καλούνται μονοδιάστατοι.", 1, ""], ["9.26", "Η εντολή ΔΙΑΒΑΣΕ Α διαβάζει όλα τα στοιχεία του πίνακα Α.", 0, "Τα στοιχεία διαβάζονται ένα-ένα, με βρόχο: ΔΙΑΒΑΣΕ Α[i]."]], "PE": [["9.27", "Ποια δήλωση είναι σωστή για πίνακα 30 πραγματικών αριθμών;", ["ΠΡΑΓΜΑΤΙΚΕΣ: Π(30)", "ΠΡΑΓΜΑΤΙΚΕΣ: Π[30]", "ΠΙΝΑΚΑΣ Π[30]: ΠΡΑΓΜΑΤΙΚΟΣ", "ΠΡΑΓΜΑΤΙΚΕΣ: Π = 30"], 1, ""], ["9.28", "Πόσα στοιχεία έχει ο πίνακας <code>ΑΚΕΡΑΙΕΣ: Β[12, 31]</code>;", ["43", "372", "12", "31"], 1, "12 · 31 = 372."], ["9.29", "Μετά το τμήμα <code>ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5 · Α[i] ← i * i · ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ</code>, η τιμή του Α[4] είναι:", ["4", "8", "16", "25"], 2, ""], ["9.30", "Μετά το τμήμα <code>Α[1] ← 1 · ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 5 · Α[i] ← Α[i - 1] * 2 · ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ</code>, η τιμή του Α[5] είναι:", ["10", "16", "32", "8"], 1, "1, 2, 4, 8, 16."], ["9.31", "Σε ποια περίπτωση είναι απαραίτητος πίνακας;", ["άθροισμα 50 αριθμών", "μέγιστος από 50 αριθμούς", "πόσοι από 50 αριθμούς είναι μεγαλύτεροι από τον μέσο όρο τους", "πλήθος των θετικών από 50 αριθμούς"], 2, "Ο μέσος όρος είναι γνωστός μόνο μετά την ανάγνωση όλων."], ["9.32", "Ποιο τμήμα εμφανίζει τα στοιχεία του Α[20] με αντίστροφη σειρά;", ["ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 20 · ΓΡΑΨΕ Α[i]", "ΓΙΑ i ΑΠΟ 20 ΜΕΧΡΙ 1 · ΓΡΑΨΕ Α[i]", "ΓΙΑ i ΑΠΟ 20 ΜΕΧΡΙ 1 ΜΕ_ΒΗΜΑ -1 · ΓΡΑΨΕ Α[i]", "ΓΡΑΨΕ Α[20..1]"], 2, "Χωρίς αρνητικό βήμα ο βρόχος δεν εκτελείται."], ["9.33", "Ποια επεξεργασία εφαρμόζεται ΜΟΝΟ σε ταξινομημένους πίνακες;", ["σειριακή αναζήτηση", "δυαδική αναζήτηση", "εύρεση μεγίστου", "άθροισμα"], 1, ""], ["9.34", "Για τον πίνακα Β[4, 6], το τμήμα που αθροίζει τα στοιχεία της 3ης γραμμής είναι:", ["ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 6 · σ ← σ + Β[3, j]", "ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 4 · σ ← σ + Β[i, 3]", "ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4 · σ ← σ + Β[3, j]", "σ ← Β[3]"], 0, "Σταθερή η γραμμή 3, η στήλη από 1 έως 6."], ["9.35", "Ο κύριος λόγος για τον οποίο πρέπει να αποφεύγεται η άσκοπη χρήση πινάκων είναι:", ["η ταχύτητα", "η μνήμη που καταναλώνουν", "η δυσκολία σύνταξης", "ότι δεν δέχονται χαρακτήρες"], 1, ""], ["9.36", "Το στοιχείο της 2ης γραμμής και 5ης στήλης του πίνακα Π γράφεται:", ["Π[5, 2]", "Π[2, 5]", "Π[2][5]", "Π(2, 5)"], 1, ""], ["9.37", "Αν ο πίνακας Α[50] είναι ταξινομημένος σε φθίνουσα σειρά, το ελάχιστο στοιχείο είναι:", ["Α[1]", "Α[25]", "Α[50]", "δεν βρίσκεται χωρίς σύγκριση"], 2, ""], ["9.38", "Μετά το τμήμα <code>ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3 · ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3 · Μ[i, j] ← i - j</code>, πόσα στοιχεία του Μ είναι 0;", ["0", "1", "3", "9"], 2, "Τα στοιχεία της κύριας διαγωνίου."], ["9.39", "Ένας πίνακας δηλώνεται ως <code>ΧΑΡΑΚΤΗΡΕΣ: ΟΝ[100]</code>. Ποια εντολή είναι λάθος;", ["ΟΝ[1] ← 'Άννα'", "ΔΙΑΒΑΣΕ ΟΝ[50]", "ΟΝ[100] ← ΟΝ[1]", "ΟΝ[0] ← 'Νίκος'"], 3, "Ο δείκτης 0 είναι εκτός ορίων."], ["9.40", "Η συγχώνευση εφαρμόζεται σε:", ["δύο ή περισσότερους ταξινομημένους πίνακες", "έναν αταξινόμητο πίνακα", "δύο οποιουσδήποτε πίνακες", "δισδιάστατους πίνακες μόνο"], 0, ""]], "ORDN": "9.41", "ORD": [["Τα βήματα για να βρεις πόσοι αριθμοί είναι πάνω από τον μέσο όρο", ["Ανάγνωση στον πίνακα και άθροιση", "Υπολογισμός μέσου όρου", "Δεύτερη προσπέλαση του πίνακα", "Μέτρηση όσων είναι μεγαλύτεροι", "Εμφάνιση αποτελέσματος"]], ["Από την πιο «φτηνή» στην πιο «ακριβή» σε μνήμη δομή", ["Μία μεταβλητή", "Πίνακας Α[100]", "Πίνακας Β[100, 100]", "Πίνακας Γ[100, 100, 100]"]]], "MATCH": [["9.42", "Αντιστοίχισε κάθε τμήμα (στήλη Α) με αυτό που υπολογίζει για τον πίνακα Β[Ν, Μ] (στήλη Β). Ένα στοιχείο της στήλης Β περισσεύει.", ["σ ← σ + Β[i, j] σε διπλό βρόχο", "σ ← σ + Β[2, j], j = 1…Μ", "σ ← σ + Β[i, 3], i = 1…Ν", "σ ← σ + Β[i, i], i = 1…Ν (Ν = Μ)"], ["άθροισμα 3ης στήλης", "άθροισμα όλων των στοιχείων", "άθροισμα κύριας διαγωνίου", "άθροισμα 2ης γραμμής", "άθροισμα 3ης γραμμής"], [1, 3, 0, 2]], ["9.43", "Αντιστοίχισε κάθε επεξεργασία (στήλη Α) με το χαρακτηριστικό της (στήλη Β).", ["Σειριακή αναζήτηση", "Δυαδική αναζήτηση", "Φυσαλίδα", "Συγχώνευση"], ["Ένωση ταξινομημένων πινάκων σε ταξινομημένο", "Απλή, για κάθε πίνακα, αλλά λιγότερο αποτελεσματική", "Μόνο σε ταξινομημένο πίνακα, πολύ αποδοτική", "Ταξινόμηση με ανταλλαγές γειτονικών στοιχείων"], [1, 2, 3, 0]]], "KAT": [["9.44", "Χρειάζεται πίνακας για να λυθεί το πρόβλημα; <b>Ν</b>αι ή <b>Ο</b>χι;", ["Ν", "Ο"], ["Ναι", "Όχι"], [["Μέσος όρος 25 βαθμών", 1, "αρκεί ένας αθροιστής"], ["Εμφάνιση 25 ονομάτων με αντίστροφη σειρά", 0, ""], ["Πόσοι βαθμοί είναι κάτω από τον μέσο όρο", 0, "δεύτερη προσπέλαση"], ["Μέγιστη θερμοκρασία μιας εβδομάδας", 1, ""], ["Ταξινόμηση 100 αριθμών", 0, ""], ["Αναζήτηση ενός ονόματος σε λίστα που δόθηκε νωρίτερα", 0, ""], ["Πλήθος των αρνητικών από 1.000 αριθμούς", 1, ""], ["Ποια ημέρα του μήνα είχε τη μέγιστη θερμοκρασία και ποιες ημέρες ήταν πάνω από 30°", 0, "η δεύτερη ερώτηση χρειάζεται τις τιμές ξανά"]]], ["9.45", "Για τον πίνακα <code>ΑΚΕΡΑΙΕΣ: Α[10]</code>, κάθε αναφορά είναι <b>Ε</b>γκυρη ή <b>Λ</b>άθος (εκτός ορίων ή συντακτικό);", ["Ε", "Λ"], ["Έγκυρη", "Λάθος"], [["Α[10]", 0, ""], ["Α[0]", 1, "εκτός ορίων"], ["Α[5 + 5]", 0, ""], ["Α[11]", 1, "εκτός ορίων"], ["Α[10 / 2]", 1, "πραγματικός δείκτης"], ["Α[10 DIV 3]", 0, "= Α[3]"], ["Α(3)", 1, "αγκύλες, όχι παρενθέσεις"], ["Α[3, 1]", 1, "μία διάσταση"]]]], "K": [["9.46", "Πίνακες που έχουν τα στοιχεία τους σε μία στήλη ή σε μία γραμμή καλούνται ___.", [["μονοδιαστατοι"]]], ["9.47", "Τα στοιχεία των πινάκων καταλαμβάνουν ___ θέσεις μνήμης.", [["διαδοχικες", "συνεχομενες"]]], ["9.48", "Πίνακας είναι ένα σύνολο αντικειμένων ___ τύπου που αναφέρονται με ένα κοινό ___.", [["ιδιου"], ["ονομα"]]], ["9.49", "Η αναφορά σε ένα στοιχείο γίνεται με το όνομα του πίνακα ακολουθούμενο από έναν ___.", [["δεικτη"]]], ["9.50", "Οι πίνακες είναι ___ δομές δεδομένων, αφού το μέγεθός τους παραμένει σταθερό.", [["στατικες"]]], ["9.51", "Η επεξεργασία των στοιχείων ενός πίνακα γίνεται πάντοτε με ___.", [["βροχους", "βροχο", "επαναληψη"]]], ["9.52", "Σε έναν δισδιάστατο πίνακα ο πρώτος δείκτης δείχνει τη ___ και ο δεύτερος τη ___.", [["γραμμη"], ["στηλη"]]], ["9.53", "Η ___ αναζήτηση εφαρμόζεται μόνο σε ταξινομημένους πίνακες.", [["δυαδικη"]]], ["9.54", "Η ένωση δύο ταξινομημένων πινάκων σε έναν ταξινομημένο λέγεται ___.", [["συγχωνευση"]]], ["9.55", "Η ταξινόμηση ___ ανταλλαγής λέγεται και φυσαλίδα.", [["ευθειας"]]], ["9.56", "Ένας πίνακας Γ[3, 4, 5] έχει ___ στοιχεία.", [["60"]]], ["9.57", "Αν ένας πίνακας είναι ταξινομημένος, το μέγιστο και το ελάχιστο βρίσκονται στα δύο ___ στοιχεία του.", [["ακριανα", "ακρα"]]]], "PRETTY": {"μονοδιαστατοι": "μονοδιάστατοι", "διαδοχικες": "διαδοχικές", "ιδιου": "ίδιου", "ονομα": "όνομα", "δεικτη": "δείκτη", "στατικες": "στατικές", "βροχους": "βρόχους", "γραμμη": "γραμμή", "στηλη": "στήλη", "δυαδικη": "δυαδική", "συγχωνευση": "συγχώνευση", "ευθειας": "ευθείας", "60": "60", "ακριανα": "ακριανά"}, "EXPR": [], "TRACE": [["9.58", "Τι θα περιέχει ο πίνακας Α και τι θα εμφανιστεί;", "ΠΡΟΓΡΑΜΜΑ Τ1\nΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: Α[6], i\nΑΡΧΗ\n  Α[1] ← 1\n  Α[2] ← 1\n  ΓΙΑ i ΑΠΟ 3 ΜΕΧΡΙ 6\n    Α[i] ← Α[i - 1] + Α[i - 2]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 6\n    ΓΡΑΨΕ Α[i]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", ["1", "1", "2", "3", "5", "8"], "Κάθε στοιχείο είναι άθροισμα των δύο προηγούμενων (ακολουθία Fibonacci)."], ["9.59", "Τι θα εμφανιστεί;", "ΠΡΟΓΡΑΜΜΑ Τ2\nΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: Α[5], i, τ\nΑΡΧΗ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5\n    Α[i] ← 10 * i\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 2\n    τ ← Α[i]\n    Α[i] ← Α[6 - i]\n    Α[6 - i] ← τ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5\n    ΓΡΑΨΕ Α[i]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", ["50", "40", "30", "20", "10"], "Αντιστρέφεται ο πίνακας: αντιμετατίθεται το Α[i] με το συμμετρικό του Α[6 − i], μόνο για το πρώτο μισό. (Αν ο βρόχος πήγαινε μέχρι το 5, θα γινόταν διπλή αντιστροφή και ο πίνακας θα έμενε ίδιος.)"], ["9.60", "Τι θα εμφανιστεί, αν δοθούν οι τιμές 4, 9, 2, 9, 5;", "ΠΡΟΓΡΑΜΜΑ Τ3\nΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: Α[5], i, μ, θ\nΑΡΧΗ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5\n    ΔΙΑΒΑΣΕ Α[i]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  μ ← Α[1]\n  θ ← 1\n  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 5\n    ΑΝ Α[i] &gt;= μ ΤΟΤΕ\n      μ ← Α[i]\n      θ ← i\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΡΑΨΕ μ, θ\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", ["9 4"], "Με <code>&gt;=</code> κρατιέται η <b>τελευταία</b> θέση του μέγιστου (4)· με <code>&gt;</code> θα κρατιόταν η πρώτη (2)."], ["9.61", "Τι θα εμφανιστεί;", "ΠΡΟΓΡΑΜΜΑ Τ4\nΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: Β[3, 3], i, j, σ\nΑΡΧΗ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3\n    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3\n      Β[i, j] ← i * j\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  σ ← 0\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3\n    σ ← σ + Β[i, 4 - i]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΡΑΨΕ σ, Β[2, 3] + Β[3, 2]\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", ["10 12"], "Άθροισμα της δευτερεύουσας διαγωνίου: 3 + 4 + 3 = 10. Ο πίνακας είναι συμμετρικός: Β[2, 3] = Β[3, 2] = 6."], ["9.62", "Τι θα εμφανιστεί, αν δοθούν οι τιμές 3, 8, 1, 7, 6, 2;", "ΠΡΟΓΡΑΜΜΑ Τ5\nΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: Α[6], Β[6], i, κ\nΑΡΧΗ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 6\n    ΔΙΑΒΑΣΕ Α[i]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  κ ← 0\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 6\n    ΑΝ Α[i] MOD 2 = 0 ΤΟΤΕ\n      κ ← κ + 1\n      Β[κ] ← Α[i]\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ κ\n    ΓΡΑΨΕ Β[i]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", ["8", "6", "2"], "Στον Β αντιγράφονται οι άρτιοι· ο κ μετρά πόσες θέσεις του Β γέμισαν (εδώ 3)."], ["9.63", "Τι θα εμφανιστεί;", "ΠΡΟΓΡΑΜΜΑ Τ6\nΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: Α[5], i, j, τ\nΑΡΧΗ\n  Α[1] ← 5\n  Α[2] ← 3\n  Α[3] ← 8\n  Α[4] ← 1\n  Α[5] ← 4\n  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 3\n    ΓΙΑ j ΑΠΟ 5 ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1\n      ΑΝ Α[j - 1] &gt; Α[j] ΤΟΤΕ\n        τ ← Α[j - 1]\n        Α[j - 1] ← Α[j]\n        Α[j] ← τ\n      ΤΕΛΟΣ_ΑΝ\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5\n    ΓΡΑΨΕ Α[i]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", ["1", "3", "5", "4", "8"], "Δύο μόνο περάσματα της φυσαλίδας: τα δύο μικρότερα (1, 3) πήραν την τελική τους θέση, τα υπόλοιπα όχι ακόμη."]], "BUG": [], "CONV": [], "PROG": [["9.64", "Να γράψεις πρόγραμμα που διαβάζει τις ημερήσιες βροχοπτώσεις (σε mm) των 30 ημερών ενός μήνα σε πίνακα και εμφανίζει: α) τη συνολική βροχόπτωση· β) πόσες ημέρες δεν έβρεξε· γ) τις ημέρες (αριθμό ημέρας) με βροχόπτωση μεγαλύτερη από τον μέσο όρο.", "", "ΠΡΟΓΡΑΜΜΑ Βροχές\nΜΕΤΑΒΛΗΤΕΣ\n  ΠΡΑΓΜΑΤΙΚΕΣ: Β[30], σ, μο\n  ΑΚΕΡΑΙΕΣ: i, ξ\nΑΡΧΗ\n  σ ← 0\n  ξ ← 0\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 30\n    ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ\n      ΔΙΑΒΑΣΕ Β[i]\n    ΜΕΧΡΙΣ_ΟΤΟΥ Β[i] &gt;= 0\n    σ ← σ + Β[i]\n    ΑΝ Β[i] = 0 ΤΟΤΕ\n      ξ ← ξ + 1\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  μο ← σ / 30\n  ΓΡΑΨΕ σ, ξ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 30\n    ΑΝ Β[i] &gt; μο ΤΟΤΕ\n      ΓΡΑΨΕ i\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", "Ο αριθμός της ημέρας είναι ο ίδιος ο δείκτης i. Το (γ) χρειάζεται δεύτερη προσπέλαση, άρα πίνακα."], ["9.65", "Να γράψεις πρόγραμμα που διαβάζει 20 ακέραιους σε πίνακα και δημιουργεί δεύτερο πίνακα, στον οποίο κάθε στοιχείο είναι το άθροισμα όλων των στοιχείων του πρώτου μέχρι και τη θέση του (αθροιστικός πίνακας). Να εμφανίζονται και οι δύο πίνακες.", "", "ΠΡΟΓΡΑΜΜΑ Αθροιστικός\nΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: Α[20], Σ[20], i\nΑΡΧΗ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 20\n    ΔΙΑΒΑΣΕ Α[i]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  Σ[1] ← Α[1]\n  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 20\n    Σ[i] ← Σ[i - 1] + Α[i]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 20\n    ΓΡΑΨΕ Α[i], Σ[i]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", "Κάθε Σ[i] υπολογίζεται από το προηγούμενο Σ[i − 1], χωρίς εσωτερικό βρόχο."], ["9.66", "Ένας πίνακας ΟΝ[25] περιέχει τα ονόματα των μαθητών ενός τμήματος και ο ΒΑΘ[25] τους βαθμούς τους (παράλληλοι πίνακες). Να γράψεις πρόγραμμα που διαβάζει τους πίνακες και εμφανίζει: α) το όνομα του μαθητή με τον μεγαλύτερο βαθμό (θεώρησε ότι είναι μοναδικός)· β) τα ονόματα όσων έχουν βαθμό κάτω από 10.", "", "ΠΡΟΓΡΑΜΜΑ Τμήμα\nΜΕΤΑΒΛΗΤΕΣ\n  ΧΑΡΑΚΤΗΡΕΣ: ΟΝ[25]\n  ΠΡΑΓΜΑΤΙΚΕΣ: ΒΑΘ[25]\n  ΑΚΕΡΑΙΕΣ: i, θ\nΑΡΧΗ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 25\n    ΔΙΑΒΑΣΕ ΟΝ[i], ΒΑΘ[i]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  θ ← 1\n  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 25\n    ΑΝ ΒΑΘ[i] &gt; ΒΑΘ[θ] ΤΟΤΕ\n      θ ← i\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΡΑΨΕ 'Καλύτερος:', ΟΝ[θ]\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 25\n    ΑΝ ΒΑΘ[i] &lt; 10 ΤΟΤΕ\n      ΓΡΑΨΕ ΟΝ[i]\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", "Στους παράλληλους πίνακες η ίδια θέση i αφορά τον ίδιο μαθητή· αρκεί να κρατήσουμε τη <b>θέση</b> του μεγίστου."], ["9.67", "Να γράψεις πρόγραμμα που διαβάζει 50 ακέραιους σε πίνακα και έναν ακέραιο Χ, και εμφανίζει τη θέση της πρώτης εμφάνισης του Χ ή το μήνυμα «Δεν βρέθηκε». Η αναζήτηση να σταματά μόλις βρεθεί η τιμή.", "", "ΠΡΟΓΡΑΜΜΑ Αναζήτηση\nΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: Α[50], i, Χ, θ\n  ΛΟΓΙΚΕΣ: βρ\nΑΡΧΗ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 50\n    ΔΙΑΒΑΣΕ Α[i]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΔΙΑΒΑΣΕ Χ\n  βρ ← ΨΕΥΔΗΣ\n  i ← 1\n  ΟΣΟ i &lt;= 50 ΚΑΙ βρ = ΨΕΥΔΗΣ ΕΠΑΝΑΛΑΒΕ\n    ΑΝ Α[i] = Χ ΤΟΤΕ\n      βρ ← ΑΛΗΘΗΣ\n      θ ← i\n    ΤΕΛΟΣ_ΑΝ\n    i ← i + 1\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΑΝ βρ = ΑΛΗΘΗΣ ΤΟΤΕ\n    ΓΡΑΨΕ 'Θέση:', θ\n  ΑΛΛΙΩΣ\n    ΓΡΑΨΕ 'Δεν βρέθηκε'\n  ΤΕΛΟΣ_ΑΝ\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", "Σειριακή αναζήτηση με «σημαία». Η ΓΙΑ δεν ταιριάζει, γιατί θέλουμε να σταματήσουμε νωρίτερα."], ["9.68", "Να γράψεις πρόγραμμα που διαβάζει 10 ακέραιους σε πίνακα και ελέγχει αν ο πίνακας είναι ταξινομημένος σε αύξουσα σειρά.", "", "ΠΡΟΓΡΑΜΜΑ Ταξινομημένος\nΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: Α[10], i\n  ΛΟΓΙΚΕΣ: ok\nΑΡΧΗ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 10\n    ΔΙΑΒΑΣΕ Α[i]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ok ← ΑΛΗΘΗΣ\n  i ← 1\n  ΟΣΟ i &lt;= 9 ΚΑΙ ok = ΑΛΗΘΗΣ ΕΠΑΝΑΛΑΒΕ\n    ΑΝ Α[i] &gt; Α[i + 1] ΤΟΤΕ\n      ok ← ΨΕΥΔΗΣ\n    ΤΕΛΟΣ_ΑΝ\n    i ← i + 1\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΑΝ ok = ΑΛΗΘΗΣ ΤΟΤΕ\n    ΓΡΑΨΕ 'Ταξινομημένος'\n  ΑΛΛΙΩΣ\n    ΓΡΑΨΕ 'Όχι ταξινομημένος'\n  ΤΕΛΟΣ_ΑΝ\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", "Συγκρίνονται τα <b>διαδοχικά</b> ζεύγη· ο βρόχος πηγαίνει μέχρι το 9, ώστε το Α[i + 1] να μη βγει εκτός ορίων."], ["9.69", "Ένας πίνακας ΠΩΛ[4, 12] περιέχει τις μηνιαίες πωλήσεις (σε €) 4 καταστημάτων για τους 12 μήνες ενός έτους. Να γράψεις πρόγραμμα που διαβάζει τον πίνακα και εμφανίζει: α) τις ετήσιες πωλήσεις κάθε καταστήματος· β) τις συνολικές πωλήσεις κάθε μήνα· γ) τον μήνα με τις μεγαλύτερες συνολικές πωλήσεις.", "", "ΠΡΟΓΡΑΜΜΑ Πωλήσεις\nΜΕΤΑΒΛΗΤΕΣ\n  ΠΡΑΓΜΑΤΙΚΕΣ: ΠΩΛ[4, 12], ΜΗΝ[12], σ\n  ΑΚΕΡΑΙΕΣ: i, j, μ\nΑΡΧΗ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 4\n    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 12\n      ΔΙΑΒΑΣΕ ΠΩΛ[i, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 4\n    σ ← 0\n    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 12\n      σ ← σ + ΠΩΛ[i, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    ΓΡΑΨΕ 'Κατάστημα', i, ':', σ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 12\n    ΜΗΝ[j] ← 0\n    ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 4\n      ΜΗΝ[j] ← ΜΗΝ[j] + ΠΩΛ[i, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    ΓΡΑΨΕ 'Μήνας', j, ':', ΜΗΝ[j]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  μ ← 1\n  ΓΙΑ j ΑΠΟ 2 ΜΕΧΡΙ 12\n    ΑΝ ΜΗΝ[j] &gt; ΜΗΝ[μ] ΤΟΤΕ\n      μ ← j\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΡΑΨΕ 'Καλύτερος μήνας:', μ\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", "Άθροισμα <b>κατά γραμμή</b> (εξωτερικός βρόχος οι γραμμές) για τα καταστήματα και <b>κατά στήλη</b> (εξωτερικός βρόχος οι στήλες) για τους μήνες. Τα αθροίσματα των μηνών κρατιούνται σε πίνακα, γιατί χρειάζονται για το (γ)."], ["9.70", "Να γράψεις πρόγραμμα που διαβάζει τα στοιχεία ενός τετραγωνικού πίνακα Α[5, 5] και εμφανίζει το άθροισμα της κύριας διαγωνίου, το άθροισμα της δευτερεύουσας και το πλήθος των στοιχείων πάνω από την κύρια διαγώνιο που είναι αρνητικά.", "", "ΠΡΟΓΡΑΜΜΑ Διαγώνιοι\nΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: Α[5, 5], i, j, σκ, σδ, πλ\nΑΡΧΗ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5\n    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 5\n      ΔΙΑΒΑΣΕ Α[i, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  σκ ← 0\n  σδ ← 0\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5\n    σκ ← σκ + Α[i, i]\n    σδ ← σδ + Α[i, 6 - i]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  πλ ← 0\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 4\n    ΓΙΑ j ΑΠΟ i + 1 ΜΕΧΡΙ 5\n      ΑΝ Α[i, j] &lt; 0 ΤΟΤΕ\n        πλ ← πλ + 1\n      ΤΕΛΟΣ_ΑΝ\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΡΑΨΕ σκ, σδ, πλ\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", "Οι διαγώνιοι χρειάζονται έναν βρόχο: Α[i, i] και Α[i, Ν + 1 − i]. Πάνω από την κύρια ισχύει j &gt; i, οπότε ο εσωτερικός βρόχος ξεκινά από το i + 1."], ["9.71", "Οι πίνακες Α[10] και Β[10] είναι ταξινομημένοι σε αύξουσα σειρά. Να γράψεις πρόγραμμα που τους διαβάζει και τους συγχωνεύει στον πίνακα Γ[20], που να είναι επίσης ταξινομημένος.", "", "ΠΡΟΓΡΑΜΜΑ Συγχώνευση\nΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: Α[10], Β[10], Γ[20], i, j, κ\nΑΡΧΗ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 10\n    ΔΙΑΒΑΣΕ Α[i]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 10\n    ΔΙΑΒΑΣΕ Β[i]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  i ← 1\n  j ← 1\n  κ ← 0\n  ΟΣΟ i &lt;= 10 ΚΑΙ j &lt;= 10 ΕΠΑΝΑΛΑΒΕ\n    κ ← κ + 1\n    ΑΝ Α[i] &lt;= Β[j] ΤΟΤΕ\n      Γ[κ] ← Α[i]\n      i ← i + 1\n    ΑΛΛΙΩΣ\n      Γ[κ] ← Β[j]\n      j ← j + 1\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΟΣΟ i &lt;= 10 ΕΠΑΝΑΛΑΒΕ\n    κ ← κ + 1\n    Γ[κ] ← Α[i]\n    i ← i + 1\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΟΣΟ j &lt;= 10 ΕΠΑΝΑΛΑΒΕ\n    κ ← κ + 1\n    Γ[κ] ← Β[j]\n    j ← j + 1\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΙΑ κ ΑΠΟ 1 ΜΕΧΡΙ 20\n    ΓΡΑΨΕ Γ[κ]\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", "Σε κάθε βήμα μπαίνει στον Γ το μικρότερο από τα δύο «τρέχοντα» στοιχεία. Όταν τελειώσει ο ένας πίνακας, αντιγράφονται τα υπόλοιπα του άλλου (μόνο ένας από τους δύο τελευταίους βρόχους εκτελείται)."]], "CWN": "9.72", "CW": {"h": 17, "w": 16, "words": [{"n": 1, "r": 0, "c": 9, "d": "A", "w": "ΔΥΑΔΙΚΗ", "q": "Αναζήτηση μόνο σε ταξινομημένο πίνακα"}, {"n": 1, "r": 0, "c": 9, "d": "D", "w": "ΔΙΣΔΙΑΣΤΑΤΟΣ", "q": "Πίνακας με γραμμές και στήλες"}, {"n": 2, "r": 2, "c": 1, "d": "A", "w": "ΤΑΞΙΝΟΜΗΣΗ", "q": "Διάταξη σε αύξουσα ή φθίνουσα σειρά"}, {"n": 3, "r": 4, "c": 8, "d": "A", "w": "ΠΙΝΑΚΑΣ", "q": "Σύνολο στοιχείων ίδιου τύπου με κοινό όνομα"}, {"n": 4, "r": 4, "c": 14, "d": "D", "w": "ΣΤΑΤΙΚΗ", "q": "Δομή σταθερού μεγέθους"}, {"n": 5, "r": 6, "c": 1, "d": "A", "w": "ΣΥΓΧΩΝΕΥΣΗ", "q": "Ένωση ταξινομημένων πινάκων"}, {"n": 5, "r": 6, "c": 1, "d": "D", "w": "ΣΤΟΙΧΕΙΟ", "q": "Κάθε αντικείμενο του πίνακα"}, {"n": 6, "r": 6, "c": 12, "d": "D", "w": "ΦΥΣΑΛΙΔΑ", "q": "Η ταξινόμηση ευθείας ανταλλαγής"}, {"n": 7, "r": 8, "c": 0, "d": "A", "w": "ΜΟΝΟΔΙΑΣΤΑΤΟΣ", "q": "Πίνακας με έναν δείκτη"}, {"n": 8, "r": 8, "c": 4, "d": "D", "w": "ΔΕΙΚΤΗΣ", "q": "Προσδιορίζει ένα στοιχείο του πίνακα"}, {"n": 9, "r": 8, "c": 6, "d": "D", "w": "ΑΝΑΖΗΤΗΣΗ", "q": "Εντοπισμός ενός στοιχείου"}, {"n": 10, "r": 11, "c": 15, "d": "D", "w": "ΜΝΗΜΗ", "q": "Οι πίνακες καταναλώνουν πολλή ___"}, {"n": 11, "r": 13, "c": 10, "d": "A", "w": "ΓΡΑΜΜΗ", "q": "Ο πρώτος δείκτης ενός δισδιάστατου"}, {"n": 12, "r": 14, "c": 4, "d": "A", "w": "ΣΤΗΛΗ", "q": "Ο δεύτερος δείκτης ενός δισδιάστατου"}]}, "TH": [["9.73", "Τι είναι πίνακας; Πώς γίνεται η αναφορά στα στοιχεία του;", "9.1", "Σύνολο αντικειμένων ίδιου τύπου με κοινό όνομα· με το όνομα και δείκτη σε αγκύλες."], ["9.74", "Να αναφέρεις τα γενικά χαρακτηριστικά των πινάκων (τύπος, δήλωση, όνομα, στοιχείο, χρήση).", "9.1", "Ίδιος τύπος· δήλωση τύπου και μεγέθους στις μεταβλητές· το όνομα δείχνει διαδοχικές θέσεις μνήμης· στοιχείο = θέση με δείκτη· επεξεργασία με βρόχους (ΓΙΑ)."], ["9.75", "Ποια είναι τα μειονεκτήματα των πινάκων;", "9.2", "Απαιτούν πολλή μνήμη από την αρχή και περιορίζουν το πρόγραμμα, αφού είναι στατικές δομές σταθερού μεγέθους."], ["9.76", "Πότε πρέπει να χρησιμοποιούμε πίνακες;", "9.2", "Όταν τα δεδομένα πρέπει να διατηρούνται στη μνήμη μέχρι το τέλος της εκτέλεσης και όταν διαχειριζόμαστε πολλά δεδομένα ίδιου τύπου."], ["9.77", "Τι είναι οι πολυδιάστατοι πίνακες; Να δώσεις ένα παράδειγμα δισδιάστατου.", "9.3", "Πίνακες με περισσότερους από έναν δείκτες· π.χ. ΒΑΘ[25, 6]: βαθμοί 25 μαθητών σε 6 μαθήματα."], ["9.78", "Ποιες είναι οι τυπικές επεξεργασίες πινάκων;", "9.4", "Υπολογισμός αθροισμάτων, εύρεση μεγίστου–ελαχίστου, ταξινόμηση, αναζήτηση, συγχώνευση."], ["9.79", "Πώς βρίσκεται το μέγιστο ενός πίνακα όταν είναι και όταν δεν είναι ταξινομημένος;", "9.4", "Αταξινόμητος: σύγκριση ένα προς ένα. Ταξινομημένος: στο ένα άκρο."], ["9.80", "Από τι εξαρτάται η επιλογή του αλγορίθμου ταξινόμησης;", "9.4", "Κυρίως από το πλήθος των στοιχείων και την αρχική τους διάταξη."], ["9.81", "Να συγκρίνεις τη σειριακή με τη δυαδική αναζήτηση.", "9.4", "Σειριακή: απλή, για κάθε πίνακα, λιγότερο αποδοτική. Δυαδική: μόνο σε ταξινομημένους, πολύ αποδοτικότερη."], ["9.82", "Τι είναι η συγχώνευση πινάκων;", "9.4", "Η ένωση δύο ή περισσότερων ταξινομημένων πινάκων σε έναν ταξινομημένο."]], "DEV": [["9.83", "Να εξηγήσεις γιατί για τον υπολογισμό του μέσου όρου 1.000 αριθμών δεν χρειάζεται πίνακας, ενώ για τον υπολογισμό της τυπικής απόκλισης (που απαιτεί τη διαφορά κάθε αριθμού από τον μέσο όρο) χρειάζεται.", "Ο μέσος όρος υπολογίζεται με έναν αθροιστή κατά την ανάγνωση (μία προσπέλαση). Για την απόκλιση πρέπει πρώτα να είναι γνωστός ο μέσος όρος, άρα να ξαναχρησιμοποιηθούν όλοι οι αριθμοί σε δεύτερη προσπέλαση: πρέπει να έχουν αποθηκευτεί σε πίνακα (ή να ξαναδιαβαστούν)."], ["9.84", "Ένα πρόγραμμα κρατά τη θερμοκρασία κάθε ώρας, κάθε ημέρας ενός έτους, για 50 μετεωρολογικούς σταθμούς. α) Να δηλώσεις κατάλληλο πίνακα. β) Πόσα στοιχεία έχει; γ) Πόση μνήμη χρειάζεται, αν κάθε πραγματικός καταλαμβάνει 8 bytes; Τι συμπεραίνεις;", "α) <code>ΠΡΑΓΜΑΤΙΚΕΣ: Θ[50, 365, 24]</code>. β) 50 · 365 · 24 = 438.000 στοιχεία. γ) 438.000 · 8 = 3.504.000 bytes ≈ 3,5 MB. Οι πολυδιάστατοι πίνακες δεσμεύουν γρήγορα μεγάλη μνήμη· χρησιμοποιούνται μόνο όταν είναι πραγματικά απαραίτητοι."], ["9.85", "Να περιγράψεις έναν τρόπο να «διαγράψεις» το στοιχείο της θέσης κ από έναν πίνακα Α[Ν], ώστε τα υπόλοιπα στοιχεία να μείνουν στη σειρά τους χωρίς κενό. Γιατί η λειτουργία αυτή είναι «ακριβή» στους πίνακες, ενώ είναι εύκολη στις λίστες;", "Μετακινούμε κάθε στοιχείο από τη θέση κ + 1 μέχρι τη Ν μία θέση αριστερά (<code>Α[i] ← Α[i + 1]</code>) και μειώνουμε το πλήθος των χρήσιμων στοιχείων κατά 1. Χρειάζονται έως Ν − 1 μετακινήσεις, ενώ σε μια λίστα αλλάζει μόνο ένας δείκτης (Κεφάλαιο 3)."]], "TITLE": "Πίνακες", "CH": 9, "STARS": {"9.1": 1, "9.2": 1, "9.3": 1, "9.4": 1, "9.5": 1, "9.6": 1, "9.7": 1, "9.8": 1, "9.9": 1, "9.10": 1, "9.11": 1, "9.12": 1, "9.13": 1, "9.14": 1, "9.15": 1, "9.16": 1, "9.17": 1, "9.18": 1, "9.19": 1, "9.20": 1, "9.21": 1, "9.22": 1, "9.23": 1, "9.24": 1, "9.25": 1, "9.26": 1, "9.27": 1, "9.28": 1, "9.29": 1, "9.30": 1, "9.31": 1, "9.32": 1, "9.33": 1, "9.34": 1, "9.35": 1, "9.36": 1, "9.37": 1, "9.38": 1, "9.39": 1, "9.40": 1, "9.41": 1, "9.42": 1, "9.43": 1, "9.44": 1, "9.45": 1, "9.46": 1, "9.47": 1, "9.48": 1, "9.49": 1, "9.50": 1, "9.51": 1, "9.52": 1, "9.53": 1, "9.54": 1, "9.55": 1, "9.56": 1, "9.57": 1, "9.58": 1, "9.59": 1, "9.60": 2, "9.61": 2, "9.62": 2, "9.63": 2, "9.64": 2, "9.65": 2, "9.66": 3, "9.67": 3, "9.68": 3, "9.69": 3, "9.70": 3, "9.71": 3, "9.72": 1, "9.73": 1, "9.74": 1, "9.75": 1, "9.76": 1, "9.77": 1, "9.78": 1, "9.79": 1, "9.80": 1, "9.81": 1, "9.82": 1, "9.83": 2, "9.84": 2, "9.85": 2}};</script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/ς/g,'σ').replace(/[^a-zα-ω0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const score={};const mk=(k,n)=>score[k]={n,a:{}};
+const upd=k=>{const s=score[k];const done=Object.keys(s.a).length,ok=Object.values(s.a).filter(Boolean).length;$('#sc-'+k).textContent=done?`${ok} σωστές από ${done} / ${s.n}`:''};
+const fb=(el,ok,html)=>{el.className='fb show '+(ok?'ok':'bad');el.innerHTML=`<strong>${ok?'Σωστά!':'Όχι ακριβώς.'}</strong> ${html}`};
+const L='ΑΒΓΔΕΣΖ';
+
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+const KWR=/(^|[^\wΑ-Ωα-ωά-ώΆ-Ώ])(ΠΡΟΓΡΑΜΜΑ|ΜΕΤΑΒΛΗΤΕΣ|ΣΤΑΘΕΡΕΣ|ΑΚΕΡΑΙΕΣ|ΠΡΑΓΜΑΤΙΚΕΣ|ΧΑΡΑΚΤΗΡΕΣ|ΛΟΓΙΚΕΣ|ΑΡΧΗ|ΓΡΑΨΕ|ΔΙΑΒΑΣΕ|ΑΝ|ΤΟΤΕ|ΑΛΛΙΩΣ_ΑΝ|ΑΛΛΙΩΣ|ΤΕΛΟΣ_ΑΝ|ΟΣΟ|ΕΠΑΝΑΛΑΒΕ|ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ|ΓΙΑ|ΑΠΟ|ΜΕΧΡΙ|ΜΕ_ΒΗΜΑ|ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ|ΜΕΧΡΙΣ_ΟΤΟΥ|ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ|ΣΥΝΑΡΤΗΣΗ|ΤΕΛΟΣ_ΣΥΝΑΡΤΗΣΗΣ|ΔΙΑΔΙΚΑΣΙΑ|ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ|ΚΑΛΕΣΕ|ΑΚΕΡΑΙΑ|ΠΡΑΓΜΑΤΙΚΗ|ΧΑΡΑΚΤΗΡΑΣ|ΛΟΓΙΚΗ|ΕΠΙΛΕΞΕ|ΠΕΡΙΠΤΩΣΗ|ΤΕΛΟΣ_ΕΠΙΛΟΓΩΝ|ΚΑΙ|Ή|ΟΧΙ|DIV|MOD|ΑΛΗΘΗΣ|ΨΕΥΔΗΣ)(?![\wΑ-Ωα-ωά-ώΆ-Ώ])/g;
+const hl=l=>{const m=l.match(/^(\s*)(.*)$/);const parts=m[2].split(/('[^']*')/);return m[1]+parts.map(p=>p.startsWith("'")?`<span style="color:var(--bad)">${p}</span>`:p.startsWith('!')?`<span style="color:var(--mute);font-style:italic">${p}</span>`:p.replace(KWR,'$1<span class="kw">$2</span>')).join('')};
+const num=s=>{s=String(s).trim().replace(/−/g,'-').replace(',','.');return s===''||isNaN(+s)?NaN:+s};
+const pre=src=>`<pre>${src.split('\n').map(hl).join('\n')}</pre>`;
+
+// ---------- Λύσεις κώδικα
+const mkSol=(list,data)=>{
+$(list).innerHTML=data.map((c,i)=>`<div class="card" data-i="${i}"><div class="num">${c[0]}</div><p class="q">${c[1]}</p>${c[2]?`<div class="given" style="grid-column:1/-1">${pre(c[2])}</div>`:''}<div class="row"><button class="show">Δείξε την ενδεικτική λύση</button></div><div class="sol" style="grid-column:1/-1">${c[4]?`<p class="note">${c[4]}</p>`:''}${c[3].split('\n\n').map(pre).join('')}</div></div>`).join('');
+$(list).addEventListener('click',e=>{const b=e.target.closest('.show');if(!b)return;const s=b.closest('.card').querySelector('.sol');s.classList.toggle('show');b.textContent=s.classList.contains('show')?'Κρύψε τη λύση':'Δείξε την ενδεικτική λύση'});
+};
+// Σ/Λ
+mk('sl',D.SL.length);
+const drawSL=()=>{score.sl.a={};upd('sl');$('#slList').innerHTML=D.SL.map((q,i)=>`<div class="card" data-i="${i}"><div class="num">${q[0]}</div><p class="q">${q[1]}</p><div class="row"><button data-v="1" aria-label="Σωστό">Σ</button><button data-v="0" aria-label="Λάθος">Λ</button></div><div class="fb" aria-live="polite"></div></div>`).join('')};
+drawSL();$('#slReset').onclick=drawSL;
+$('#slList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const c=b.closest('.card'),i=+c.dataset.i,q=D.SL[i],ok=+b.dataset.v===q[2];
+c.querySelectorAll('.row button').forEach(x=>{x.disabled=true;if(+x.dataset.v===q[2])x.classList.add('ok')});if(!ok)b.classList.add('bad');
+fb(c.querySelector('.fb'),ok,`Η πρόταση είναι ${q[2]?'Σωστή':'Λάθος'}. ${q[3]}`);score.sl.a[i]=ok;upd('sl')});
+
+// ΠΕ
+mk('pe',D.PE.length+2);
+$('#peList').innerHTML=D.PE.map((q,i)=>`<div class="card" data-i="${i}"><div class="num">${q[0]}</div><div><p class="q">${q[1]}</p>${q[5]?`<ol class="steps">${q[5].map(s=>`<li>${s}</li>`).join('')}</ol>`:''}</div><div class="opts">${q[2].map((o,j)=>`<button data-j="${j}">${L[j]}. ${o}</button>`).join('')}</div><div class="fb" aria-live="polite"></div></div>`).join('');
+$('#peList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const c=b.closest('.card'),i=+c.dataset.i,q=D.PE[i],ok=+b.dataset.j===q[3];
+c.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(+x.dataset.j===q[3])x.classList.add('ok')});if(!ok)b.classList.add('bad');
+fb(c.querySelector('.fb'),ok,`Σωστό είναι το ${L[q[3]]}. ${q[4]}`);score.pe.a[i]=ok;upd('pe')});
+$('#ordN').textContent=D.ORDN;
+const shufN=a=>{let b;do{b=shuffle(a)}while(b.join()===a.join());return b};
+const drawOne=(box,k)=>{box.querySelector('.order').innerHTML=shufN(D.ORD[k][1]).map(w=>`<button data-w="${w}">${w}</button>`).join('');box.querySelector('.picked').innerHTML='';box.querySelector('.fb').className='fb'};
+$('#ordList').innerHTML=D.ORD.map((o,k)=>`<div data-k="${k}" style="margin-top:10px"><div class="ui" style="font-weight:600">${o[0]}</div><div class="order" style="margin-left:0"></div><div class="order picked" style="margin-left:0"></div><div class="fb" style="margin-left:0"></div></div>`).join('');
+$$('#ordList [data-k]').forEach((b,k)=>drawOne(b,k));
+$('#ordList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const box=b.closest('[data-k]'),k=+box.dataset.k,p=box.querySelector('.picked');
+if(b.dataset.again){drawOne(box,k);return}
+b.disabled=true;b.style.opacity=.35;p.insertAdjacentHTML('beforeend',(p.children.length?'<span class="arrow">→</span>':'')+`<span class="slot">${b.dataset.w}</span>`);
+const got=[...p.querySelectorAll('.slot')].map(s=>s.textContent);if(got.length===D.ORD[k][1].length){const ok=got.join()===D.ORD[k][1].join();
+fb(box.querySelector('.fb'),ok,`Σωστή σειρά: ${D.ORD[k][1].join(' → ')}. <button data-again="1" style="margin-top:6px;display:block">Ξανά</button>`);score.pe.a['o'+k]=ok;upd('pe')}});
+
+// Αντιστοίχιση
+mk('match',D.MATCH.length);
+$('#mList').innerHTML=D.MATCH.map((m,i)=>`<div class="card" data-i="${i}"><div class="num">${m[0]}</div><p class="q">${m[1]}</p>${m[2].map((a,j)=>`<div class="match-row"><b>${j+1}. ${a}</b><select aria-label="Ταίρι για ${a}"><option value="">— διάλεξε —</option>${m[3].map((b,t)=>`<option value="${t}">${L[t]}. ${b}</option>`).join('')}</select></div>`).join('')}<div class="row" style="grid-column:1/-1"><button class="chk">Έλεγχος</button><button class="show">Δείξε τη λύση</button></div><div class="fb" style="grid-column:1/-1"></div></div>`).join('');
+$('#mList').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const i=+c.dataset.i,m=D.MATCH[i],sels=[...c.querySelectorAll('select')];
+if(e.target.closest('.show')){sels.forEach((s,j)=>{s.value=m[4][j];s.className='ok'});c.querySelector('.fb').className='fb';return}
+if(!e.target.closest('.chk'))return;
+if(sels.some(s=>s.value==='')){const f=c.querySelector('.fb');f.className='fb show bad';f.innerHTML='<strong>Συμπλήρωσε πρώτα όλες τις αντιστοιχίσεις.</strong>';return}
+let ok=0;sels.forEach((s,j)=>{const g=+s.value===m[4][j];s.className=g?'ok':'bad';ok+=g});const all=ok===sels.length;
+fb(c.querySelector('.fb'),all,all?'Όλες οι αντιστοιχίσεις είναι σωστές.':`${ok} από ${sels.length} σωστές. Διόρθωσε τις κόκκινες.`);score.match.a[i]=all;upd('match')});
+$('#mList').addEventListener('change',e=>{if(e.target.matches('select'))e.target.className=''});
+
+// Κενά
+mk('kena',D.K.length);
+$('#kList').innerHTML=D.K.map((q,i)=>{let n=0;const t=q[1].replace(/___/g,()=>`<input type="text" aria-label="Κενό ${++n}" data-n="${n-1}" autocomplete="off" spellcheck="false">`);return `<div class="card" data-i="${i}"><div class="num">${q[0]}</div><p class="q">${t}</p><div class="row"><button class="chk">Έλεγχος</button><button class="show">Δείξε την απάντηση</button></div><div class="fb" aria-live="polite"></div></div>`}).join('');
+const kCheck=(c,reveal)=>{const i=+c.dataset.i,q=D.K[i],ins=[...c.querySelectorAll('input')];const f=c.querySelector('.fb');
+if(!reveal&&ins.some(x=>!x.value.trim())){f.className='fb show bad';f.innerHTML='<strong>Γράψε πρώτα μια απάντηση σε κάθε κενό.</strong>';return}
+let all=true;ins.forEach(inp=>{const ok=q[2][+inp.dataset.n].includes(norm(inp.value));all=all&&ok;inp.className=ok?'ok':'bad'});
+const ans=q[2].map(a=>D.PRETTY[a[0]]||a[0]).join(' · ');
+if(reveal){f.className='fb show ok';f.innerHTML=`<strong>Απάντηση:</strong> ${ans}`;return}
+fb(f,all,all?'':'Ξαναδοκίμασε ή πάτησε «Δείξε την απάντηση».');score.kena.a[i]=all;upd('kena')};
+$('#kList').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;if(e.target.closest('.chk'))kCheck(c,false);if(e.target.closest('.show'))kCheck(c,true)});
+$('#kList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))kCheck(e.target.closest('.card'),false)});
+$('#kList').addEventListener('input',e=>{if(e.target.matches('input'))e.target.className=''});
+
+// Σταυρόλεξο
+mk('cw',1);
+{const C=D.CW,sol={},num={},wordsAt={};let dir='A',cur=null;
+C.words.forEach((w,wi)=>{num[w.r+','+w.c]=w.n;[...w.w].forEach((ch,i)=>{const k=(w.d=='D'?w.r+i:w.r)+','+(w.d=='A'?w.c+i:w.c);sol[k]=ch;(wordsAt[k]=wordsAt[k]||[]).push(wi)})});
+const g=$('#cwGrid');g.style.gridTemplateColumns=`repeat(${C.w},var(--cs))`;
+let h='';for(let r=0;r<C.h;r++)for(let c=0;c<C.w;c++){const k=r+','+c;h+=sol[k]?`<div class="f" data-k="${k}">${num[k]?`<i>${num[k]}</i>`:''}<input maxlength="2" aria-label="Γραμμή ${r+1}, στήλη ${c+1}"></div>`:'<div></div>'}
+g.innerHTML=h;
+const cl=d=>C.words.map((w,wi)=>w.d==d?`<p data-wi="${wi}"><b>${w.n}.</b> ${w.q} (${w.w.length})</p>`:'').join('');
+$('#cwClues').innerHTML=`<h3>Οριζόντια</h3>${cl('A')}<h3 style="margin-top:12px">Κάθετα</h3>${cl('D')}`;
+const cell=(r,c)=>g.querySelector(`[data-k="${r},${c}"] input`);
+const up=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace('Σ','Σ');
+const hl=k=>{$$('#cwClues p').forEach(p=>p.classList.remove('on'));const ws=wordsAt[k]||[];const w=ws.find(x=>C.words[x].d==dir)??ws[0];if(w!==undefined){$(`#cwClues p[data-wi="${w}"]`).classList.add('on');if(C.words[w].d!=dir&&ws.length==1)dir=C.words[w].d}};
+g.addEventListener('focusin',e=>{const f=e.target.closest('.f');if(f){cur=f.dataset.k;hl(cur)}});
+g.addEventListener('input',e=>{const t=e.target;t.value=up(t.value).slice(-1);t.parentNode.classList.remove('ok','bad');if(!t.value)return;
+const[r,c]=t.parentNode.dataset.k.split(',').map(Number);let nx=dir=='A'?cell(r,c+1):cell(r+1,c);if(!nx){const od=dir=='A'?'D':'A';const n2=od=='A'?cell(r,c+1):cell(r+1,c);if(n2){dir=od;nx=n2}}if(nx)nx.focus()});
+g.addEventListener('keydown',e=>{const t=e.target;if(!t.closest('.f'))return;const[r,c]=t.parentNode.dataset.k.split(',').map(Number);
+const m={ArrowRight:[0,1,'A'],ArrowLeft:[0,-1,'A'],ArrowDown:[1,0,'D'],ArrowUp:[-1,0,'D']}[e.key];
+if(m){e.preventDefault();dir=m[2];const x=cell(r+m[0],c+m[1]);if(x)x.focus();else hl(t.parentNode.dataset.k)}
+if(e.key=='Backspace'&&!t.value){const x=dir=='A'?cell(r,c-1):cell(r-1,c);if(x){e.preventDefault();x.value='';x.focus()}}});
+$('#cwClues').addEventListener('click',e=>{const p=e.target.closest('p[data-wi]');if(!p)return;const w=C.words[+p.dataset.wi];dir=w.d;cell(w.r,w.c).focus()});
+const each=f=>$$('#cwGrid .f').forEach(x=>f(x,x.querySelector('input'),sol[x.dataset.k]));
+$('#cwCheck').onclick=()=>{let ok=0,tot=0,empty=0;each((x,i,s)=>{tot++;x.classList.remove('ok','bad');if(!i.value){empty++;return}if(i.value==s){ok++;x.classList.add('ok')}else x.classList.add('bad')});
+$('#cwMsg').textContent=empty==tot?'Συμπλήρωσε πρώτα κάποια γράμματα.':ok==tot?'Μπράβο! Το σταυρόλεξο είναι σωστό.':`${ok} από ${tot} γράμματα σωστά.`;if(empty<tot){score.cw.a[0]=ok==tot;upd('cw')}};
+$('#cwShow').onclick=()=>{each((x,i,s)=>{i.value=s;x.classList.remove('bad');x.classList.add('ok')});$('#cwMsg').textContent=''};
+$('#cwClear').onclick=()=>{each((x,i)=>{i.value='';x.classList.remove('ok','bad')});$('#cwMsg').textContent=''};
+}
+
+// Θεωρία
+$('#thList').innerHTML=D.TH.map(t=>`<details class="th"><summary><span class="num">${t[0]}</span><span>${t[1]}</span><span class="ref">§ ${t[2]}</span></summary><p>${t[3]}</p></details>`).join('');
+
+// ---------- Κατηγορίες
+{
+const KI=D.KAT.flatMap((s,i)=>s[4].map((it,j)=>[i,j]));mk('kat',KI.length);
+$('#katList').innerHTML=D.KAT.map((s,i)=>`<div class="card"><div class="num">${s[0]}</div><p class="scen" style="font-style:normal;color:var(--ink)">${s[1]}</p>${s[4].map((it,j)=>`<div class="kat-row" data-k="${i}-${j}"><span>${it[0]}</span><div style="display:flex;gap:8px">${s[3].map((lab,v)=>`<button data-v="${v}">${lab}</button>`).join('')}</div><div class="why"></div></div>`).join('')}</div>`).join('');
+$('#katList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const r=b.closest('.kat-row'),[i,j]=r.dataset.k.split('-').map(Number),it=D.KAT[i][4][j],ok=+b.dataset.v===it[1];
+r.querySelectorAll('button').forEach(x=>{x.disabled=true;if(+x.dataset.v===it[1])x.classList.add('ok')});if(!ok)b.classList.add('bad');
+const w=r.querySelector('.why');w.className='why show';w.innerHTML=`<strong style="color:var(--${ok?'ok':'bad'})">${ok?'Σωστά.':'Όχι.'}</strong> ${D.KAT[i][3][it[1]]}: ${it[2]}`;score.kat.a[r.dataset.k]=ok;upd('kat')});
+}
+
+// ---------- Πίνακες τιμών
+$('#trList').innerHTML=D.TRACE.map((c,i)=>`<div class="card" data-i="${i}"><div class="num">${c[0]}</div><p class="q">${c[1]}</p><div class="code" style="grid-column:1/-1">${c[2].split('\n').map((l,k)=>`<div><i>${k+1}</i>${hl(l)}</div>`).join('')}</div><div class="row"><button class="show">Δείξε την οθόνη και την εξήγηση</button></div><div class="sol" style="grid-column:1/-1"><div class="outl">${c[3].map(x=>`<span>${x.replace(/-/g,'−')}</span>`).join('')}</div><p class="note">${c[4]}</p></div></div>`).join('');
+$('#trList').addEventListener('click',e=>{const b=e.target.closest('.show');if(!b)return;const s=b.closest('.card').querySelector('.sol');s.classList.toggle('show');b.textContent=s.classList.contains('show')?'Κρύψε':'Δείξε την οθόνη και την εξήγηση'});
+
+
+// ---------- Κείμενο με απάντηση
+const mkTxt=(list,data)=>{if(!$(list))return;$(list).innerHTML=data.map((c,i)=>`<div class="card" data-i="${i}"><div class="num">${c[0]}</div><div class="q">${c[1]}</div><div class="row"><button class="show">Δείξε την απάντηση</button></div><div class="sol" style="grid-column:1/-1"><p class="note">${c[2]}</p></div></div>`).join('');
+$(list).addEventListener('click',e=>{const b=e.target.closest('.show');if(!b)return;const s=b.closest('.card').querySelector('.sol');s.classList.toggle('show');b.textContent=s.classList.contains('show')?'Κρύψε την απάντηση':'Δείξε την απάντηση'})};
+mkTxt('#exprList',D.EXPR);mkTxt('#bugList',D.BUG);mkTxt('#devList',D.DEV);
+if($('#convList'))mkSol('#convList',D.CONV);
+mkSol('#progList',D.PROG);
+// ---------- Αστέρια δυσκολίας
+{const S=D.STARS||{};const dec=()=>document.querySelectorAll('.num').forEach(e=>{if(e.dataset.st)return;const t=e.textContent.trim();if(S[t]){e.dataset.st=1;e.insertAdjacentHTML('beforeend',`<span class="dif" title="Δυσκολία">${'★'.repeat(S[t])}</span>`)}});
+dec();new MutationObserver(dec).observe(document.body,{childList:true,subtree:true});}
+
+if(location.hash){const t=document.querySelector(location.hash);if(t)setTimeout(()=>t.scrollIntoView(),50)}
+}
+</script>
+</body>
+</html>
