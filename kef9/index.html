@@ -208,6 +208,7 @@ details.gx .why{margin:10px 0;font-size:15.5px}
 .outl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.outl span{font:700 13px 'JetBrains Mono',monospace;background:#16212f;color:#dce8f5;border-radius:6px;padding:3px 8px}
 @media(max-width:700px){.fd .task{font-size:18px}}
 
+ol.subq{list-style:none;margin:6px 0;padding:0 0 0 6px}ol.subq li{margin:3px 0}ol.subq li>b:first-child{color:var(--c);margin-right:4px}p.subt{margin:6px 0 0}.exo{display:inline-block;font:700 11px Commissioner,sans-serif;color:#8a5a00;background:#fff3d6;border:1px solid #e9c46a;border-radius:4px;padding:0 5px;margin-right:4px}
 .wfig svg{max-width:100%;height:auto;display:block;margin:10px auto}.wfig .figrow{display:grid;gap:8px}.wfig figcaption{text-align:center}
 :root{--c:light-dark(#475569,#a9b6c8);--cbg:light-dark(#eef1f5,#1f2630);--hl:light-dark(#fff1c2,#4a3d12)}
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px}
@@ -219,6 +220,10 @@ button.primary{background:var(--c);border-color:var(--c);color:light-dark(#fff,#
 .figsol svg{max-width:100%;height:auto;display:block;margin:8px auto;max-height:560px}
 .q svg{display:block;max-width:100%;height:auto;margin:10px auto}
 .secsub{font:700 18px Commissioner,sans-serif;color:var(--c);margin:26px 0 4px}
+.tidx{display:flex;flex-wrap:wrap;gap:6px 14px;font:600 14px Commissioner,sans-serif}.tidx a{color:var(--c)}
+.q table{border-collapse:collapse;margin:8px 0;font-size:14px}.q table td,.q table th{border:1px solid var(--line);padding:3px 8px;text-align:center}.q table th{background:var(--cbg)}
+.note table{border-collapse:collapse;margin:8px auto}.note table td,.note table th{border:1px solid var(--line);padding:2px 8px}
+.matrow{display:flex;flex-wrap:wrap;gap:16px}
 .dif{color:#d08a00;font-size:11px;letter-spacing:1px;display:block;font-family:system-ui,sans-serif;font-weight:400}
 .ds{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
 .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:10px}
@@ -389,8 +394,8 @@ const w=r.querySelector('.why');w.className='why show';w.innerHTML=`<strong styl
 }
 
 // ---------- Πίνακες τιμών
-$('#trList').innerHTML=D.TRACE.map((c,i)=>`<div class="card" data-i="${i}"><div class="num">${c[0]}</div><p class="q">${c[1]}</p><div class="code" style="grid-column:1/-1">${c[2].split('\n').map((l,k)=>`<div><i>${k+1}</i>${hl(l)}</div>`).join('')}</div><div class="row"><button class="show">Δείξε την οθόνη και την εξήγηση</button></div><div class="sol" style="grid-column:1/-1"><div class="outl">${c[3].map(x=>`<span>${x.replace(/-/g,'−')}</span>`).join('')}</div><p class="note">${c[4]}</p></div></div>`).join('');
-$('#trList').addEventListener('click',e=>{const b=e.target.closest('.show');if(!b)return;const s=b.closest('.card').querySelector('.sol');s.classList.toggle('show');b.textContent=s.classList.contains('show')?'Κρύψε':'Δείξε την οθόνη και την εξήγηση'});
+const mkTr=(sel,data)=>{const el=$(sel);el.innerHTML=data.map((c,i)=>`<div class="card" data-i="${i}"><div class="num">${c[0]}</div><div class="q">${c[1]}</div><div class="code" style="grid-column:1/-1">${c[2].split('\n').map((l,k)=>`<div><i>${k+1}</i>${hl(l)}</div>`).join('')}</div><div class="row"><button class="show">Δείξε την οθόνη και την εξήγηση</button></div><div class="sol" style="grid-column:1/-1"><div class="outl">${c[3].map(x=>`<span>${x.replace(/-/g,'−')}</span>`).join('')}</div><p class="note">${c[4]}</p></div></div>`).join('');
+el.addEventListener('click',e=>{const b=e.target.closest('.show');if(!b)return;const s=b.closest('.card').querySelector('.sol');s.classList.toggle('show');b.textContent=s.classList.contains('show')?'Κρύψε':'Δείξε την οθόνη και την εξήγηση'})};
 
 
 // ---------- Κείμενο με απάντηση
