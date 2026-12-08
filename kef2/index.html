@@ -321,7 +321,7 @@ const pre=src=>`<pre>${src.split('\n').map(hl).join('\n')}</pre>`;
 
 // ---------- Λύσεις κώδικα
 const mkSol=(list,data)=>{
-$(list).innerHTML=data.map((c,i)=>`<div class="card" data-i="${i}"><div class="num">${c[0]}</div><p class="q">${c[1]}</p>${c[2]?`<div class="given" style="grid-column:1/-1">${pre(c[2])}</div>`:''}<div class="row"><button class="show">Δείξε την ενδεικτική λύση</button></div><div class="sol" style="grid-column:1/-1">${c[4]?`<p class="note">${c[4]}</p>`:''}${c[3].split('\n\n').map(pre).join('')}</div></div>`).join('');
+$(list).innerHTML=data.map((c,i)=>`<div class="card" data-i="${i}"><div class="num">${c[0]}</div><div class="q">${c[1]}</div>${c[2]?`<div class="given" style="grid-column:1/-1">${pre(c[2])}</div>`:''}<div class="row"><button class="show">Δείξε την ενδεικτική λύση</button></div><div class="sol" style="grid-column:1/-1">${c[4]?`<p class="note">${c[4]}</p>`:''}${c[3].split('\n\n').map(pre).join('')}</div></div>`).join('');
 $(list).addEventListener('click',e=>{const b=e.target.closest('.show');if(!b)return;const s=b.closest('.card').querySelector('.sol');s.classList.toggle('show');b.textContent=s.classList.contains('show')?'Κρύψε τη λύση':'Δείξε την ενδεικτική λύση'});
 };
 // Σ/Λ
