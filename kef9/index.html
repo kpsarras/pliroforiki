@@ -274,8 +274,7 @@ button.primary{background:var(--c);border-color:var(--c);color:light-dark(#fff,#
 <section id="trace"><h2>Πίνακες τιμών · Τι θα εμφανιστεί;</h2><p class="hint">Εκτέλεσε το πρόγραμμα στο τετράδιο, με πίνακα τιμών, και μετά δες την οθόνη και την εξήγηση. Οι οθόνες προέκυψαν από εκτέλεση σε διερμηνευτή της ΓΛΩΣΣΑΣ.</p><div id="trList"></div></section>
 <section id="prog"><h2>Προγράμματα</h2><p class="hint">Γράψε πρώτα τη λύση σου στο τετράδιο (ή στο GlossaPlus) και μετά άνοιξε την ενδεικτική λύση. Όλες οι λύσεις έχουν δοκιμαστεί σε διερμηνευτή της ΓΛΩΣΣΑΣ.</p><div id="progList"></div></section>
 <section id="cw"><h2>Σταυρόλεξο <span class="score" id="sc-cw"></span></h2><p class="hint">Πάτησε σε ένα κουτάκι και γράψε. Με τα βελάκια αλλάζεις κατεύθυνση· με ένα πάτημα σε έναν ορισμό πηγαίνεις στη λέξη του.</p>
-<div class="tree-wrap"><div class="cw-wrap"><div class="cw" id="cwGrid"></div><div class="clues" id="cwClues"></div></div>
-<div class="bar"><button id="cwCheck">Έλεγχος</button><button id="cwShow">Λύση</button><button id="cwClear">Καθάρισμα</button><span class="msg" id="cwMsg" aria-live="polite"></span></div></div></section>
+<div class="tree-wrap"><div class="cw-wrap"><div class="cw" id="cwGrid"></div><div class="clues" id="cwClues"></div></div> <div class="bar"><button id="cwCheck">Έλεγχος</button><button id="cwShow">Λύση</button><button id="cwClear">Καθάρισμα</button><span class="msg" id="cwMsg" aria-live="polite"></span></div></div></section>
 <section id="theory"><h2>Ερωτήσεις θεωρίας</h2><p class="hint">Απάντησε πρώτα μόνος σου (προφορικά ή στο τετράδιο) και μετά άνοιξε την ενδεικτική απάντηση.</p><div id="thList"></div></section>
 <section id="dev"><h2>Ερωτήσεις ανάπτυξης</h2><div id="devList"></div></section>
 <section id="glossaplus"><div class="gp"><div class="logo">Γ+</div><div><strong class="ui" style="font-size:19px">GlossaPlus</strong><br>Ένα σύγχρονο προγραμματιστικό περιβάλλον για τη ΓΛΩΣΣΑ: συντάκτης, έλεγχος λαθών και εκτέλεση, απευθείας στον browser. Δοκίμασε εκεί τα προγράμματα του κεφαλαίου.<br><a href="https://kpsarras.github.io/glossaplus/">Άνοιξε το GlossaPlus</a></div></div></section>
@@ -302,7 +301,7 @@ const pre=src=>`<pre>${src.split('\n').map(hl).join('\n')}</pre>`;
 
 // ---------- Λύσεις κώδικα
 const mkSol=(list,data)=>{
-$(list).innerHTML=data.map((c,i)=>`<div class="card" data-i="${i}"><div class="num">${c[0]}</div><p class="q">${c[1]}</p>${c[2]?`<div class="given" style="grid-column:1/-1">${pre(c[2])}</div>`:''}<div class="row"><button class="show">Δείξε την ενδεικτική λύση</button></div><div class="sol" style="grid-column:1/-1">${c[4]?`<p class="note">${c[4]}</p>`:''}${c[3].split('\n\n').map(pre).join('')}</div></div>`).join('');
+$(list).innerHTML=data.map((c,i)=>`<div class="card" data-i="${i}"><div class="num">${c[0]}</div><div class="q">${c[1]}</div>${c[2]?`<div class="given" style="grid-column:1/-1">${pre(c[2])}</div>`:''}<div class="row"><button class="show">Δείξε την ενδεικτική λύση</button></div><div class="sol" style="grid-column:1/-1">${c[4]?`<p class="note">${c[4]}</p>`:''}${c[3].split('\n\n').map(pre).join('')}</div></div>`).join('');
 $(list).addEventListener('click',e=>{const b=e.target.closest('.show');if(!b)return;const s=b.closest('.card').querySelector('.sol');s.classList.toggle('show');b.textContent=s.classList.contains('show')?'Κρύψε τη λύση':'Δείξε την ενδεικτική λύση'});
 };
 // Σ/Λ
