@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Βοηθός ΓΛΩΣΣΑΣ</title>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --ink:#1d2433; --muted:#667085; --accent:#2f5bd3; --line:#e3e6ee; --code:#0f172a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",Inter,system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--accent); color:#fff; padding:14px 18px; }
+  header h1 { margin:0; font-size:19px; }
+  header p { margin:3px 0 0; opacity:.85; font-size:12px; }
+  .ai { max-width:900px; margin:12px auto 0; padding:0 14px; }
+  .ai div { background:#fffaeb; border:1px solid #fedf89; color:#7a2e0e; border-radius:10px; padding:9px 12px; font-size:13px; }
+  main { max-width:900px; margin:0 auto; padding:12px 14px 30px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-top:12px; }
+  label { display:block; font-weight:600; font-size:13px; margin:12px 0 6px; }
+  .card > label:first-child { margin-top:0; }
+  textarea, input { width:100%; font:inherit; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  textarea.code { font-family:Consolas,"JetBrains Mono",monospace; font-size:14px; min-height:220px; background:var(--code); color:#e2e8f0; border-color:var(--code); }
+  .modes { display:flex; flex-wrap:wrap; gap:8px; }
+  .modes label { margin:0; font-weight:500; display:flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:999px; padding:7px 12px; cursor:pointer; background:#fff; }
+  .modes input { width:auto; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:11px 18px; font:inherit; font-weight:600; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--accent); border:1px solid var(--accent); padding:7px 12px; font-size:13px; }
+  button:disabled { opacity:.5; cursor:wait; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:14px; }
+  #answer { line-height:1.6; }
+  #answer pre { background:var(--code); color:#e2e8f0; padding:12px; border-radius:8px; overflow:auto; font-family:Consolas,monospace; }
+  #answer code { font-family:Consolas,monospace; background:#eef1f8; padding:1px 4px; border-radius:4px; }
+  #answer pre code { background:none; padding:0; color:inherit; }
+  .muted { color:var(--muted); font-size:12px; }
+  .err { color:#b42318; }
+  .src { font-size:13px; margin-top:10px; padding-top:8px; border-top:1px solid var(--line); }
+  .src span { display:inline-block; background:#eef1f8; border-radius:999px; padding:2px 9px; margin:3px 4px 0 0; font-size:12px; }
+  #login { text-align:center; }
+  #login input { max-width:260px; text-align:center; letter-spacing:2px; font-size:18px; text-transform:uppercase; }
+  .hidden { display:none !important; }
+  .info summary { cursor:pointer; font-weight:600; font-size:14px; }
+  .info p, .info li { font-size:13px; line-height:1.55; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🤖 Βοηθός ΓΛΩΣΣΑΣ</h1>
+  <p>Πληροφορική Γ΄ Λυκείου · Κ. Ψαρράς</p>
+</header>
+<div class="ai"><div>🤖 Μιλάς με <b>πρόγραμμα τεχνητής νοημοσύνης</b>, όχι με άνθρωπο. Μπορεί να κάνει λάθη — έλεγξε ό,τι σου λέει με το βιβλίο και ρώτα τον καθηγητή σου. <b>Μη γράφεις προσωπικά στοιχεία.</b></div></div>
+
+<main>
+  <section id="login" class="card hidden">
+    <label for="sc">Γράψε τον κωδικό που σου έδωσε ο καθηγητής σου</label>
+    <input id="sc" autocomplete="off" placeholder="π.χ. H3BM-WQFV">
+    <div class="row" style="justify-content:center"><button id="enter">Είσοδος</button></div>
+    <p id="loginmsg" class="muted"></p>
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="card">
+      <label for="code">Ο κώδικάς σου (ΓΛΩΣΣΑ ή ψευδογλώσσα)</label>
+      <textarea id="code" class="code" spellcheck="false" placeholder="Επικόλλησε εδώ τον κώδικά σου…"></textarea>
+      <label for="question">Τι θέλεις να ρωτήσεις;</label>
+      <textarea id="question" rows="3" placeholder="π.χ. «Μου βγάζει λάθος αποτέλεσμα» ή μια ερώτηση θεωρίας"></textarea>
+      <label>Τι χρειάζεσαι;</label>
+      <div class="modes">
+        <label><input type="radio" name="mode" value="hint" checked> Δώσε μου υπόδειξη</label>
+        <label><input type="radio" name="mode" value="error"> Εξήγησε το λάθος</label>
+        <label><input type="radio" name="mode" value="explain"> Τι κάνει ο κώδικας;</label>
+        <label><input type="radio" name="mode" value="free"> Ερώτηση θεωρίας</label>
+      </div>
+      <div class="row">
+        <button id="ask">Ρώτα τον βοηθό</button>
+        <span id="left" class="muted"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div id="answer"><span class="muted">Η απάντηση θα εμφανιστεί εδώ.</span></div>
+      <div id="sources"></div>
+      <div class="row hidden" id="repwrap">
+        <button id="report" class="ghost">🚩 Κάτι δεν πάει καλά με την απάντηση</button>
+        <span id="repmsg" class="muted"></span>
+      </div>
+    </div>
+    <p class="muted" style="text-align:center">Κωδικός: <b id="me"></b> · <a href="#" id="logout">αλλαγή</a></p>
+  </section>
+
+  <details class="card info" id="info">
+    <summary>ℹ️ Πληροφορίες & απόρρητο</summary>
+    <p><b>Τι είναι.</b> Ο Βοηθός ΓΛΩΣΣΑΣ είναι πρόγραμμα τεχνητής νοημοσύνης (μοντέλο Claude της εταιρείας Anthropic), όχι άνθρωπος. Βοηθά μόνο στο μάθημα της Πληροφορικής Γ΄ Λυκείου, με βάση το βιβλίο του καθηγητή σου. Μπορεί να κάνει λάθη: έλεγχε πάντα ό,τι σου λέει με το βιβλίο και ρώτα τον καθηγητή σου.</p>
+    <p><b>Πώς χρησιμοποιείται.</b> Μπαίνεις με προσωπικό κωδικό που σου δίνει ο καθηγητής σου. Μην τον δίνεις σε άλλους. Υπάρχει όριο ερωτήσεων ανά ημέρα.</p>
+    <p><b>Τι στοιχεία κρατάμε.</b> Δεν ζητάμε και δεν αποθηκεύουμε όνομα, email ή τηλέφωνο. Ο server γνωρίζει μόνο τον κωδικό σου. Κρατά:</p>
+    <ul>
+      <li>πόσες ερωτήσεις έκανες κάθε ημέρα, για το όριο· σβήνεται μετά από 3 ημέρες·</li>
+      <li>όσες απαντήσεις αναφέρεις με το κουμπί 🚩, ώστε να τις δει ο καθηγητής· σβήνονται μετά από 60 ημέρες.</li>
+    </ul>
+    <p>Ο κώδικας και η ερώτησή σου στέλνονται στην Anthropic για να παραχθεί η απάντηση, μέσα από server της Cloudflare. <b>Γι' αυτό μη γράφεις ποτέ προσωπικά στοιχεία.</b></p>
+    <p><b>Αν κάτι σε απασχολεί</b> σε σχέση με τον βοηθό, μίλησε με τον καθηγητή σου. Αν κάτι σε στενοχωρεί ή σε φοβίζει, μίλησε με τον γονιό ή τον κηδεμόνα σου ή με άλλον ενήλικα που εμπιστεύεσαι. Σε άμεσο κίνδυνο κάλεσε το 112.</p>
+    <p class="muted">Βοηθός ΓΛΩΣΣΑΣ · Δημιουργός: Κωνσταντίνος Ψαρράς</p>
+  </details>
+</main>
+
+<script>
+const SERVER = "https://voithos-glossas.psarras-k.workers.dev";
+const $ = id => document.getElementById(id);
+function load(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function save(k,v){ try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k,v); } catch(e){} }
+let STUDENT = load("vgs_code") || "";
+let LAST = null;
+
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function md(text){
+  const blocks = [];
+  text = text.replace(/```[^\n]*\n([\s\S]*?)```/g, (_, c) => { blocks.push(c); return "\u0000" + (blocks.length-1) + "\u0000"; });
+  let html = esc(text)
+    .replace(/^#{2,4} (.*)$/gm, "<h3>$1</h3>")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+    .replace(/^[-*] (.*)$/gm, "• $1")
+    .replace(/\n/g, "<br>");
+  return html.replace(/\u0000(\d+)\u0000/g, (_, i) => "<pre><code>" + esc(blocks[+i]) + "</code></pre>");
+}
+
+function show() {
+  $("login").classList.toggle("hidden", !!STUDENT);
+  $("app").classList.toggle("hidden", !STUDENT);
+  $("me").textContent = STUDENT;
+}
+$("enter").addEventListener("click", () => {
+  const c = $("sc").value.trim().toUpperCase();
+  if (!c) return;
+  STUDENT = c; save("vgs_code", c); show();
+});
+$("sc").addEventListener("keydown", e => { if (e.key === "Enter") $("enter").click(); });
+$("logout").addEventListener("click", e => { e.preventDefault(); STUDENT = ""; save("vgs_code", null); show(); });
+
+$("ask").addEventListener("click", async () => {
+  const code = $("code").value.trim(), question = $("question").value.trim();
+  const mode = document.querySelector('input[name="mode"]:checked').value;
+  if (!code && !question) { $("answer").innerHTML = '<span class="err">Γράψε κώδικα ή ερώτηση.</span>'; return; }
+  $("ask").disabled = true; $("repwrap").classList.add("hidden"); $("repmsg").textContent = "";
+  $("answer").innerHTML = '<span class="muted">Ο βοηθός σκέφτεται…</span>'; $("sources").innerHTML = "";
+  try {
+    const r = await fetch(SERVER + "/ask", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ student: STUDENT, code, question, mode }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      $("answer").innerHTML = '<span class="err">' + esc(d.error || "Κάτι πήγε στραβά. Δοκίμασε ξανά.") + '</span>';
+      if (r.status === 401) { STUDENT = ""; save("vgs_code", null); setTimeout(show, 2500); }
+      return;
+    }
+    let html = md(d.answer || "");
+    if (d.truncated) html += '<p class="muted">(Η απάντηση κόπηκε· ρώτα κάτι πιο συγκεκριμένο.)</p>';
+    $("answer").innerHTML = html;
+    if (d.sources && d.sources.length) $("sources").innerHTML = '<div class="src">📘 Δες στο βιβλίο: ' +
+      d.sources.map(s => `<span>σελ. ${s.page}${s.section ? " · " + esc(s.section) : ""}</span>`).join("") + "</div>";
+    if (d.remaining != null) $("left").textContent = d.remaining === 1 ? "Σου μένει 1 ερώτηση για σήμερα." : `Σου μένουν ${d.remaining} ερωτήσεις για σήμερα.`;
+    LAST = { code, question, answer: d.answer };
+    $("repwrap").classList.remove("hidden");
+  } catch (e) {
+    $("answer").innerHTML = '<span class="err">Δεν υπάρχει σύνδεση με τον βοηθό. Έλεγξε το ίντερνετ σου.</span>';
+  } finally { $("ask").disabled = false; }
+});
+
+$("report").addEventListener("click", async () => {
+  if (!LAST) return;
+  const reason = prompt("Τι δεν πάει καλά; (π.χ. λάθος απάντηση, ακατάλληλο περιεχόμενο)") || "";
+  try {
+    const r = await fetch(SERVER + "/report", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ student: STUDENT, reason, ...LAST }) });
+    $("repmsg").textContent = r.ok ? "Ευχαριστούμε! Ο καθηγητής θα το δει." : "Δεν στάλθηκε.";
+    if (r.ok) $("report").disabled = true;
+  } catch (e) { $("repmsg").textContent = "Δεν στάλθηκε."; }
+});
+$("code").addEventListener("input", () => { $("report").disabled = false; });
+show();
+</script>
+</body>
+</html>
