@@ -196,6 +196,7 @@ const PH = { hint:"Ρώτα για τον κώδικά σου — θα πάρε�
              explain:"Τι θέλεις να καταλάβεις; (προαιρετικό)…", free:"Ερώτηση θεωρίας, π.χ. «Ποια είναι τα κριτήρια ενός αλγορίθμου;»…",
              ask:"Ρώτα ό,τι θέλεις για το μάθημα…" };
 const MAX_HISTORY = 2, HIST_Q = 600, HIST_A = 1500;
+const SHOW_SOURCES = false;   // η γραμμή «Δες στο βιβλίο: σελ. …» (απόφαση καθηγητή: όχι)
 let STUDENT = load("vgs_code") || "";
 let MODE = "hint", BUSY = false, CODE_ON = false;
 let MSGS = [];   // {role:"me"|"ai", ...} — φυλάγεται στη συσκευή
@@ -239,7 +240,7 @@ function aiEl(m, i){
   if (m.thinking) body = '<span class="muted">Ο βοηθός σκέφτεται</span><span class="dots"><i></i><i></i><i></i></span>';
   else if (m.error) body = "⚠️ " + esc(m.error);
   else body = md(m.text || "") + (m.truncated ? '<p class="muted">(Η απάντηση κόπηκε· ρώτα κάτι πιο συγκεκριμένο.)</p>' : "");
-  const src = (m.sources || []).length ? '<div class="src">Δες στο βιβλίο: ' +
+  const src = SHOW_SOURCES && (m.sources || []).length ? '<div class="src">Δες στο βιβλίο: ' +
     m.sources.map(s => `<span>📘 σελ. ${s.page}${s.section ? " · " + esc(s.section) : ""}</span>`).join("") + "</div>" : "";
   const note = m.note ? `<div class="note">${esc(m.note)}</div>` : "";
   let acts = "";
