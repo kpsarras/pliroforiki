@@ -37,14 +37,18 @@
   #login { text-align:center; }
   #login input { max-width:260px; text-align:center; letter-spacing:2px; font-size:18px; text-transform:uppercase; }
   .hidden { display:none !important; }
+  .hrow { display:flex; align-items:center; gap:10px; max-width:900px; margin:0 auto; }
+  .hrow > div:first-child { flex:1; }
+  .zoom button { background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.35); color:#fff; padding:6px 10px; margin-left:4px; font-size:14px; }
   .info summary { cursor:pointer; font-weight:600; font-size:14px; }
   .info p, .info li { font-size:13px; line-height:1.55; }
 </style>
 </head>
 <body>
 <header>
-  <h1>🤖 Βοηθός ΓΛΩΣΣΑΣ</h1>
-  <p>Πληροφορική Γ΄ Λυκείου · Κ. Ψαρράς</p>
+  <div class="hrow"><div><h1>🤖 Βοηθός ΓΛΩΣΣΑΣ</h1>
+  <p>Πληροφορική Γ΄ Λυκείου · Κ. Ψαρράς</p></div>
+  <div class="zoom"><button id="zm" type="button" aria-label="Μικρότερα γράμματα">A−</button><button id="zp" type="button" aria-label="Μεγαλύτερα γράμματα">A+</button></div></div>
 </header>
 <div class="ai"><div>🤖 Μιλάς με <b>πρόγραμμα τεχνητής νοημοσύνης</b>, όχι με άνθρωπο. Μπορεί να κάνει λάθη — έλεγξε ό,τι σου λέει με το βιβλίο και ρώτα τον καθηγητή σου. <b>Μη γράφεις προσωπικά στοιχεία.</b></div></div>
 
@@ -64,10 +68,11 @@
       <textarea id="question" rows="3" placeholder="π.χ. «Μου βγάζει λάθος αποτέλεσμα» ή μια ερώτηση θεωρίας"></textarea>
       <label>Τι χρειάζεσαι;</label>
       <div class="modes">
-        <label><input type="radio" name="mode" value="hint" checked> Δώσε μου υπόδειξη</label>
-        <label><input type="radio" name="mode" value="error"> Εξήγησε το λάθος</label>
-        <label><input type="radio" name="mode" value="explain"> Τι κάνει ο κώδικας;</label>
-        <label><input type="radio" name="mode" value="free"> Ερώτηση θεωρίας</label>
+        <label><input type="radio" name="mode" value="hint" checked> 💡 Υπόδειξη</label>
+        <label><input type="radio" name="mode" value="error"> 🐞 Εξήγησε το λάθος</label>
+        <label><input type="radio" name="mode" value="explain"> 🔍 Τι κάνει ο κώδικας;</label>
+        <label><input type="radio" name="mode" value="free"> 📘 Ερώτηση θεωρίας</label>
+        <label><input type="radio" name="mode" value="ask"> 💬 Ελεύθερη ερώτηση</label>
       </div>
       <div class="row">
         <button id="ask">Ρώτα τον βοηθό</button>
@@ -174,6 +179,12 @@ $("report").addEventListener("click", async () => {
   } catch (e) { $("repmsg").textContent = "Δεν στάλθηκε."; }
 });
 $("code").addEventListener("input", () => { $("report").disabled = false; });
+// ζουμ (A− / A+), θυμάται την τιμή
+let Z = +(load("vgs_zoom") || 1);
+function setZoom(z){ Z = Math.min(2, Math.max(0.8, Math.round(z * 10) / 10)); document.querySelector("main").style.zoom = Z; document.querySelector(".ai").style.zoom = Z; save("vgs_zoom", String(Z)); }
+setZoom(Z);
+$("zm").onclick = () => setZoom(Z - 0.1);
+$("zp").onclick = () => setZoom(Z + 0.1);
 show();
 </script>
 </body>
