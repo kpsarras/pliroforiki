@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4F46E5">
-<title>Βοηθός ΓΛΩΣΣΑΣ</title>
+<title>Πίνγκο · Βοηθός ΓΛΩΣΣΑΣ</title>
 <style>
   :root { --bg:#EEF0F6; --surface:#fff; --surface2:#F6F7FB; --border:#E2E5EE; --text:#171A23; --muted:#5B6170;
           --accent:#4F46E5; --accent2:#7C3AED; --soft:#ECEBFF; --soft-text:#3730A3; --code:#14161F;
@@ -80,7 +80,7 @@
   footer { flex:none; padding:6px 12px calc(8px + env(safe-area-inset-bottom)); }
   .fwrap { max-width:860px; margin:0 auto; }
   #warn { background:var(--warn-bg); color:var(--warn); border:1px solid var(--warn-b); border-radius:10px; padding:6px 12px; font-size:.85em; margin-bottom:6px; }
-  .composer { background:var(--surface); border:1px solid var(--border); border-radius:22px; padding:10px 10px 8px 12px;
+  .composer { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:6px 6px 6px 12px;
               box-shadow:0 4px 22px rgba(20,20,60,.10); }
   .modes { display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
   .modes::-webkit-scrollbar { display:none; }
@@ -94,7 +94,7 @@
   .codebar button:hover { background:var(--surface2); color:var(--text); }
   #codewrap textarea { width:100%; margin-top:4px; min-height:9em; max-height:40vh; resize:vertical; font-family:Consolas,"Cascadia Mono",monospace;
                        font-size:.9em; background:var(--code); color:#E7E9EF; border:0; border-radius:12px; padding:10px; }
-  .irow { display:flex; gap:8px; align-items:flex-end; margin-top:6px; }
+  .irow { display:flex; gap:8px; align-items:center; }
   #question { flex:1; font:inherit; border:0; outline:0; resize:none; background:transparent; color:var(--text); padding:6px 2px;
               line-height:1.45; max-height:9em; }
   #send { flex:none; width:2.6em; height:2.6em; border-radius:50%; border:0; background:var(--grad); display:grid; place-items:center; }
@@ -108,6 +108,30 @@
   .foot a { color:var(--muted); }
   dialog { border:0; border-radius:18px; max-width:620px; width:calc(100% - 24px); padding:18px 20px; background:var(--surface); color:var(--text);
            font-size:.92em; line-height:1.55; }
+  /* 15/12/2026: Πίνγκο, μορφή «ένα κλικ» και κίνηση */
+  .quick { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:8px; }
+  .quick button { background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:14px; padding:.5em .3em;
+                  text-align:center; line-height:1.25; }
+  .quick button:hover { border-color:var(--accent); background:var(--soft); }
+  .quick b { display:block; font-size:.95em; } .quick small { color:var(--muted); font-size:.75em; }
+  .try { display:flex; gap:6px; justify-content:center; align-items:center; flex-wrap:wrap; }
+  .try button { background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:999px; padding:.35em .9em; font-size:.88em; }
+  .try button:hover { border-color:var(--accent); background:var(--soft); }
+  .hbtn.sq { border-radius:10px; width:2.2em; height:2.2em; padding:0; font-size:1em; }
+  #menu { position:absolute; right:12px; top:52px; background:var(--surface); border:1px solid var(--border); border-radius:12px;
+          box-shadow:0 8px 30px rgba(20,20,60,.18); padding:6px; z-index:5; min-width:230px; }
+  #menu button { display:block; width:100%; text-align:left; background:none; border:0; color:var(--text); padding:.5em .8em; border-radius:8px; font-size:.9em; }
+  #menu button:hover { background:var(--surface2); }
+  header { position:relative; }
+  .eyes { transform-box:fill-box; transform-origin:center; animation:blink 4.5s infinite; }
+  @keyframes blink { 0%,93%,100% { transform:scaleY(1); } 95%,97% { transform:scaleY(.1); } }
+  .welcome .av { animation:bob 3.2s ease-in-out infinite; }
+  .welcome .av svg { animation:wave 1.3s ease-in-out 1; transform-origin:50% 80%; }
+  @keyframes bob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
+  @keyframes wave { 0%,100% { transform:rotate(0); } 20% { transform:rotate(-12deg); } 45% { transform:rotate(10deg); } 70% { transform:rotate(-6deg); } }
+  .bot.think .av svg { animation:wiggle .9s ease-in-out infinite; transform-origin:50% 80%; }
+  @keyframes wiggle { 0%,100% { transform:rotate(-12deg); } 50% { transform:rotate(12deg); } }
+  @media (prefers-reduced-motion: reduce) { .eyes, .welcome .av, .welcome .av svg, .bot.think .av svg { animation:none; } }
   dialog::backdrop { background:rgba(10,10,30,.45); }
 </style>
 </head>
@@ -115,62 +139,60 @@
 <header>
   <div class="hrow">
     <div class="av" id="hav"></div>
-    <div class="htxt"><b>Βοηθός ΓΛΩΣΣΑΣ</b><span>Τεχνητή νοημοσύνη · Πληροφορική Γ΄ Λυκείου · Κ. Ψαρράς</span></div>
-    <button class="hbtn" id="newchat" title="Καθαρίζει τη συζήτηση">✚ <span class="nl">Νέα συζήτηση</span></button>
-    <button class="hbtn" id="zm" aria-label="Μικρότερα γράμματα">A−</button>
-    <button class="hbtn" id="zp" aria-label="Μεγαλύτερα γράμματα">A+</button>
+    <div class="htxt"><b>Πίνγκο</b><span>Βοηθός ΓΛΩΣΣΑΣ · Πληροφορική Γ΄ Λυκείου · Κ. Ψαρράς</span></div>
+    <span id="left" class="hidden"></span>
+    <button class="hbtn sq" id="newchat" title="Νέα συζήτηση: καθαρίζει τη συζήτηση" aria-label="Νέα συζήτηση">✚</button>
+    <button class="hbtn sq" id="more" title="Περισσότερα" aria-label="Περισσότερα">⋯</button>
+  </div>
+  <div id="menu" class="hidden">
+    <button id="mechip">🔑 Κωδικός μαθητή: <span id="me"></span></button>
+    <button id="zp">🔍+ Μεγαλύτερα γράμματα</button>
+    <button id="zm">🔍− Μικρότερα γράμματα</button>
+    <button id="infolink2">ℹ️ Πληροφορίες &amp; απόρρητο</button>
   </div>
 </header>
 
 <div id="chat"><div id="list">
   <div class="welcome" id="welcome">
     <div class="av" id="bigav"></div>
-    <h2>Γεια σου! Πώς μπορώ να βοηθήσω;</h2>
-    <p>Ρώτα με για τον κώδικά σου ή για οτιδήποτε στο μάθημα. Θα σε βοηθήσω να βρεις μόνος σου τη λύση, με βάση το βιβλίο.</p>
+    <h2>Γεια! Είμαι ο Πίνγκο.</h2>
+    <p>Επικόλλησε τον κώδικά σου με το 📄 και πάτα ένα από τα κουμπιά κάτω.<br>Ή γράψε ό,τι θέλεις για το μάθημα.</p>
     <div class="login hidden" id="login">
       <b>🔑 Ο κωδικός μαθητή σου</b><div class="muted" style="font-size:.85em">Τον παίρνεις από τον καθηγητή σου· τον γράφεις μία φορά.</div>
       <input id="sc" autocomplete="off" placeholder="π.χ. H3BM-WQFV"><br>
       <button class="hbtn" id="enter" style="background:var(--grad);color:#fff;border:0;padding:.5em 1.4em">Είσοδος</button>
     </div>
-    <div class="sugg" id="sugg">
-      <button data-m="error" data-q="Τι φταίει στον κώδικά μου;"><i>🐞</i><span><b>Τι φταίει στον κώδικά μου;</b><small>εξήγηση του λάθους</small></span></button>
-      <button data-m="hint" data-q="Πώς να συνεχίσω;"><i>💡</i><span><b>Δώσε μου μια υπόδειξη</b><small>χωρίς να μου πεις τη λύση</small></span></button>
-      <button data-m="explain" data-q=""><i>🔍</i><span><b>Τι κάνει ο κώδικας;</b><small>εξήγηση βήμα-βήμα</small></span></button>
-      <button data-m="ask" data-q="Πότε προτιμώ ΓΙΑ και πότε ΟΣΟ;"><i>💬</i><span><b>Πότε ΓΙΑ και πότε ΟΣΟ;</b><small>ελεύθερη ερώτηση στο μάθημα</small></span></button>
+    <div class="try" id="sugg"><span class="muted">Δοκίμασε:</span>
+      <button data-m="ask" data-q="Τι είναι η τιμή φρουρός και πότε τη χρησιμοποιώ;">Τι είναι η τιμή φρουρός;</button>
+      <button data-m="ask" data-q="Πότε προτιμώ ΓΙΑ και πότε ΟΣΟ;">Πότε ΓΙΑ και πότε ΟΣΟ;</button>
     </div>
   </div>
 </div></div>
 
 <footer><div class="fwrap">
   <div id="warn" class="hidden"></div>
+  <div class="quick" id="quick">
+    <button data-m="error"><b>🐞 Τι φταίει;</b><small>το λάθος μου</small></button>
+    <button data-m="hint"><b>💡 Υπόδειξη</b><small>χωρίς τη λύση</small></button>
+    <button data-m="explain"><b>🔍 Εξήγησε</b><small>τι κάνει ο κώδικας</small></button>
+  </div>
   <div class="composer">
-    <div class="modes" id="modes">
-      <button data-m="hint" class="on" title="Υπόδειξη, χωρίς να μου πεις τη λύση">💡 Υπόδειξη</button>
-      <button data-m="error" title="Εξήγησε το λάθος στον κώδικά μου">🐞 Το λάθος μου</button>
-      <button data-m="explain" title="Τι κάνει ο κώδικας; Εξήγηση βήμα-βήμα">🔍 Εξήγηση κώδικα</button>
-      <button data-m="free" title="Ερώτηση θεωρίας από το βιβλίο">📘 Θεωρία</button>
-      <button data-m="ask" title="Ελεύθερη ερώτηση για το μάθημα">💬 Ελεύθερη ερώτηση</button>
-    </div>
     <div id="codewrap" class="hidden"><div class="codebar"><span class="muted">📄 Ο κώδικάς σου στέλνεται μαζί με την ερώτηση</span>
       <button id="codefold" title="Μάζεμα">▾ Μάζεμα</button><button id="codeoff" title="Χωρίς κώδικα">✕ Χωρίς κώδικα</button></div><textarea id="code" spellcheck="false" placeholder="Επικόλλησε εδώ τον κώδικά σου (ΓΛΩΣΣΑ ή ψευδογλώσσα)…"></textarea></div>
     <div class="irow">
-      <textarea id="question" rows="2" placeholder="Γράψε την ερώτησή σου…"></textarea>
+      <textarea id="question" rows="1" placeholder="…ή γράψε τη δική σου ερώτηση"></textarea>
+      <button class="chip" id="codechip" title="Ο κώδικάς σου (επικόλληση)">📄</button>
       <button id="send" title="Αποστολή" aria-label="Αποστολή"></button>
     </div>
-    <div class="crow">
-      <button class="chip" id="codechip" title="Πρόσθεσε τον κώδικά σου στην ερώτηση">📄 Ο κώδικάς μου</button>
-      <button class="chip hidden" id="mechip" title="Ο κωδικός μαθητή σου — πάτα για αλλαγή">🔑 <span id="me"></span></button>
-      <span id="left" class="hidden"></span>
-    </div>
   </div>
-  <div class="foot">Μιλάς με <b>τεχνητή νοημοσύνη</b>, όχι με άνθρωπο· μπορεί να κάνει λάθη, έλεγξέ τα με το βιβλίο. <b>Μη γράφεις προσωπικά στοιχεία.</b>
+  <div class="foot">Τεχνητή νοημοσύνη: μπορεί να κάνει λάθη. <b>Μη γράφεις προσωπικά στοιχεία.</b>
     · <a href="#" id="infolink">ℹ️ Πληροφορίες &amp; απόρρητο</a></div>
 </div></footer>
 
 <dialog id="info">
   <h3 style="margin-top:0">ℹ️ Πληροφορίες &amp; απόρρητο</h3>
-  <p><b>Τι είναι.</b> Ο Βοηθός ΓΛΩΣΣΑΣ είναι πρόγραμμα τεχνητής νοημοσύνης (μοντέλο Claude της εταιρείας Anthropic), όχι άνθρωπος. Βοηθά μόνο στο μάθημα της Πληροφορικής Γ΄ Λυκείου, με βάση το βιβλίο του καθηγητή σου. Μπορεί να κάνει λάθη: έλεγχε πάντα ό,τι σου λέει με το βιβλίο και ρώτα τον καθηγητή σου.</p>
-  <p><b>Πώς χρησιμοποιείται.</b> Μπαίνεις με προσωπικό κωδικό που σου δίνει ο καθηγητής σου. Μην τον δίνεις σε άλλους. Υπάρχει όριο ερωτήσεων ανά ημέρα. Ο βοηθός θυμάται τις 2 τελευταίες ερωτήσεις της συζήτησης· το «✚ Νέα συζήτηση» τις σβήνει.</p>
+  <p><b>Τι είναι.</b> Ο Πίνγκο, ο Βοηθός ΓΛΩΣΣΑΣ, είναι πρόγραμμα τεχνητής νοημοσύνης (μοντέλο Claude της εταιρείας Anthropic), όχι άνθρωπος. Βοηθά μόνο στο μάθημα της Πληροφορικής Γ΄ Λυκείου, με βάση το βιβλίο του καθηγητή σου. Μπορεί να κάνει λάθη: έλεγχε πάντα ό,τι σου λέει με το βιβλίο και ρώτα τον καθηγητή σου.</p>
+  <p><b>Πώς χρησιμοποιείται.</b> Μπαίνεις με προσωπικό κωδικό που σου δίνει ο καθηγητής σου. Μην τον δίνεις σε άλλους. Υπάρχει όριο ερωτήσεων ανά ημέρα. Ο βοηθός θυμάται τις 2 τελευταίες ερωτήσεις της συζήτησης· το «✚» (νέα συζήτηση) τις σβήνει.</p>
   <p><b>Τι στοιχεία κρατάμε.</b> Δεν ζητάμε και δεν αποθηκεύουμε όνομα, email ή τηλέφωνο. Ο server γνωρίζει μόνο τον κωδικό σου. Κρατά:</p>
   <ul>
     <li>πόσες ερωτήσεις έκανες κάθε ημέρα, για το όριο· σβήνεται μετά από 3 ημέρες·</li>
@@ -178,7 +200,7 @@
   </ul>
   <p>Η συζήτηση φυλάγεται μόνο σε αυτή τη συσκευή. Ο κώδικας και η ερώτησή σου στέλνονται στην Anthropic για να παραχθεί η απάντηση, μέσα από server της Cloudflare. <b>Γι' αυτό μη γράφεις ποτέ προσωπικά στοιχεία.</b></p>
   <p><b>Αν κάτι σε απασχολεί</b> σε σχέση με τον βοηθό, μίλησε με τον καθηγητή σου. Αν κάτι σε στενοχωρεί ή σε φοβίζει, μίλησε με τον γονιό ή τον κηδεμόνα σου ή με άλλον ενήλικα που εμπιστεύεσαι. Σε άμεσο κίνδυνο κάλεσε το 112.</p>
-  <p class="muted">Βοηθός ΓΛΩΣΣΑΣ · Δημιουργός: Κωνσταντίνος Ψαρράς</p>
+  <p class="muted">Πίνγκο · Βοηθός ΓΛΩΣΣΑΣ · Δημιουργός: Κωνσταντίνος Ψαρράς</p>
   <div style="text-align:right"><button class="hbtn" id="infoclose">Κλείσιμο</button></div>
 </dialog>
 
@@ -187,7 +209,7 @@ const SERVER = "https://voithos-glossas.psarras-k.workers.dev";
 const $ = id => document.getElementById(id);
 function load(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function save(k,v){ try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k,v); } catch(e){} }
-const ROBOT = '<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="7.5" width="16" height="11.5" rx="4" fill="white" fill-opacity=".22" stroke="white" stroke-width="1.7"/><path d="M12 7.5V4.8" stroke="white" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="3.8" r="1.3" fill="white"/><circle cx="9" cy="12.6" r="1.5" fill="white"/><circle cx="15" cy="12.6" r="1.5" fill="white"/><path d="M9.6 16h4.8" stroke="white" stroke-width="1.5" stroke-linecap="round"/><path d="M2.4 11.5v3.2M21.6 11.5v3.2" stroke="white" stroke-width="1.7" stroke-linecap="round"/></svg>';
+const ROBOT = '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3c-3.6 0-5.5 3-5.5 6.5v4C6.5 17.5 8.5 21 12 21s5.5-3.5 5.5-7.5v-4C17.5 6 15.6 3 12 3Z" fill="white" fill-opacity=".22" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 11.5c0 3 .8 7.5 3 7.5s3-4.5 3-7.5c-1-1-2-1.2-3-1.2s-2 .2-3 1.2Z" fill="white" fill-opacity=".55"/><g class="eyes"><circle cx="10" cy="8" r="1" fill="white"/><circle cx="14" cy="8" r="1" fill="white"/></g><path d="M11 10h2l-1 1.4Z" fill="white" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 12 4 15M17.5 12 20 15" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const SEND = '<svg viewBox="0 0 24 24" fill="none"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 $("hav").innerHTML = ROBOT; $("bigav").innerHTML = ROBOT; $("send").innerHTML = SEND;
 const MODES = { hint:"💡 Υπόδειξη", error:"🐞 Εξήγησε το λάθος", explain:"🔍 Τι κάνει ο κώδικας;", free:"📘 Ερώτηση θεωρίας", ask:"💬 Ελεύθερη ερώτηση" };
@@ -224,29 +246,28 @@ function render(){
   $("welcome").classList.toggle("hidden", MSGS.length > 0 && !!STUDENT);
   $("login").classList.toggle("hidden", !!STUDENT);
   $("sugg").classList.toggle("hidden", !STUDENT);
-  $("mechip").classList.toggle("hidden", !STUDENT);
   $("me").textContent = STUDENT;
   MSGS.forEach((m, i) => list.appendChild(m.role === "me" ? meEl(m) : aiEl(m, i)));
 }
 function meEl(m){
   const d = document.createElement("div"); d.className = "msg me";
-  d.innerHTML = `<div class="meta">${esc(MODES[m.mode] || "")}</div><div class="bub">${esc(m.shown || "(δες τον κώδικά μου)")}` +
+  d.innerHTML = `<div class="bub">${esc(m.shown || m.label || "(δες τον κώδικά μου)")}` +
     (m.codeLines ? `<br><span class="att">📄 Κώδικας · ${m.codeLines} γραμμές</span>` : "") + "</div>";
   return d;
 }
 function aiEl(m, i){
-  const d = document.createElement("div"); d.className = "msg bot";
+  const d = document.createElement("div"); d.className = "msg bot" + (m.thinking ? " think" : "");
   let body;
-  if (m.thinking) body = '<span class="muted">Ο βοηθός σκέφτεται</span><span class="dots"><i></i><i></i><i></i></span>';
+  if (m.thinking) body = '<span class="muted">Ο Πίνγκο σκέφτεται</span><span class="dots"><i></i><i></i><i></i></span>';
   else if (m.error) body = "⚠️ " + esc(m.error);
   else body = md(m.text || "") + (m.truncated ? '<p class="muted">(Η απάντηση κόπηκε· ρώτα κάτι πιο συγκεκριμένο.)</p>' : "");
   const src = SHOW_SOURCES && (m.sources || []).length ? '<div class="src">Δες στο βιβλίο: ' +
     m.sources.map(s => `<span>📘 σελ. ${s.page}${s.section ? " · " + esc(s.section) : ""}</span>`).join("") + "</div>" : "";
   const note = m.note ? `<div class="note">${esc(m.note)}</div>` : "";
   let acts = "";
-  if (!m.thinking && !m.error) acts = `<button data-a="copy" data-i="${i}">📋 Αντιγραφή</button><button data-a="report" data-i="${i}" ${m.reported ? "disabled" : ""}>${m.reported ? "✓ Στάλθηκε" : "🚩 Αναφορά"}</button>`;
+  if (!m.thinking && !m.error) acts = `<button data-a="copy" data-i="${i}">📋 Αντιγραφή</button><button data-a="again" data-i="${i}">↻ Άλλη εξήγηση</button><button data-a="report" data-i="${i}" ${m.reported ? "disabled" : ""}>${m.reported ? "✓ Στάλθηκε" : "🚩 Αναφορά"}</button>`;
   else if (m.error && m.retry) acts = `<button data-a="retry" data-i="${i}">↻ Δοκίμασε ξανά</button>`;
-  d.innerHTML = `<div class="av">${ROBOT}</div><div><div class="meta"><b>Βοηθός ΓΛΩΣΣΑΣ</b> · ${esc(MODES[m.mode] || "")}</div>` +
+  d.innerHTML = `<div class="av">${ROBOT}</div><div><div class="meta"><b>Πίνγκο</b> · ${esc(MODES[m.mode] || "")}</div>` +
     `<div class="card${m.error ? " err" : ""}">${body}${src}${note}</div><div class="acts">${acts}</div></div>`;
   return d;
 }
@@ -256,8 +277,6 @@ function warn(t){ $("warn").textContent = t || ""; $("warn").classList.toggle("h
 
 function setMode(m){
   MODE = m;
-  document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
-  $("question").placeholder = PH[m] || "";
   if (!CODE_MODES.includes(m)) setCode(false);
 }
 // ο κώδικας: CODE_ON = στέλνεται· το πλαίσιο ανοίγει/μαζεύει χωριστά
@@ -270,7 +289,8 @@ function setCode(on, open = on){
 function chip(){
   const n = $("code").value.split("\n").filter(l => l.trim()).length;
   $("codechip").classList.toggle("on", CODE_ON);
-  $("codechip").textContent = CODE_ON && n ? `📄 Κώδικας · ${n} γραμμές ✓` : "📄 Ο κώδικάς μου";
+  $("codechip").textContent = CODE_ON && n ? `📄 ${n} ✓` : "📄";
+  $("codechip").title = CODE_ON && n ? `Στέλνεται ο κώδικάς σου (${n} γραμμές)` : "Επικόλλησε τον κώδικά σου";
 }
 function grow(){ const q = $("question"); q.style.height = "auto"; q.style.height = Math.min(q.scrollHeight, 200) + "px"; }
 
@@ -283,7 +303,7 @@ function history(){
   }
   return out.slice(-MAX_HISTORY);
 }
-function ask(){
+function ask(label = ""){
   if (BUSY) return;
   if (!STUDENT) { warn("Γράψε πρώτα τον κωδικό μαθητή που σου έδωσε ο καθηγητής σου."); $("sc").focus(); return; }
   const code = CODE_ON ? $("code").value.trim() : "";
@@ -291,7 +311,7 @@ function ask(){
   if (!code && !question) { warn("Γράψε μια ερώτηση (ή πρόσθεσε τον κώδικά σου με το «📄 Ο κώδικάς μου»)."); return; }
   warn("");
   const data = { student: STUDENT, code: code.slice(0, 6000), question: question.slice(0, 1000), mode: MODE, history: history() };
-  MSGS.push({ role: "me", mode: MODE, shown: question, codeLines: code ? code.split("\n").filter(l => l.trim()).length : 0 });
+  MSGS.push({ role: "me", mode: MODE, shown: question, label, codeLines: code ? code.split("\n").filter(l => l.trim()).length : 0 });
   const ai = { role: "ai", mode: MODE, data };
   MSGS.push(ai);
   $("question").value = ""; grow();
@@ -339,8 +359,18 @@ $("list").addEventListener("click", e => {
   if (b.dataset.a === "copy") { navigator.clipboard && navigator.clipboard.writeText(m.text); b.textContent = "✓ Αντιγράφηκε"; setTimeout(() => b.textContent = "📋 Αντιγραφή", 1500); }
   if (b.dataset.a === "report") report(m);
   if (b.dataset.a === "retry" && !BUSY) send(m);
+  if (b.dataset.a === "again" && !BUSY) { setMode(m.mode); if (m.data && m.data.code) setCode(true, false);
+    $("question").value = "Δεν το κατάλαβα. Εξήγησέ το αλλιώς, πιο απλά."; ask(); }
 });
-$("modes").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setMode(b.dataset.m); });
+// τα τρία κουμπιά «ένα κλικ»: στέλνουν αμέσως τον κώδικα (και ό,τι έχεις γράψει)
+$("quick").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || BUSY) return;
+  if (!$("code").value.trim()) { setCode(true); warn("Επικόλλησε πρώτα τον κώδικά σου εδώ και πάτα ξανά το κουμπί."); return; }
+  setMode(b.dataset.m); setCode(true, false); ask(b.querySelector("b").textContent);
+});
+$("more").onclick = e => { e.stopPropagation(); $("menu").classList.toggle("hidden"); };
+document.addEventListener("click", e => { if (!e.target.closest("#menu")) $("menu").classList.add("hidden"); });
+$("infolink2").onclick = () => { $("menu").classList.add("hidden"); $("info").showModal(); };
 $("codechip").onclick = () => setCode(true, $("codewrap").classList.contains("hidden"));
 $("codefold").onclick = () => setCode(true, false);
 $("codeoff").onclick = () => setCode(false);
@@ -353,7 +383,7 @@ $("question").addEventListener("keydown", e => {
 });
 $("enter").onclick = () => { const c = $("sc").value.trim().toUpperCase(); if (!c) return; STUDENT = c; save("vgs_code", c); warn(""); render(); $("question").focus(); };
 $("sc").addEventListener("keydown", e => { if (e.key === "Enter") $("enter").click(); });
-$("mechip").onclick = () => { if (confirm("Θέλεις να αλλάξεις κωδικό μαθητή;")) { STUDENT = ""; save("vgs_code", null); MSGS = []; persist(); render(); } };
+$("mechip").onclick = () => { $("menu").classList.add("hidden"); if (confirm("Θέλεις να αλλάξεις κωδικό μαθητή;")) { STUDENT = ""; save("vgs_code", null); MSGS = []; persist(); render(); } };
 $("newchat").onclick = () => { if (BUSY) return; MSGS = []; persist(); warn(""); render(); $("question").focus(); };
 $("infolink").onclick = e => { e.preventDefault(); $("info").showModal(); };
 $("infoclose").onclick = () => $("info").close();
