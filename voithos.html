@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4F46E5">
-<title>Πίνγκο · Βοηθός ΓΛΩΣΣΑΣ</title>
+<title>Μέντωρ-ΑΙ · Βοηθός ΓΛΩΣΣΑΣ</title>
 <style>
   :root { --bg:#EEF0F6; --surface:#fff; --surface2:#F6F7FB; --border:#E2E5EE; --text:#171A23; --muted:#5B6170;
           --accent:#4F46E5; --accent2:#7C3AED; --soft:#ECEBFF; --soft-text:#3730A3; --code:#14161F;
@@ -23,7 +23,7 @@
   .hidden { display:none !important; }
   .muted { color:var(--muted); }
   .av { flex:none; width:2.4em; height:2.4em; border-radius:50%; background:var(--grad); display:grid; place-items:center; }
-  .av svg { width:62%; height:62%; }
+  .av svg { width:76%; height:76%; }   /* κουκουβάγια: λίγο μεγαλύτερη */
   /* κεφαλίδα */
   header { background:var(--surface); border-bottom:1px solid var(--border); padding:8px 12px; flex:none; }
   .hrow { display:flex; align-items:center; gap:10px; max-width:860px; margin:0 auto; }
@@ -108,7 +108,7 @@
   .foot a { color:var(--muted); }
   dialog { border:0; border-radius:18px; max-width:620px; width:calc(100% - 24px); padding:18px 20px; background:var(--surface); color:var(--text);
            font-size:.92em; line-height:1.55; }
-  /* 15/12/2026: Πίνγκο, μορφή «ένα κλικ» και κίνηση */
+  /* 15/12/2026: βοηθός, μορφή «ένα κλικ» και κίνηση */
   .quick { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:8px; }
   .quick button { background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:14px; padding:.5em .3em;
                   text-align:center; line-height:1.25; }
@@ -123,15 +123,37 @@
   #menu button { display:block; width:100%; text-align:left; background:none; border:0; color:var(--text); padding:.5em .8em; border-radius:8px; font-size:.9em; }
   #menu button:hover { background:var(--surface2); }
   header { position:relative; }
-  .eyes { transform-box:fill-box; transform-origin:center; animation:blink 4.5s infinite; }
-  @keyframes blink { 0%,93%,100% { transform:scaleY(1); } 95%,97% { transform:scaleY(.1); } }
-  .welcome .av { animation:bob 3.2s ease-in-out infinite; }
-  .welcome .av svg { animation:wave 1.3s ease-in-out 1; transform-origin:50% 80%; }
-  @keyframes bob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
-  @keyframes wave { 0%,100% { transform:rotate(0); } 20% { transform:rotate(-12deg); } 45% { transform:rotate(10deg); } 70% { transform:rotate(-6deg); } }
-  .bot.think .av svg { animation:wiggle .9s ease-in-out infinite; transform-origin:50% 80%; }
-  @keyframes wiggle { 0%,100% { transform:rotate(-12deg); } 50% { transform:rotate(12deg); } }
-  @media (prefers-reduced-motion: reduce) { .eyes, .welcome .av, .welcome .av svg, .bot.think .av svg { animation:none; } }
+/* 16/12/2026: Μέντωρ-ΑΙ, κουκουβάγια με κίνηση: ανοιγοκλείνει τα μάτια, κοιτάζει γύρω, τινάζει τα αυτάκια,
+   χαιρετά με τη φτερούγα, γέρνει το κεφάλι, σκέφτεται κοιτάζοντας ψηλά και χοροπηδά όταν φέρνει την απάντηση */
+.ow-pup{animation:owlook 9s ease-in-out infinite,owpb 4.5s step-end infinite}
+.ow-lid{opacity:0;animation:owlb 4.5s step-end infinite}
+@keyframes owpb{0%{opacity:1}94%{opacity:0}97%{opacity:1}}
+@keyframes owlb{0%{opacity:0}94%{opacity:1}97%{opacity:0}}
+@keyframes owlook{0%,62%,100%{transform:translate(0,0)}65%,73%{transform:translate(-.75px,0)}77%,86%{transform:translate(.75px,0)}}
+.ow-tl{transform-origin:7.6px 6.2px;animation:owtl 5.5s ease-in-out infinite}
+.ow-tr{transform-origin:16.4px 6.2px;animation:owtr 5.5s ease-in-out infinite}
+@keyframes owtl{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(-14deg)}95%{transform:rotate(8deg)}}
+@keyframes owtr{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(14deg)}95%{transform:rotate(-8deg)}}
+.ow-wl{transform-origin:6.4px 11.6px}.ow-wr{transform-origin:17.6px 11.6px}
+.welcome .av{animation:owbob 3.2s ease-in-out infinite}
+.welcome .av svg{transform-origin:50% 70%;animation:owtilt 7s ease-in-out 2.5s infinite}
+.welcome .av .ow-wr,#hav:hover .ow-wr{animation:owwave 1.6s ease-in-out .3s 2}
+@keyframes owbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes owtilt{0%,85%,100%{transform:rotate(0)}15%,32%{transform:rotate(9deg)}48%,65%{transform:rotate(-7deg)}}
+@keyframes owwave{0%,100%{transform:rotate(0)}25%,75%{transform:rotate(-65deg)}50%{transform:rotate(-30deg)}}
+.bot.think .av svg{animation:owsway 1.2s ease-in-out infinite;transform-origin:50% 80%}
+.bot.think .av .ow-pup{animation:owroll 1.6s linear infinite}
+.bot.think .av .ow-lid{animation:none}
+.bot.think .av .ow-wl{animation:owfl .45s ease-in-out infinite}
+.bot.think .av .ow-wr{animation:owfr .45s ease-in-out infinite}
+@keyframes owsway{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+@keyframes owroll{0%,100%{transform:translate(.7px,-.55px)}25%{transform:translate(0,-.9px)}50%{transform:translate(-.7px,-.55px)}75%{transform:translate(0,-.3px)}}
+@keyframes owfl{0%,100%{transform:rotate(0)}50%{transform:rotate(20deg)}}
+@keyframes owfr{0%,100%{transform:rotate(0)}50%{transform:rotate(-20deg)}}
+.bot.hop .av{animation:owhop .7s ease-out 1}
+.bot.hop .av .ow-wl{animation:owfl .35s ease-in-out 2}.bot.hop .av .ow-wr{animation:owfr .35s ease-in-out 2}
+@keyframes owhop{0%,100%{transform:translateY(0)}35%{transform:translateY(-6px)}60%{transform:translateY(0)}75%{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.ow-pup,.ow-tl,.ow-tr,.ow-wl,.ow-wr,.welcome .av,.welcome .av svg,.bot.think .av svg,.bot.hop .av{animation:none!important}.ow-lid{animation:none!important;opacity:0}}
   dialog::backdrop { background:rgba(10,10,30,.45); }
   /* 16/12/2026: «Δικό μου κλειδί AI» */
   #keybadge { font-size:.8em; padding:.25em .7em; border-radius:999px; background:#fff4d6; color:#7a5200; border:1px solid #f0d48a; white-space:nowrap; }
@@ -147,7 +169,7 @@
 <header>
   <div class="hrow">
     <div class="av" id="hav"></div>
-    <div class="htxt"><b>Πίνγκο</b><span>Βοηθός ΓΛΩΣΣΑΣ · Πληροφορική Γ΄ Λυκείου · Κ. Ψαρράς</span></div>
+    <div class="htxt"><b>Μέντωρ-ΑΙ</b><span>Βοηθός ΓΛΩΣΣΑΣ · Πληροφορική Γ΄ Λυκείου · Κ. Ψαρράς</span></div>
     <span id="left" class="hidden"></span>
     <span id="keybadge" class="hidden" title="Οι ερωτήσεις χρεώνονται στο δικό σου κλειδί, χωρίς ημερήσιο όριο">🔑 δικό σου κλειδί</span>
     <button class="hbtn sq" id="newchat" title="Νέα συζήτηση: καθαρίζει τη συζήτηση" aria-label="Νέα συζήτηση">✚</button>
@@ -165,7 +187,7 @@
 <div id="chat"><div id="list">
   <div class="welcome" id="welcome">
     <div class="av" id="bigav"></div>
-    <h2>Γεια! Είμαι ο Πίνγκο.</h2>
+    <h2>Γεια! Είμαι ο Μέντωρ-ΑΙ.</h2>
     <p>Επικόλλησε τον κώδικά σου με το 📄 και πάτα ένα από τα κουμπιά κάτω.<br>Ή γράψε ό,τι θέλεις για το μάθημα.</p>
     <div class="login hidden" id="login">
       <b>🔑 Ο κωδικός μαθητή σου</b><div class="muted" style="font-size:.85em">Τον παίρνεις από τον καθηγητή σου· τον γράφεις μία φορά.</div>
@@ -201,7 +223,7 @@
 
 <dialog id="byokdlg">
   <h3 style="margin-top:0">🗝️ Δικό μου κλειδί AI</h3>
-  <p class="muted" style="margin-top:0">Για καθηγητές και γονείς που έχουν δικό τους λογαριασμό σε εταιρεία AI. Με δικό σου κλειδί, ο Πίνγκο δουλεύει <b>χωρίς ημερήσιο όριο</b>, με τους ίδιους κανόνες και το ίδιο βιβλίο, και το κόστος χρεώνεται στον δικό σου λογαριασμό.</p>
+  <p class="muted" style="margin-top:0">Για καθηγητές και γονείς που έχουν δικό τους λογαριασμό σε εταιρεία AI. Με δικό σου κλειδί, ο Μέντωρ-ΑΙ δουλεύει <b>χωρίς ημερήσιο όριο</b>, με τους ίδιους κανόνες και το ίδιο βιβλίο, και το κόστος χρεώνεται στον δικό σου λογαριασμό.</p>
   <label for="bk_provider">Εταιρεία (πάροχος)</label>
   <select id="bk_provider">
     <option value="claude">Claude (Anthropic) · προτείνεται</option>
@@ -217,7 +239,7 @@
   <label for="bk_model">Μοντέλο <span class="muted" style="font-weight:400">(προαιρετικό)</span></label>
   <input id="bk_model" spellcheck="false">
   <div id="bk_gem" class="note warnnote hidden">⚠ Οι όροι της Google για το Gemini API δεν επιτρέπουν χρήση από άτομα κάτω των 18. Χρησιμοποίησέ το μόνο αν είσαι ενήλικας.</div>
-  <div class="note">🔒 Το κλειδί μένει <b>μόνο σε αυτή τη συσκευή</b>. Με κάθε ερώτηση περνά από τον server του Πίνγκο προς την εταιρεία που διάλεξες και δεν αποθηκεύεται πουθενά. Μη το βάζεις σε υπολογιστή που χρησιμοποιούν κι άλλοι.</div>
+  <div class="note">🔒 Το κλειδί μένει <b>μόνο σε αυτή τη συσκευή</b>. Με κάθε ερώτηση περνά από τον server του Μέντωρ-ΑΙ προς την εταιρεία που διάλεξες και δεν αποθηκεύεται πουθενά. Μη το βάζεις σε υπολογιστή που χρησιμοποιούν κι άλλοι.</div>
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap">
     <button class="hbtn" id="bk_remove">🗑 Αφαίρεση κλειδιού</button>
     <button class="hbtn" id="bk_cancel">Άκυρο</button>
@@ -227,7 +249,7 @@
 
 <dialog id="info">
   <h3 style="margin-top:0">ℹ️ Πληροφορίες &amp; απόρρητο</h3>
-  <p><b>Τι είναι.</b> Ο Πίνγκο, ο Βοηθός ΓΛΩΣΣΑΣ, είναι πρόγραμμα τεχνητής νοημοσύνης (μοντέλο Claude της εταιρείας Anthropic), όχι άνθρωπος. Βοηθά μόνο στο μάθημα της Πληροφορικής Γ΄ Λυκείου, με βάση το βιβλίο του καθηγητή σου. Μπορεί να κάνει λάθη: έλεγχε πάντα ό,τι σου λέει με το βιβλίο και ρώτα τον καθηγητή σου.</p>
+  <p><b>Τι είναι.</b> Ο Μέντωρ-ΑΙ, ο Βοηθός ΓΛΩΣΣΑΣ, είναι πρόγραμμα τεχνητής νοημοσύνης (μοντέλο Claude της εταιρείας Anthropic), όχι άνθρωπος. Βοηθά μόνο στο μάθημα της Πληροφορικής Γ΄ Λυκείου, με βάση το βιβλίο του καθηγητή σου. Μπορεί να κάνει λάθη: έλεγχε πάντα ό,τι σου λέει με το βιβλίο και ρώτα τον καθηγητή σου.</p>
   <p><b>Πώς χρησιμοποιείται.</b> Μπαίνεις με προσωπικό κωδικό που σου δίνει ο καθηγητής σου. Μην τον δίνεις σε άλλους. Υπάρχει όριο ερωτήσεων ανά ημέρα (εκτός αν βάλεις «Δικό μου κλειδί AI» από το μενού ⋯). Ο βοηθός θυμάται τις 2 τελευταίες ερωτήσεις της συζήτησης· το «✚» (νέα συζήτηση) τις σβήνει.</p>
   <p><b>Τι στοιχεία κρατάμε.</b> Δεν ζητάμε και δεν αποθηκεύουμε όνομα, email ή τηλέφωνο. Ο server γνωρίζει μόνο τον κωδικό σου. Κρατά:</p>
   <ul>
@@ -236,7 +258,7 @@
   </ul>
   <p>Η συζήτηση φυλάγεται μόνο σε αυτή τη συσκευή. Ο κώδικας και η ερώτησή σου στέλνονται στην Anthropic για να παραχθεί η απάντηση, μέσα από server της Cloudflare. <b>Γι' αυτό μη γράφεις ποτέ προσωπικά στοιχεία.</b></p>
   <p><b>Αν κάτι σε απασχολεί</b> σε σχέση με τον βοηθό, μίλησε με τον καθηγητή σου. Αν κάτι σε στενοχωρεί ή σε φοβίζει, μίλησε με τον γονιό ή τον κηδεμόνα σου ή με άλλον ενήλικα που εμπιστεύεσαι. Σε άμεσο κίνδυνο κάλεσε το 112.</p>
-  <p class="muted">Πίνγκο · Βοηθός ΓΛΩΣΣΑΣ · Δημιουργός: Κωνσταντίνος Ψαρράς</p>
+  <p class="muted">Μέντωρ-ΑΙ · Βοηθός ΓΛΩΣΣΑΣ · Δημιουργός: Κωνσταντίνος Ψαρράς</p>
   <div style="text-align:right"><button class="hbtn" id="infoclose">Κλείσιμο</button></div>
 </dialog>
 
@@ -245,7 +267,7 @@ const SERVER = "https://voithos-glossas.psarras-k.workers.dev";
 const $ = id => document.getElementById(id);
 function load(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function save(k,v){ try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k,v); } catch(e){} }
-const ROBOT = '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3c-3.6 0-5.5 3-5.5 6.5v4C6.5 17.5 8.5 21 12 21s5.5-3.5 5.5-7.5v-4C17.5 6 15.6 3 12 3Z" fill="white" fill-opacity=".22" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 11.5c0 3 .8 7.5 3 7.5s3-4.5 3-7.5c-1-1-2-1.2-3-1.2s-2 .2-3 1.2Z" fill="white" fill-opacity=".55"/><g class="eyes"><circle cx="10" cy="8" r="1" fill="white"/><circle cx="14" cy="8" r="1" fill="white"/></g><path d="M11 10h2l-1 1.4Z" fill="white" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 12 4 15M17.5 12 20 15" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ROBOT = '<svg viewBox="0 0 24 24" fill="none"><g class="ow-tl"><path d="M7.6 6.4 6.3 2.9 9.7 5.2" fill="white" fill-opacity=".22" stroke="white" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></g><g class="ow-tr"><path d="M16.4 6.4 17.7 2.9 14.3 5.2" fill="white" fill-opacity=".22" stroke="white" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></g><g class="ow-wl"><path d="M6.2 11.4c-1.9.8-2.7 3.3-2 5.9.2.6.7.8 1.2.4 1.4-1.2 2.2-3 2.3-4.8" fill="white" fill-opacity=".9"/></g><g class="ow-wr"><path d="M17.8 11.4c1.9.8 2.7 3.3 2 5.9-.2.6-.7.8-1.2.4-1.4-1.2-2.2-3-2.3-4.8" fill="white" fill-opacity=".9"/></g><path d="M12 5c-3.9 0-6.6 2.6-6.6 6.6 0 4.9 2.9 8.6 6.6 8.6s6.6-3.7 6.6-8.6C18.6 7.6 15.9 5 12 5Z" fill="white" fill-opacity=".22" stroke="white" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.3 15.8c.7 2 1.6 3.1 2.7 3.1s2-1.1 2.7-3.1c-.8-.6-1.7-.9-2.7-.9s-1.9.3-2.7.9Z" fill="white" fill-opacity=".4"/><path d="M10.5 16.6l.5.4.5-.4M12.5 16.6l.5.4.5-.4M11.5 17.8l.5.4.5-.4" stroke="white" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8.3c-1-1.5-2.5-2.1-3.9-1.8-1.6.4-2.7 2-2.5 3.8.2 2 1.9 3.5 4 3.6 1 .1 1.8-.3 2.4-.9.6.6 1.4 1 2.4.9 2.1-.1 3.8-1.6 4-3.6.2-1.8-.9-3.4-2.5-3.8-1.4-.3-2.9.3-3.9 1.8Z" fill="white" fill-opacity=".28"/><circle cx="7.6" cy="13.3" r=".75" fill="#F9A8D4" fill-opacity=".8"/><circle cx="16.4" cy="13.3" r=".75" fill="#F9A8D4" fill-opacity=".8"/><circle cx="9.3" cy="10.4" r="2.55" fill="white"/><circle cx="14.7" cy="10.4" r="2.55" fill="white"/><g class="ow-pup"><circle cx="9.3" cy="10.4" r="1.2" fill="#3B1A78"/><circle cx="9.75" cy="9.90" r=".42" fill="white"/><circle cx="14.7" cy="10.4" r="1.2" fill="#3B1A78"/><circle cx="15.15" cy="9.90" r=".42" fill="white"/></g><g class="ow-lid"><path d="M7.8 10.2q1.5 1.3 3 0" stroke="#3B1A78" stroke-width="1" stroke-linecap="round"/><path d="M13.2 10.2q1.5 1.3 3 0" stroke="#3B1A78" stroke-width="1" stroke-linecap="round"/></g><path d="M11.1 12.8h1.8L12 14.2Z" fill="#FBBF24" stroke="#FBBF24" stroke-width=".8" stroke-linejoin="round"/><path d="M10 20.5h1.6M12.4 20.5H14" stroke="#FBBF24" stroke-width="1.3" stroke-linecap="round"/></svg>';
 const SEND = '<svg viewBox="0 0 24 24" fill="none"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 $("hav").innerHTML = ROBOT; $("bigav").innerHTML = ROBOT; $("send").innerHTML = SEND;
 const MODES = { hint:"💡 Υπόδειξη", error:"🐞 Εξήγησε το λάθος", explain:"🔍 Τι κάνει ο κώδικας;", free:"📘 Ερώτηση θεωρίας", ask:"💬 Ελεύθερη ερώτηση" };
@@ -299,9 +321,9 @@ function meEl(m){
   return d;
 }
 function aiEl(m, i){
-  const d = document.createElement("div"); d.className = "msg bot" + (m.thinking ? " think" : "");
+  const d = document.createElement("div"); d.className = "msg bot" + (m.thinking ? " think" : "") + (m.hop ? " hop" : ""); m.hop = false;   // χοροπηδά μία φορά
   let body;
-  if (m.thinking) body = '<span class="muted">Ο Πίνγκο σκέφτεται</span><span class="dots"><i></i><i></i><i></i></span>';
+  if (m.thinking) body = '<span class="muted">Ο Μέντωρ-ΑΙ σκέφτεται</span><span class="dots"><i></i><i></i><i></i></span>';
   else if (m.error) body = "⚠️ " + esc(m.error);
   else body = md(m.text || "") + (m.truncated ? '<p class="muted">(Η απάντηση κόπηκε· ρώτα κάτι πιο συγκεκριμένο.)</p>' : "");
   const src = SHOW_SOURCES && (m.sources || []).length ? '<div class="src">Δες στο βιβλίο: ' +
@@ -310,7 +332,7 @@ function aiEl(m, i){
   let acts = "";
   if (!m.thinking && !m.error) acts = `<button data-a="copy" data-i="${i}">📋 Αντιγραφή</button><button data-a="again" data-i="${i}">↻ Άλλη εξήγηση</button><button data-a="report" data-i="${i}" ${m.reported ? "disabled" : ""}>${m.reported ? "✓ Στάλθηκε" : "🚩 Αναφορά"}</button>`;
   else if (m.error && m.retry) acts = `<button data-a="retry" data-i="${i}">↻ Δοκίμασε ξανά</button>`;
-  d.innerHTML = `<div class="av">${ROBOT}</div><div><div class="meta"><b>Πίνγκο</b> · ${esc(MODES[m.mode] || "")}${m.byok ? ` · <span class="kb">🔑 ${esc(m.byok)}</span>` : ""}</div>` +
+  d.innerHTML = `<div class="av">${ROBOT}</div><div><div class="meta"><b>Μέντωρ-ΑΙ</b> · ${esc(MODES[m.mode] || "")}${m.byok ? ` · <span class="kb">🔑 ${esc(m.byok)}</span>` : ""}</div>` +
     `<div class="card${m.error ? " err" : ""}">${body}${src}${note}</div><div class="acts">${acts}</div></div>`;
   return d;
 }
@@ -368,7 +390,7 @@ async function send(ai){
   try {
     const r = await fetch(SERVER + "/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(BYOK ? { ...ai.data, byok: BYOK } : ai.data) });
     const d = await r.json().catch(() => ({}));
-    ai.thinking = false;
+    ai.thinking = false; ai.hop = true;
     if (!r.ok) {
       ai.error = d.error || "Κάτι πήγε στραβά. Δοκίμασε ξανά σε λίγο."; ai.retry = r.status !== 401;
       if (r.status === 401) { STUDENT = ""; save("vgs_code", null); }
