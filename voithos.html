@@ -257,7 +257,7 @@ const MAX_HISTORY = 2, HIST_Q = 600, HIST_A = 1500;
 const SHOW_SOURCES = false;   // η γραμμή «Δες στο βιβλίο: σελ. …» (απόφαση καθηγητή: όχι)
 let STUDENT = load("vgs_code") || "";
 // 16/12/2026: «Δικό μου κλειδί AI» — μόνο σε αυτή τη συσκευή, ΔΕΝ μπαίνει στο ιστορικό της συζήτησης
-const BK_MODELS = { claude: "claude-haiku-5-5", openai: "gpt-6-luna", gemini: "gemini-3.8-flash", mistral: "mistral-small-latest", deepseek: "deepseek-flash", custom: "" };
+const BK_MODELS = { claude: "claude-haiku-5-5", openai: "gpt-6-luna", gemini: "gemini-3.5-flash-lite", mistral: "mistral-small-latest", deepseek: "deepseek-flash", custom: "" };
 const BK_LABEL = { claude: "Claude", openai: "OpenAI", gemini: "Gemini", mistral: "Mistral", deepseek: "DeepSeek", custom: "άλλος πάροχος" };
 let BYOK = null; try { BYOK = JSON.parse(load("vgs_byok") || "null"); } catch (e) { BYOK = null; }
 let MODE = "hint", BUSY = false, CODE_ON = false;
