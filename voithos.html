@@ -133,6 +133,14 @@
   @keyframes wiggle { 0%,100% { transform:rotate(-12deg); } 50% { transform:rotate(12deg); } }
   @media (prefers-reduced-motion: reduce) { .eyes, .welcome .av, .welcome .av svg, .bot.think .av svg { animation:none; } }
   dialog::backdrop { background:rgba(10,10,30,.45); }
+  /* 16/12/2026: «Δικό μου κλειδί AI» */
+  #keybadge { font-size:.8em; padding:.25em .7em; border-radius:999px; background:#fff4d6; color:#7a5200; border:1px solid #f0d48a; white-space:nowrap; }
+  #byokdlg label { display:block; font-weight:600; margin:.8em 0 .3em; }
+  #byokdlg select, #byokdlg input { width:100%; box-sizing:border-box; padding:.55em .7em; border-radius:10px; border:1px solid var(--line, #ccd); font:inherit; background:var(--bg, #fff); color:var(--text); }
+  #byokdlg .keyrow { display:flex; gap:6px; } #byokdlg .keyrow input { flex:1; }
+  #byokdlg .note { font-size:.85em; padding:.6em .8em; border-radius:10px; background:var(--soft, #f2f0ff); margin-top:.8em; }
+  #byokdlg .warnnote { background:#fff1f1; color:#8a1f1f; }
+  .meta .kb { font-size:.85em; color:#7a5200; }
 </style>
 </head>
 <body>
@@ -141,11 +149,13 @@
     <div class="av" id="hav"></div>
     <div class="htxt"><b>Πίνγκο</b><span>Βοηθός ΓΛΩΣΣΑΣ · Πληροφορική Γ΄ Λυκείου · Κ. Ψαρράς</span></div>
     <span id="left" class="hidden"></span>
+    <span id="keybadge" class="hidden" title="Οι ερωτήσεις χρεώνονται στο δικό σου κλειδί, χωρίς ημερήσιο όριο">🔑 δικό σου κλειδί</span>
     <button class="hbtn sq" id="newchat" title="Νέα συζήτηση: καθαρίζει τη συζήτηση" aria-label="Νέα συζήτηση">✚</button>
     <button class="hbtn sq" id="more" title="Περισσότερα" aria-label="Περισσότερα">⋯</button>
   </div>
   <div id="menu" class="hidden">
     <button id="mechip">🔑 Κωδικός μαθητή: <span id="me"></span></button>
+    <button id="byokbtn">🗝️ Δικό μου κλειδί AI <span id="byokstate" class="muted"></span></button>
     <button id="zp">🔍+ Μεγαλύτερα γράμματα</button>
     <button id="zm">🔍− Μικρότερα γράμματα</button>
     <button id="infolink2">ℹ️ Πληροφορίες &amp; απόρρητο</button>
@@ -189,10 +199,36 @@
     · <a href="#" id="infolink">ℹ️ Πληροφορίες &amp; απόρρητο</a></div>
 </div></footer>
 
+<dialog id="byokdlg">
+  <h3 style="margin-top:0">🗝️ Δικό μου κλειδί AI</h3>
+  <p class="muted" style="margin-top:0">Για καθηγητές και γονείς που έχουν δικό τους λογαριασμό σε εταιρεία AI. Με δικό σου κλειδί, ο Πίνγκο δουλεύει <b>χωρίς ημερήσιο όριο</b>, με τους ίδιους κανόνες και το ίδιο βιβλίο, και το κόστος χρεώνεται στον δικό σου λογαριασμό.</p>
+  <label for="bk_provider">Εταιρεία (πάροχος)</label>
+  <select id="bk_provider">
+    <option value="claude">Claude (Anthropic) · προτείνεται</option>
+    <option value="openai">OpenAI (ChatGPT)</option>
+    <option value="gemini">Gemini (Google)</option>
+    <option value="mistral">Mistral (ευρωπαϊκή)</option>
+    <option value="deepseek">DeepSeek</option>
+    <option value="custom">Άλλος, συμβατός με OpenAI</option>
+  </select>
+  <label for="bk_key">Κλειδί API</label>
+  <div class="keyrow"><input id="bk_key" type="password" autocomplete="off" spellcheck="false" placeholder="επικόλλησε εδώ το κλειδί σου"><button class="hbtn" id="bk_show" type="button" title="Εμφάνιση">👁</button></div>
+  <div id="bk_urlwrap" class="hidden"><label for="bk_url">Διεύθυνση (https://…/v1)</label><input id="bk_url" placeholder="https://openrouter.ai/api/v1"></div>
+  <label for="bk_model">Μοντέλο <span class="muted" style="font-weight:400">(προαιρετικό)</span></label>
+  <input id="bk_model" spellcheck="false">
+  <div id="bk_gem" class="note warnnote hidden">⚠ Οι όροι της Google για το Gemini API δεν επιτρέπουν χρήση από άτομα κάτω των 18. Χρησιμοποίησέ το μόνο αν είσαι ενήλικας.</div>
+  <div class="note">🔒 Το κλειδί μένει <b>μόνο σε αυτή τη συσκευή</b>. Με κάθε ερώτηση περνά από τον server του Πίνγκο προς την εταιρεία που διάλεξες και δεν αποθηκεύεται πουθενά. Μη το βάζεις σε υπολογιστή που χρησιμοποιούν κι άλλοι.</div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap">
+    <button class="hbtn" id="bk_remove">🗑 Αφαίρεση κλειδιού</button>
+    <button class="hbtn" id="bk_cancel">Άκυρο</button>
+    <button class="hbtn" id="bk_save" style="background:var(--grad);color:#fff;border:0">Αποθήκευση</button>
+  </div>
+</dialog>
+
 <dialog id="info">
   <h3 style="margin-top:0">ℹ️ Πληροφορίες &amp; απόρρητο</h3>
   <p><b>Τι είναι.</b> Ο Πίνγκο, ο Βοηθός ΓΛΩΣΣΑΣ, είναι πρόγραμμα τεχνητής νοημοσύνης (μοντέλο Claude της εταιρείας Anthropic), όχι άνθρωπος. Βοηθά μόνο στο μάθημα της Πληροφορικής Γ΄ Λυκείου, με βάση το βιβλίο του καθηγητή σου. Μπορεί να κάνει λάθη: έλεγχε πάντα ό,τι σου λέει με το βιβλίο και ρώτα τον καθηγητή σου.</p>
-  <p><b>Πώς χρησιμοποιείται.</b> Μπαίνεις με προσωπικό κωδικό που σου δίνει ο καθηγητής σου. Μην τον δίνεις σε άλλους. Υπάρχει όριο ερωτήσεων ανά ημέρα. Ο βοηθός θυμάται τις 2 τελευταίες ερωτήσεις της συζήτησης· το «✚» (νέα συζήτηση) τις σβήνει.</p>
+  <p><b>Πώς χρησιμοποιείται.</b> Μπαίνεις με προσωπικό κωδικό που σου δίνει ο καθηγητής σου. Μην τον δίνεις σε άλλους. Υπάρχει όριο ερωτήσεων ανά ημέρα (εκτός αν βάλεις «Δικό μου κλειδί AI» από το μενού ⋯). Ο βοηθός θυμάται τις 2 τελευταίες ερωτήσεις της συζήτησης· το «✚» (νέα συζήτηση) τις σβήνει.</p>
   <p><b>Τι στοιχεία κρατάμε.</b> Δεν ζητάμε και δεν αποθηκεύουμε όνομα, email ή τηλέφωνο. Ο server γνωρίζει μόνο τον κωδικό σου. Κρατά:</p>
   <ul>
     <li>πόσες ερωτήσεις έκανες κάθε ημέρα, για το όριο· σβήνεται μετά από 3 ημέρες·</li>
@@ -220,6 +256,10 @@ const PH = { hint:"Ρώτα για τον κώδικά σου — θα πάρε�
 const MAX_HISTORY = 2, HIST_Q = 600, HIST_A = 1500;
 const SHOW_SOURCES = false;   // η γραμμή «Δες στο βιβλίο: σελ. …» (απόφαση καθηγητή: όχι)
 let STUDENT = load("vgs_code") || "";
+// 16/12/2026: «Δικό μου κλειδί AI» — μόνο σε αυτή τη συσκευή, ΔΕΝ μπαίνει στο ιστορικό της συζήτησης
+const BK_MODELS = { claude: "claude-haiku-5-5", openai: "gpt-6-luna", gemini: "gemini-3.8-flash", mistral: "mistral-small-latest", deepseek: "deepseek-flash", custom: "" };
+const BK_LABEL = { claude: "Claude", openai: "OpenAI", gemini: "Gemini", mistral: "Mistral", deepseek: "DeepSeek", custom: "άλλος πάροχος" };
+let BYOK = null; try { BYOK = JSON.parse(load("vgs_byok") || "null"); } catch (e) { BYOK = null; }
 let MODE = "hint", BUSY = false, CODE_ON = false;
 let MSGS = [];   // {role:"me"|"ai", ...} — φυλάγεται στη συσκευή
 try { MSGS = JSON.parse(load("vgs_chat") || "[]").filter(m => m && !m.thinking); } catch (e) { MSGS = []; }
@@ -247,6 +287,9 @@ function render(){
   $("login").classList.toggle("hidden", !!STUDENT);
   $("sugg").classList.toggle("hidden", !STUDENT);
   $("me").textContent = STUDENT;
+  $("keybadge").classList.toggle("hidden", !BYOK);
+  $("byokstate").textContent = BYOK ? "· " + BK_LABEL[BYOK.provider] : "";
+  if (BYOK) $("left").classList.add("hidden");
   MSGS.forEach((m, i) => list.appendChild(m.role === "me" ? meEl(m) : aiEl(m, i)));
 }
 function meEl(m){
@@ -267,7 +310,7 @@ function aiEl(m, i){
   let acts = "";
   if (!m.thinking && !m.error) acts = `<button data-a="copy" data-i="${i}">📋 Αντιγραφή</button><button data-a="again" data-i="${i}">↻ Άλλη εξήγηση</button><button data-a="report" data-i="${i}" ${m.reported ? "disabled" : ""}>${m.reported ? "✓ Στάλθηκε" : "🚩 Αναφορά"}</button>`;
   else if (m.error && m.retry) acts = `<button data-a="retry" data-i="${i}">↻ Δοκίμασε ξανά</button>`;
-  d.innerHTML = `<div class="av">${ROBOT}</div><div><div class="meta"><b>Πίνγκο</b> · ${esc(MODES[m.mode] || "")}</div>` +
+  d.innerHTML = `<div class="av">${ROBOT}</div><div><div class="meta"><b>Πίνγκο</b> · ${esc(MODES[m.mode] || "")}${m.byok ? ` · <span class="kb">🔑 ${esc(m.byok)}</span>` : ""}</div>` +
     `<div class="card${m.error ? " err" : ""}">${body}${src}${note}</div><div class="acts">${acts}</div></div>`;
   return d;
 }
@@ -323,15 +366,15 @@ async function send(ai){
   BUSY = true; $("send").disabled = true;
   render(); scrollToEl(lastMsgEl().previousElementSibling);
   try {
-    const r = await fetch(SERVER + "/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(ai.data) });
+    const r = await fetch(SERVER + "/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(BYOK ? { ...ai.data, byok: BYOK } : ai.data) });
     const d = await r.json().catch(() => ({}));
     ai.thinking = false;
     if (!r.ok) {
       ai.error = d.error || "Κάτι πήγε στραβά. Δοκίμασε ξανά σε λίγο."; ai.retry = r.status !== 401;
       if (r.status === 401) { STUDENT = ""; save("vgs_code", null); }
     } else {
-      Object.assign(ai, { text: d.answer || "", truncated: !!d.truncated, sources: d.sources || [] });
-      if (d.remaining != null) { $("left").textContent = d.remaining === 1 ? "⏳ 1 ερώτηση ακόμα σήμερα" : `⏳ ${d.remaining} ερωτήσεις ακόμα σήμερα`; $("left").classList.remove("hidden"); }
+      Object.assign(ai, { text: d.answer || "", truncated: !!d.truncated, sources: d.sources || [], byok: d.byok ? d.byok.label : "" });
+      if (d.remaining != null && !d.byok) { $("left").textContent = d.remaining === 1 ? "⏳ 1 ερώτηση ακόμα σήμερα" : `⏳ ${d.remaining} ερωτήσεις ακόμα σήμερα`; $("left").classList.remove("hidden"); }
     }
   } catch (e) {
     Object.assign(ai, { thinking: false, error: "Δεν υπάρχει σύνδεση με τον βοηθό. Έλεγξε το ίντερνετ σου.", retry: true });
@@ -388,6 +431,32 @@ $("newchat").onclick = () => { if (BUSY) return; MSGS = []; persist(); warn("");
 $("infolink").onclick = e => { e.preventDefault(); $("info").showModal(); };
 $("infoclose").onclick = () => $("info").close();
 // ζουμ (A− / A+), θυμάται την τιμή
+// --- «Δικό μου κλειδί AI» ---
+function bkSync(){
+  const p = $("bk_provider").value;
+  $("bk_model").placeholder = BK_MODELS[p] ? "προεπιλογή: " + BK_MODELS[p] : "π.χ. openai/gpt-6-luna";
+  $("bk_urlwrap").classList.toggle("hidden", p !== "custom");
+  $("bk_gem").classList.toggle("hidden", p !== "gemini");
+}
+$("byokbtn").onclick = () => {
+  $("menu").classList.add("hidden");
+  const b = BYOK || { provider: "claude", key: "", model: "", url: "" };
+  $("bk_provider").value = b.provider; $("bk_key").value = b.key || ""; $("bk_model").value = b.model || ""; $("bk_url").value = b.url || "";
+  $("bk_key").type = "password"; $("bk_remove").classList.toggle("hidden", !BYOK);
+  bkSync(); $("byokdlg").showModal();
+};
+$("bk_provider").onchange = bkSync;
+$("bk_show").onclick = () => { $("bk_key").type = $("bk_key").type === "password" ? "text" : "password"; };
+$("bk_cancel").onclick = () => $("byokdlg").close();
+$("bk_remove").onclick = () => { BYOK = null; save("vgs_byok", null); $("byokdlg").close(); render(); };
+$("bk_save").onclick = () => {
+  const key = $("bk_key").value.trim(), provider = $("bk_provider").value;
+  if (key.length < 10) { alert("Επικόλλησε ολόκληρο το κλειδί σου."); return; }
+  if (provider === "custom" && !/^https:\/\//.test($("bk_url").value.trim())) { alert("Γράψε τη διεύθυνση του παρόχου (https://…)."); return; }
+  BYOK = { provider, key, model: $("bk_model").value.trim(), url: provider === "custom" ? $("bk_url").value.trim() : "" };
+  save("vgs_byok", JSON.stringify(BYOK)); $("byokdlg").close(); render();
+};
+
 let Z = +(load("vgs_zoom") || 1);
 function setZoom(z){ Z = Math.min(2, Math.max(0.8, Math.round(z * 10) / 10)); document.documentElement.style.setProperty("--z", Z); save("vgs_zoom", String(Z)); }
 setZoom(Z);
